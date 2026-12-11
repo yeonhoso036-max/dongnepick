@@ -416,6 +416,14 @@ svg#map .radius{fill:rgba(47,124,246,.07);stroke:#2f7cf6;stroke-width:1.5;stroke
 .rtLeg{margin-left:24px;border-left:2px dashed var(--accent2);padding:6px 0 6px 18px;font-size:12.5px;color:var(--sub);font-weight:700}
 @media (max-width:860px){#routeView{flex-direction:column}.rtStage{flex:none;height:58vh}.rtSide{width:100%;border-left:none;border-top:1px solid var(--line);flex:1}.rtCard{max-width:calc(100% - 120px);padding:10px 12px}.rtCard b{font-size:15px}}
 /* ---- 지역 ---- */
+.bagIn{display:grid;grid-template-columns:1fr 130px 52px auto;gap:6px}.bagIn input,.bagIn select{min-width:0;font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px}
+@media(max-width:520px){.bagIn{grid-template-columns:1fr 1fr 52px}.bagIn .btn{grid-column:1/-1}}
+.bagQ{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.bagQ .chip{font-size:12px;padding:4px 10px}
+.bagList{margin-top:10px;display:flex;flex-direction:column;gap:6px}.bagRow{border:1px solid var(--line);border-radius:12px;background:#fff}.bagRow.no{border-color:#f3b4a0}.bagRow.warn{border-color:#f5d48a}
+.bagTop{display:flex;gap:8px;align-items:center;padding:8px 10px;cursor:pointer}.bagE{font-size:20px}.bagNm{font-weight:800;font-size:15px;color:var(--ink,#2b2420)}.bagTop .meta{margin-left:6px}
+.bagSum{font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}.bagSum.ok{background:#e7f6ec;color:#15803d}.bagSum.warn{background:#fff4d6;color:#a16207}.bagSum.no{background:#fde8e2;color:#b4410e}
+.bagWhy{padding:0 10px 10px}.bagLine{display:flex;gap:8px;font-size:13px;padding:6px 0;border-top:1px dashed var(--line)}.bagLine b{font-size:12px}.bagLine.no b{color:#b4410e}
+.bagRule{margin-top:10px;font-size:13px}.bagRule summary{cursor:pointer;font-weight:700}.bagRule div div{padding:3px 0}
 .curInfo{font-size:13px;margin-top:4px}.curOpen{font-size:12px;font-weight:800;color:#b4410e;margin-left:4px}.curOpen.on{color:#15803d}.curToday{margin:2px 0 0 20px}.curWeek{margin:2px 0 0 20px;font-size:12px}.curWeek summary{cursor:pointer;color:#6b5d53}.curWeek div{padding:1px 0}.curWeek div.on{font-weight:800}.curPhBtn{margin-top:8px}
 .curPh{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:4px;scroll-snap-type:x mandatory}.curPh img{height:120px;width:120px;object-fit:cover;border-radius:10px;flex:none;cursor:zoom-in;scroll-snap-align:start;background:#f3ede6}
 .curPhMore,.curPhLoad{flex:none;width:96px;height:120px;border-radius:10px;border:1px dashed var(--line);background:#fff;font:inherit;font-size:12px;color:#6b5d53;display:grid;place-items:center;text-align:center}.curPhBy{font-size:11px}
@@ -3677,6 +3685,7 @@ function renderTripHome(){const el=document.getElementById('tripHomeIn');if(!el)
   </ul><div class="meta" style="margin-top:6px">입국 조건·환율은 출발 전에 꼭 다시 확인하세요. 궁금한 건 아래 "말로 동선 짜기" 칸에 물어보세요.</div></details>
   ${tipBox()}
   ${chkBox()}
+  ${bagBox()}
   ${browseCards()}
 
   ${macHome({noLists:true}).replace(/^<h2>🇲🇴 마카오<\/h2><p class="desc">[\s\S]*?<\/p>/,'')}
@@ -3772,6 +3781,118 @@ function addTip(){const k=document.getElementById('ntK').value,tt=document.getEl
 const CHK=[['passport','여권 유효기간 6개월 넘게 남았는지'],['vape','전자담배는 집에 두고 가기'],['money','홍콩달러·트래블카드 준비 (버스 잔돈 포함)'],['card','해외결제 되는 신용카드 (호텔 보증금용, 1박 약 1,000)'],['hkdoc','홍콩 공항 경유면 탑승권·수하물 영수증 챙기기 (무료버스)'],['data','유심·eSIM 준비'],['ins','여행자 보험']];
 function chkBox(){const dd=dday();if(dd<0)return '';const n=CHK.filter(([k])=>TRIP.chk[k]).length;
   return `<details class="study"${fOpen('chk')} ontoggle="foldSet('chk',this.open)"><summary>🧳 출발 전 체크리스트 <span class="meta">${n}/${CHK.length}</span></summary><div style="margin-top:6px">${CHK.map(([k,l])=>`<label style="display:flex;gap:8px;align-items:center;padding:5px 0;font-size:14px"><input type="checkbox" ${TRIP.chk[k]?'checked':''} onchange="TRIP.chk['${k}']=this.checked;tSave();renderTripHome()"> <span style="${TRIP.chk[k]?'text-decoration:line-through;color:#9a918a':''}">${l}</span></label>`).join('')}</div></details>`}
+
+/* ===================== 🧳 내 짐 검사 (공항에서 걸릴 물건 미리 알기) ===================== */
+// 기준: 2026-12 · 국토교통부/인천공항(액체 100ml·1L), ICAO 보조배터리(1인 2개·기내 사용 금지: 한국 2026-04-20, 마카오·홍콩 2026-03),
+// 마카오 전자담배 반입·반출 금지(벌금 MOP 4,000), 홍콩 전자담배 반입 금지, 한국 육가공품·생과일·유제품 반입 금지(과태료 최대 1,000만원)
+const BAGDB=[
+ ['water','생수·물','💧','liq',/생수|물병|^물$|워터|water/i,500],['drink','음료·주스·커피','🥤','liq',/음료|주스|커피|콜라|사이다|탄산|우유팩|밀크티|차$/,350],
+ ['perfume','향수','🌸','liq',/향수|퍼퓸|코롱/,50],['shampoo','샴푸·린스·바디워시','🧴','liq',/샴푸|린스|컨디셔너|바디\s*워시|바디\s*샤워|트리트먼트/,200],
+ ['lotion','로션·스킨·크림','🧴','liq',/로션|스킨|토너|크림|에센스|세럼|앰플|수분|클렌징|폼클|선크림|선블록|썬크림|BB|파운데이션|쿠션/i,150],
+ ['toothpaste','치약','🪥','liq',/치약/,100],['lens','렌즈 세척액','👁','liq',/렌즈|세척액|식염수/,120],
+ ['sauce','고추장·김치·소스','🌶','liq',/고추장|된장|김치|쌈장|소스|잼|꿀|간장|참기름|젓갈|국물|죽$/,300],['alcohol','술','🍶','liq',/술|소주|맥주|와인|위스키|양주|막걸리|사케|고량주/,360],
+ ['spray','스프레이·미스트','🌬','aero',/스프레이|미스트|에어로졸|무스|모기\s*약|탈취제|드라이\s*샴푸/,150],
+ ['pb','보조배터리','🔋','pb',/보조\s*배터리|파워\s*뱅크|powerbank|power\s*bank|맥세이프\s*배터리|배터리팩/i,10000],
+ ['bat','여분 배터리(카메라 등)','🔋','bat',/여분\s*배터리|카메라\s*배터리|리튬\s*배터리|배터리$/,0],
+ ['vape','전자담배','💨','vape',/전자\s*담배|베이프|vape|액상|아이코스|iqos|릴|글로|쥴|juul|궐련형|가열\s*담배/i,0],
+ ['cig','일반 담배','🚬','cig',/^담배$|일반\s*담배|연초|시가/,0],
+ ['lighter','라이터·성냥','🔥','lighter',/라이터|성냥|토치/,0],
+ ['knife','칼·커터칼','🔪','sharp',/칼|커터|나이프|맥가이버|면도날|도끼|송곳|아이스\s*픽/,0],['scissors','가위','✂️','scissors',/가위/,0],
+ ['tool','공구(드라이버·렌치)','🔧','tool',/드라이버|렌치|스패너|망치|펜치|니퍼|공구/,0],
+ ['sport','골프채·야구방망이 등','🏌️','sport',/골프|야구\s*방망이|배트|하키|스틱|등산\s*스틱|스키|폴대|텐트\s*팩/,0],
+ ['danger','폭죽·부탄가스·휘발유','🧨','danger',/폭죽|불꽃|부탄|가스통|휘발유|기름|라이터\s*기름|캠핑\s*가스|신나|페인트/,0],
+ ['dev','노트북·휴대폰·태블릿·카메라','💻','dev',/노트북|랩탑|휴대폰|핸드폰|폰$|아이폰|갤럭시|태블릿|아이패드|카메라|닌텐도|스위치|이어폰|에어팟|전자책|킨들|고데기|드라이기|헤어\s*드라이어/,0],
+ ['nail','손톱깎이·족집게','💅','ok',/손톱|족집게|핀셋|눈썹\s*가위/,0],['umbrella','우산','☂️','ok',/우산|양산/,0],
+ ['clothes','옷·신발·수건','👕','ok',/옷|신발|수건|양말|속옷|모자|가방|선글라스|안경|책|여권|지갑|충전기|케이블|어댑터|멀티탭|돼지코/,0],
+ ['med','약(의약품)','💊','med',/약$|의약품|감기약|진통제|소화제|연고|안약|파스|밴드|인슐린|처방/,0],
+ ['baby','분유·이유식','🍼','baby',/분유|이유식|아기\s*음식|유아식|젖병/,0],
+ ['meat','육포·소시지·햄·고기','🥓','meat',/육포|소시지|소세지|햄|베이컨|고기|육류|스팸|순대|족발|닭가슴살|훈제|비프|육가공/,0],
+ ['fruit','생과일·채소','🥭','fruit',/과일|망고|두리안|용과|리치|람부탄|망고스틴|사과|바나나|오렌지|귤|포도|체리|채소|야채|고추$|마늘/,0],
+ ['dairy','치즈·버터·유제품','🧀','dairy',/치즈|버터|요거트|요구르트|우유$|연유|유제품/,0],
+ ['seed','씨앗·식물·생곡물','🌱','seed',/씨앗|종자|식물|화분|모종|생곡물|쌀$|땅콩|견과|흙/,0],
+ ['ramen','컵라면·즉석식품','🍜','ramen',/라면|컵라면|즉석|레토르트|통조림|햇반/,0],
+ ['snack','과자·쿠키·에그타르트','🍪','snack',/과자|쿠키|에그\s*타르트|케이크|빵|초콜릿|사탕|젤리|아몬드|육포\s*과자|말린\s*과일|건과일|차$|티백/,0]];
+const BAGQ=['생수','향수','샴푸','로션','치약','보조배터리','전자담배','라이터','커터칼','노트북','고추장','육포','망고','컵라면'];
+let BAGF={n:'',amt:'',cnt:1,back:false,open:null};
+const bagList=()=>(TRIP.bag=TRIP.bag||[]);
+function bagKind(n){const s=String(n||'').trim();for(const r of BAGDB)if(r[4].test(s))return r;return null}
+function bagRoute(){const F=FL(),out=F.find(f=>!homeward(f))||F[0],dest=(out&&out.to)||'MFM',from=(out&&out.from)||'ICN';
+  const destN=dest==='HKG'?'홍콩':dest==='MFM'?'마카오':(apName?apName(dest):dest);return{from,dest,destN,fromN:apName?apName(from):'인천공항',viaHK:F.some(f=>f.to==='HKG'||f.from==='HKG')}}
+const bagWh=it=>{const a=Number(it.amt)||0;if(!a)return null;return String(it.unit||'').toLowerCase()==='wh'||a<=300?a:Math.round(a*3.7/100)/10};
+function bagEval(it,ctx){const k=bagKind(it.n),R=ctx.r,rows=[],add=(w,lv,m)=>rows.push({w,lv,m});const fly=`✈️ 비행기 탈 때 (${R.fromN}·${R.destN} 공항 보안검색)`,chk='🧳 부치는 짐(위탁)',arr=`🛬 ${R.destN} 들어갈 때`,home='🇰🇷 한국 들어올 때 (검역)';
+  if(!k){add('❓','warn','목록에 없는 물건이에요. 항공보안365에서 이름으로 찾아보세요.');return{k:null,rows,sum:['warn','❓ 확인 필요']}}
+  const ty=k[3],ml=Number(it.amt)||0;let sum=null;
+  if(ty==='liq'||ty==='aero'){
+    if(!ml)add(fly,'warn','용기 용량(ml)을 적어주세요. 용기에 적힌 용량 기준이에요.');
+    else if(ml>100)add(fly,'no',`용기가 ${ml}ml라 기내에 못 들고 타요. 남은 양이 적어도 용기 크기 기준이에요.`);
+    else add(fly,'ok',`${ml}ml 용기라 기내 OK · 1L 투명 지퍼백에 넣어요 (1인 1개)`);
+    if(ty==='aero')add(chk,ml&&ml>500?'no':'warn',ml&&ml>500?'화장품 스프레이도 용기당 500ml를 넘으면 안 돼요.':'화장품·세면용 스프레이만 돼요 (용기당 500ml, 합쳐서 2L까지 · 항공사마다 달라요). 살충제 같은 건 안 돼요.');
+    else add(chk,'ok','부치는 짐에는 용량 제한 없이 넣을 수 있어요. 새지 않게 지퍼백에 한 번 더 싸요.');
+    if(k[0]==='alcohol')add(chk,'warn','70도 넘는 술은 못 부쳐요. 면세 범위를 넘으면 귀국 때 세관 신고해요.');
+    if(k[0]==='sauce')add(home,'ok','한국 음식을 가져가는 거라 괜찮아요. 돌아올 때 현지 소스는 고기 성분이 있으면 안 돼요.');
+    sum=ml>100||!ml?(ml>100?['warn','🧳 부치는 짐으로']:['warn','📏 용량 적어주세요']):['ok','✅ 기내 OK (지퍼백)'];
+  }else if(ty==='pb'||ty==='bat'){const wh=bagWh(it);
+    add(chk,'no','보조배터리·여분 배터리는 부치는 짐에 절대 못 넣어요. 꼭 몸에 지니고 타요.');
+    if(wh==null)add(fly,'warn','용량(mAh 또는 Wh)을 적어주세요. 배터리 뒷면에 적혀 있어요.');
+    else if(wh<=100)add(fly,'ok',`약 ${wh}Wh라 기내 OK.`);else if(wh<=160)add(fly,'warn',`약 ${wh}Wh라 항공사 승인이 있어야 해요. 미리 항공사에 물어보세요.`);else add(fly,'no',`약 ${wh}Wh라 160Wh를 넘어서 기내에도 못 가져가요.`);
+    if(ty==='pb'){add(fly,ctx.pb>2?'no':'warn',ctx.pb>2?`보조배터리가 모두 ${ctx.pb}개예요. 1인당 2개까지만 돼요 (한국·마카오·홍콩 출발 모두).`:'1인당 2개까지 · 비행기 안에서 충전·사용 금지 · 선반 말고 몸이나 앞좌석 밑에 · 단자는 절연테이프나 파우치로 막기');}
+    sum=wh!=null&&wh>160?['no','❌ 못 가져가요']:ctx.pb>2&&ty==='pb'?['no','❌ 2개까지만']:wh!=null&&wh>100?['warn','⚠️ 항공사 승인']:wh==null?['warn','📏 용량 적어주세요']:['ok','✅ 몸에 지니고 기내로'];
+  }else if(ty==='vape'){add(chk,'no','부치는 짐엔 못 넣어요 (배터리). 비행기 안에서 피우거나 충전하면 안 돼요.');
+    if(R.dest==='MFM'||!R.viaHK)add(arr,R.dest==='MFM'?'no':'warn',R.dest==='MFM'?'마카오는 전자담배를 가지고 들어가거나 나가는 것 자체가 금지예요. 걸리면 벌금 MOP 4,000 (약 70만 원).':'도착 나라의 전자담배 규정을 확인하세요.');
+    if(R.viaHK)add('🛬 홍콩 들어갈 때','no','홍콩도 전자담배·액상·가열담배를 가지고 들어가는 게 금지예요.');
+    sum=R.dest==='MFM'||R.viaHK?['no','❌ 집에 두고 가요']:['warn','⚠️ 도착지 규정 확인'];
+  }else if(ty==='cig'){add(fly,'ok','기내 OK. 라이터는 1개만 몸에 지녀요.');add(arr,'warn','면세 한도를 넘으면 세관에 신고해야 해요. 개수는 나라마다 달라요.');sum=['ok','✅ 기내 OK'];
+  }else if(ty==='lighter'){add(fly,'warn','일반 라이터·성냥 1개만 몸에 지니고 탈 수 있어요. 토치형 라이터는 안 돼요.');add(chk,'no','부치는 짐엔 못 넣어요.');sum=['warn','⚠️ 1개만 몸에'];
+  }else if(ty==='sharp'){add(fly,'no','칼·커터칼은 기내에 못 들고 타요. 보안검색대에서 버려야 해요.');add(chk,'ok','부치는 짐에는 넣을 수 있어요 (날을 싸서).');sum=['warn','🧳 부치는 짐으로'];
+  }else if(ty==='scissors'){add(fly,'warn','날 길이에 따라 달라요. 작은 가위만 기내 OK. 애매하면 부치는 짐으로.');add(chk,'ok','부치는 짐에는 넣을 수 있어요.');sum=['warn','⚠️ 크기 확인'];
+  }else if(ty==='tool'){add(fly,'warn','짧은 공구만 기내 OK인 경우가 많아요. 애매하면 부치는 짐으로.');add(chk,'ok','부치는 짐에는 넣을 수 있어요.');sum=['warn','🧳 부치는 짐 추천'];
+  }else if(ty==='sport'){add(fly,'no','기내에 못 들고 타요.');add(chk,'ok','부치는 짐으로 보내요.');sum=['warn','🧳 부치는 짐으로'];
+  }else if(ty==='danger'){add(fly,'no','기내 금지예요.');add(chk,'no','부치는 짐에도 못 넣어요.');sum=['no','❌ 못 가져가요'];
+  }else if(ty==='dev'){add(fly,'ok','기내 OK. 보안검색 때 노트북·태블릿은 꺼내 달라고 할 수 있어요.');add(chk,'warn','부칠 수는 있지만 전원을 끄고, 되도록 기내로 들고 타요 (배터리·파손).');sum=['ok','✅ 기내 OK'];
+  }else if(ty==='med'){add(fly,'ok','여행 중 필요한 약은 100ml 넘는 물약도 기내 OK. 처방전이나 영문 진단서가 있으면 좋아요.');sum=['ok','✅ 기내 OK'];
+  }else if(ty==='baby'){add(fly,'ok','아기와 함께면 분유·이유식은 필요한 만큼 기내 OK (100ml 넘어도). 보안검색 때 보여줘요.');sum=['ok','✅ 기내 OK'];
+  }else if(['meat','fruit','dairy','seed'].includes(ty)){
+    const nm={meat:'육포·소시지·햄·베이컨 같은 고기 가공품',fruit:'생과일·채소',dairy:'치즈·버터·요거트 같은 유제품',seed:'씨앗·식물·생곡물'}[ty];
+    add(fly,'ok','비행기 타는 건 괜찮아요 (액체가 아니면).');
+    add(home,'no',`${nm}은 한국에 가지고 들어올 수 없어요. 신고 안 하고 들어오면 과태료 최대 1,000만 원.${k[0]==='meat'?' 마카오 육포거리 육포도 안 돼요 — 현지에서 드세요.':''}`);
+    if(!it.back)add(arr,'warn','도착 나라도 고기·과일 반입을 막는 경우가 있어요. 꼭 필요하면 미리 확인하세요.');
+    sum=it.back?['no','❌ 한국에 못 들고 와요']:['warn','⚠️ 현지에서 먹고 오기'];
+  }else if(ty==='ramen'){add(fly,'ok','기내 OK (국물 없는 상태).');add(home,'warn','고기 건더기나 고기 성분 스프가 든 건 한국에 못 들고 올 수 있어요. 성분표를 보세요.');sum=['warn','⚠️ 성분 확인'];
+  }else if(ty==='snack'){add(fly,'ok','과자·쿠키 같은 고체 음식은 기내 OK.');if(it.back)add(home,'ok','고기·생과일이 안 든 과자는 대체로 괜찮아요. 육포가 든 과자는 안 돼요.');sum=['ok','✅ 괜찮아요'];
+  }else{add(fly,'ok','기내 OK.');add(chk,'ok','부치는 짐도 OK.');sum=['ok','✅ 괜찮아요']}
+  return{k,rows,sum}}
+function bagBox(){const L=bagList(),R=bagRoute();const pb=L.filter(it=>bagKind(it.n)?.[3]==='pb').reduce((s,it)=>s+(Number(it.cnt)||1),0);
+  const smallLiq=L.filter(it=>{const k=bagKind(it.n);return k&&(k[3]==='liq'||k[3]==='aero')&&Number(it.amt)>0&&Number(it.amt)<=100}).reduce((s,it)=>s+Number(it.amt)*(Number(it.cnt)||1),0);
+  const ctx={r:R,pb};const ev=L.map(it=>({it,...bagEval(it,ctx)}));const bad=ev.filter(e=>e.sum[0]==='no').length,warn=ev.filter(e=>e.sum[0]==='warn').length;
+  const kk=bagKind(BAGF.n),ph=kk?(kk[3]==='pb'||kk[3]==='bat'?'용량 mAh (예: 10000)':kk[3]==='liq'||kk[3]==='aero'?`용기 ml (예: ${kk[5]||100})`:'(용량 필요 없어요)'):'용량 (ml·mAh)';
+  let h=`<details class="study"${fOpen('bag')} ontoggle="foldSet('bag',this.open)"><summary>🧳 내 짐 검사 <span class="meta">${L.length?`${L.length}개${bad?` · ❌ ${bad}`:''}${warn?` · ⚠️ ${warn}`:''}`:'가져갈 물건을 넣으면 공항에서 걸릴지 알려줘요'}</span></summary>
+   <div class="meta" style="margin:6px 0">${esc(R.fromN)} → ${esc(R.destN)} 기준이에요. 항공편을 넣으면 그 공항으로 바뀌어요.</div>
+   <div class="bagIn"><input id="bagN" placeholder="물건 이름 (예: 샴푸)" value="${esc(BAGF.n)}" oninput="BAGF.n=this.value;clearTimeout(window._bgq);window._bgq=setTimeout(()=>{renderTripHome();const e=document.getElementById('bagN');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}},500)" onkeydown="if(event.key==='Enter')bagAdd()">
+    <input id="bagA" inputmode="numeric" placeholder="${ph}" value="${esc(BAGF.amt)}" oninput="BAGF.amt=this.value.replace(/[^0-9.]/g,'')" ${kk&&!['pb','bat','liq','aero'].includes(kk[3])?'disabled':''} onkeydown="if(event.key==='Enter')bagAdd()">
+    <select id="bagC" onchange="BAGF.cnt=+this.value">${[1,2,3,4,5].map(n=>`<option${BAGF.cnt===n?' selected':''}>${n}</option>`).join('')}</select>
+    <button class="btn pri" onclick="bagAdd()">넣기</button></div>
+   <label class="meta" style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="checkbox" ${BAGF.back?'checked':''} onchange="BAGF.back=this.checked"> 현지에서 사서 한국에 가져올 거예요</label>
+   ${kk?`<div class="meta" style="margin-top:2px">→ ${kk[2]} <b>${kk[1]}</b>(으)로 볼게요</div>`:BAGF.n.trim().length>1?'<div class="meta" style="margin-top:2px">→ 목록에 없는 물건이에요. 넣으면 확인 방법을 알려드려요</div>':''}
+   <div class="bagQ">${BAGQ.map(q=>`<button class="chip" onclick="BAGF.n='${q}';BAGF.amt='';renderTripHome();setTimeout(()=>document.getElementById('bagA')?.focus(),30)">${q}</button>`).join('')}</div>`;
+  if(ev.length){h+=`<div class="bagList">`+ev.map((e,i)=>{const it=e.it,k=e.k,op=BAGF.open===it.id,amt=Number(it.amt)>0?(k&&(k[3]==='pb'||k[3]==='bat')?` ${Number(it.amt).toLocaleString()}${Number(it.amt)<=300?'Wh':'mAh'}`:` ${it.amt}ml`):'';
+      return `<div class="bagRow ${e.sum[0]}"><div class="bagTop" onclick="BAGF.open=${op?'null':`'${it.id}'`};renderTripHome()"><span class="bagE">${k?k[2]:'📦'}</span><div style="flex:1;min-width:0"><span class="bagNm">${esc(it.n)}</span><span class="meta">${amt}${(Number(it.cnt)||1)>1?` × ${it.cnt}`:''}${it.back?' · 🇰🇷 가져올 것':''}</span></div><span class="bagSum ${e.sum[0]}">${e.sum[1]}</span><span class="meta">${op?'▲':'▼'}</span></div>
+      ${op?`<div class="bagWhy">${e.rows.map(r=>`<div class="bagLine ${r.lv}"><span>${r.lv==='ok'?'✅':r.lv==='no'?'❌':'⚠️'}</span><div><b>${r.w}</b><div>${esc(r.m)}</div></div></div>`).join('')}${!k?`<a class="meta" href="https://www.avsec365.or.kr" target="_blank" rel="noopener">항공보안365에서 찾아보기 ↗</a>`:''}<button class="btn" style="margin-top:6px" onclick="bagDel('${it.id}')">빼기</button></div>`:''}</div>`}).join('')+`</div>`;
+    if(smallLiq>1000)h+=`<div class="bagLine no" style="margin-top:6px"><span>❌</span><div><b>지퍼백 1L를 넘어요</b><div>100ml 이하 액체를 합치면 ${smallLiq}ml예요. 1인당 1L 지퍼백 1개까지라 일부는 부치는 짐으로 옮겨요.</div></div></div>`;
+    h+=`<div style="margin-top:6px;display:flex;gap:6px"><button class="btn" onclick="if(confirm('짐 목록을 다 지울까요?')){TRIP.bag=[];tSave();renderTripHome()}">다 지우기</button></div>`}
+  h+=`<details class="bagRule"><summary>📋 기본 규칙 한눈에</summary><div>
+   <div>💧 <b>액체·젤·스프레이</b>: 기내는 용기당 100ml 이하, 1L 투명 지퍼백 1개(1인 1개). 200ml 용기에 50ml만 남아도 안 돼요.</div>
+   <div>🙆 <b>예외</b>: 보안검색 뒤에 산 음료, 봉인된 면세점 액체, 여행 중 필요한 약, 아기 분유·이유식</div>
+   <div>🔋 <b>보조배터리</b>: 부치는 짐 금지 · 1인 2개까지 · 비행 중 충전·사용 금지 · 100Wh 이하 OK, 100~160Wh 항공사 승인, 160Wh 넘으면 불가 (mAh × 3.7 ÷ 1000 = Wh)</div>
+   <div>💨 <b>전자담배</b>: 부치는 짐 금지. 마카오는 들고 들어가기·나가기 금지(벌금 MOP 4,000), 홍콩도 반입 금지</div>
+   <div>🥓 <b>한국 들어올 때</b>: 육포·소시지·햄·생과일·채소·유제품·씨앗은 반입 금지 (과태료 최대 1,000만 원)</div>
+   <div class="meta" style="margin-top:4px">2026년 12월 기준 · 국토교통부·인천공항·마카오 민항국·홍콩 민항처·농림축산검역본부 발표. 항공사마다 더 엄격할 수 있어요 → <a href="https://www.avsec365.or.kr" target="_blank" rel="noopener">항공보안365</a></div></div></details></details>`;
+  return h}
+function bagAdd(){const n=(document.getElementById('bagN')?.value||BAGF.n).trim();if(!n){toast('물건 이름을 적어주세요');return}
+  const amt=(document.getElementById('bagA')?.value||BAGF.amt||'').replace(/[^0-9.]/g,'');const id='b'+Date.now().toString(36);
+  bagList().push({id,n:n.slice(0,30),amt:amt?String(Math.min(Number(amt),999999)):'',cnt:BAGF.cnt||1,back:!!BAGF.back});BAGF={n:'',amt:'',cnt:1,back:false,open:id};tSave();renderTripHome();
+  setTimeout(()=>document.getElementById('bagN')?.focus(),30)}
+function bagDel(id){TRIP.bag=bagList().filter(x=>x.id!==id);tSave();renderTripHome()}
+
 const tipBy=id=>MTIPS.find(x=>x.id===id);
 const HDEP={'mo-galaxy':['HKD',1000,'1박마다']};
 function depLine(){const h=TRIP.hotel,b=byId[h];if(!b)return '';const D=HDEP[h],n=Math.max(1,(TRIP.days||1)-1);
