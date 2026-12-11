@@ -778,6 +778,13 @@ nav.tabs .homeBtn{color:#3b6cff;border:1px solid #c9d7ff;background:#fff}
 .ovRes{margin-top:6px}.ovIt{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}.ovIt:last-child{border-bottom:0}.ovIt .ic{font-size:20px;width:28px;text-align:center}.ovIt b{font-size:14px}.ovIt .btn{font-size:12px;padding:5px 9px;white-space:nowrap}
 .trBox{background:#f2f7ff;border:1px solid #c9dafc;border-radius:10px;padding:7px 10px;margin:4px 0 6px 18px;font-size:13px;line-height:1.5}.trBox .st{display:flex;gap:6px;padding:2px 0}.trBtn{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid #3b6cff;color:#2f5fd0;background:#fff;margin-left:6px}
 .trTip{display:block;margin:2px 0 0 18px;font-size:12.5px;color:#7a4b00;background:#fff7e6;border-radius:8px;padding:4px 8px}
+.rvSum{display:flex;align-items:center;gap:10px;margin:6px 0 10px}.rvSum b{font-size:22px}.rvStars{color:#f59e0b;letter-spacing:1px}
+.rvGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0 10px}.rvGrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:zoom-in;background:#eee}
+.rvItem{border-top:1px solid var(--line);padding:10px 0}.rvItem .hd{display:flex;gap:6px;align-items:center;font-size:13px}.rvItem .ph{display:flex;gap:4px;margin-top:6px}.rvItem .ph img{width:76px;height:76px;object-fit:cover;border-radius:8px;cursor:zoom-in}
+.rvBadge{font-size:11px;font-weight:800;color:#15803d;background:#e8f7ee;border-radius:6px;padding:1px 6px}
+.ytRow{display:flex;gap:8px;overflow-x:auto;margin:6px 0 10px}.ytCard{flex:0 0 220px;border-radius:10px;overflow:hidden;background:#000;position:relative;cursor:pointer;aspect-ratio:16/9}.ytCard img{width:100%;height:100%;object-fit:cover;opacity:.85}.ytCard span{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:#fff}.ytCard iframe{width:100%;height:100%;border:0}
+.starPick button{font-size:26px;background:none;border:0;color:#d6d3d1;padding:0 2px}.starPick button.on{color:#f59e0b}
+#rvLb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:60;display:grid;place-items:center}#rvLb[hidden]{display:none}#rvLb img{max-width:96vw;max-height:88vh;border-radius:8px}
 .seasonRec{padding:8px 20px 4px}.seasonRec[hidden]{display:none}.seasonRec h3{margin:0 0 2px;font-size:16px}.seasonRec .meta{font-size:12px}
 .srRow{display:flex;gap:10px;overflow-x:auto;padding:8px 0 6px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.srRow::-webkit-scrollbar{height:0}
 .srCard{flex:0 0 172px;scroll-snap-align:start;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;cursor:pointer;text-align:left;padding:0}
@@ -908,6 +915,8 @@ svg#map .stopN circle{fill:#ff5a36;stroke:#fff;stroke-width:3}svg#map .stopN tex
 <div class="modalBg" id="genModal" onclick="if(event.target===this)closeModal('genModal')"><div class="modal" id="genInner"></div></div>
 <button class="fab" id="fab" onclick="openUpload()" aria-label="올리기">＋</button>
 <input type="file" id="rcCam" accept="image/*" capture="environment" hidden onchange="rcPick(this)"><input type="file" id="rcAlb" accept="image/*" multiple hidden onchange="rcPick(this)">
+<div id="rvSheet" class="rcSheet" hidden><div class="rcBack" onclick="rvClose()"></div><div class="rcPanel" id="rvPanel" role="dialog" aria-label="방문 후기"></div></div>
+<div id="rvLb" hidden onclick="this.hidden=true"><img alt="후기 사진 크게 보기"></div>
 <div id="rcSheet" class="rcSheet" hidden><div class="rcBack" onclick="rcCancel()"></div><div class="rcPanel" id="rcPanel" role="dialog" aria-label="영수증 읽기"></div></div>
 <div class="sheetBg" id="sheet" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheetInner"></div></div>
 <section id="upView"></section>
@@ -1383,6 +1392,7 @@ function cardHTML(p,opts={}){
       ${opts.short?'':`<div class="ctext">${p.text}</div><div class="tags">${VIBE[p.id].m.map(t=>`<span>#${t}</span>`).join('')}${p.tags.map(t=>`<span>#${t}</span>`).join('')}</div>`}
       <div class="acts">
         <button class="btn pri" onclick="event.stopPropagation();openDetail('${p.id}')">메뉴·리뷰</button>
+        <button class="btn" onclick="event.stopPropagation();rvOpen('${p.id}')">📸 방문 후기</button>
         <button class="btn ${sv?'saved':''}" onclick="event.stopPropagation();toggleSave('${p.id}')">${sv?'♥ 저장됨':'♡ 가고싶어요'} ${p.saves+(sv?1:0)}</button>
         <button class="btn ${inC?'saved':''}" onclick="event.stopPropagation();toggleCourse('${p.id}')">${inC?'✓ 코스에 있음':'+ 약속 코스'}</button>
         ${VIBE[p.id].d3?`<button class="btn d3" onclick="event.stopPropagation();openRoom('${p.id}')">🚪 3D로 들어가 보기</button>`:`<button class="btn" onclick="event.stopPropagation();openGen('${p.id}')">📷 3D 만들기</button>`}
@@ -1411,8 +1421,8 @@ function metaGuess(p){const sub=p.sub||'',t=(p.tags||[]).join(' ');
   if(p.cat==='카페')return ['실내',[],['추움','비','흐림'],[]];
   if(p.cat==='맛집'||p.cat==='술집')return ['실내',[],['추움','비'],[]];
   return ['둘다',[],[],[]]}
-function metaOf(p){const m=META[p.id];if(m)return {io:m.indoor_outdoor,seasons:m.seasons||[],wt:m.weather_tags||[],kw:m.season_keywords||[],src:'admin'};
-  const a=META_SEED[p.id]||metaGuess(p);return {io:a[0],seasons:a[1],wt:a[2],kw:a[3],src:META_SEED[p.id]?'seed':'guess'}}
+function metaOf(p){const m=META[p.id];if(m)return {io:m.indoor_outdoor,seasons:m.seasons||[],wt:m.weather_tags||[],kw:m.season_keywords||[],videos:m.videos||[],src:'admin'};
+  const a=META_SEED[p.id]||metaGuess(p);return {io:a[0],seasons:a[1],wt:a[2],kw:a[3],videos:[],src:META_SEED[p.id]?'seed':'guess'}}
 async function metaLoad(){try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch(ADMIN_URL,{signal:ac.signal});clearTimeout(t);if(!r.ok)return;const j=await r.json();
   const m={};(j.places||[]).forEach(x=>m[x.id]=x);META=m;store.set('placeMeta',m);RULES=j.rules||[];store.set('trRules',RULES);srRender();if(navTab()==='tripPlan')renderTripPlan()}catch(e){}}
 const seasonOf=mo=>mo===12||mo<=2?'겨울':mo<=5?'봄':mo<=8?'여름':'가을';
@@ -1463,14 +1473,63 @@ function srRender(){const el=document.getElementById('seasonRec');if(!el)return;
    <div class="srRow">${L.map(({p,near})=>{const m=metaOf(p);return `<button class="srCard" onclick="openPlace('${p.id}')"><div class="ph" style="background:${srBG(p)}"><span>${p.emoji||'📍'}</span>${m.io!=='둘다'?`<i>${m.io==='실내'?'🏠 실내':'🌳 실외'}</i>`:''}${near?`<em>옆 동네</em>`:''}</div>
      <div class="bd"><b>${esc(p.name)}</b><div class="w">${esc(srLine(p,ctx))}</div>${near?`<div class="w">${esc(p.dong)}</div>`:''}</div></button>`}).join('')}</div>`}
   catch(er){el.hidden=true;el.innerHTML=''}}
+/* ===== 방문 후기 (영수증 인증) + 유튜브 영상 =====
+   후기는 영수증으로 그 가게에 다녀온 게 확인된 사람만 올려요. 영수증 사진은 확인만 하고 저장하지 않아요. */
+const RV_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/reviews';
+let RV={pid:null,data:null,busy:0,err:'',form:null,msg:'',posting:0,yt:{}};const MYRV2=store.get('myRv',{});
+function ytId(u){u=String(u||'').trim();const m=u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/)||u.match(/^([A-Za-z0-9_-]{11})$/);return m?m[1]:null}
+const rvPlace=id=>byId[id]||null;
+async function rvOpen(id){const p=rvPlace(id);if(!p)return;RV={pid:id,data:null,busy:1,err:'',form:null,msg:'',posting:0,yt:{}};rvRender();
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);
+  try{const r=await fetch(RV_URL+'?place='+encodeURIComponent(id),{signal:ac.signal});clearTimeout(t);const j=await r.json();if(RV.pid!==id)return;RV.data=r.ok?j:{reviews:[],count:0};if(!r.ok)RV.err='후기를 불러오지 못했어요'}
+  catch(e){clearTimeout(t);if(RV.pid!==id)return;RV.data={reviews:[],count:0};RV.err='이 화면에서는 후기 서버에 연결할 수 없어요. 실제 사이트에서 보여요'}
+  RV.busy=0;rvRender()}
+function rvClose(){RV.pid=null;const sh=document.getElementById('rvSheet');sh.hidden=true;document.body.style.overflow=''}
+const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+function rvLb(src){const lb=document.getElementById('rvLb');lb.querySelector('img').src=src;lb.hidden=false}
+function rvRender(){const sh=document.getElementById('rvSheet');if(!RV.pid){sh.hidden=true;return}sh.hidden=false;document.body.style.overflow='hidden';
+  const p=rvPlace(RV.pid),m=metaOf(p),vids=m.videos||[],d=RV.data;
+  let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">📸 ${esc(p.name.split(' (')[0])} 방문 후기</b><button class="btn" style="padding:4px 10px" onclick="rvClose()" aria-label="닫기">✕</button></div>`;
+  if(vids.length)h+=`<div class="sec" style="margin:10px 0 0;font-size:13px">▶ 이 가게가 나온 영상</div><div class="ytRow">${vids.map(v=>RV.yt[v]?`<div class="ytCard"><iframe src="https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0" title="유튜브 영상" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`:`<div class="ytCard" onclick="RV.yt['${v}']=1;rvRender()"><img src="https://i.ytimg.com/vi/${v}/hqdefault.jpg" alt="유튜브 영상 미리보기" loading="lazy"><span>▶</span></div>`).join('')}</div><div class="meta">유튜브 공식 퍼가기로 보여줘요 · <a href="https://www.youtube.com/watch?v=${vids[0]}" target="_blank" rel="noopener">유튜브에서 보기</a></div>`;
+  if(RV.form)return document.getElementById('rvPanel').innerHTML=h+rvFormHTML();
+  if(RV.busy)h+=`<div class="meta" style="padding:16px 0">후기 불러오는 중…</div>`;
+  else{const L=(d&&d.reviews)||[];
+    h+=L.length?`<div class="rvSum"><b>★ ${d.avg}</b><div><div class="rvStars">${stars(Math.round(d.avg))}</div><div class="meta">후기 ${L.length}개 · 모두 영수증으로 다녀온 걸 확인했어요</div></div></div>`:`<div class="meta" style="padding:10px 0">${RV.err?esc(RV.err):'아직 후기가 없어요. 다녀오셨다면 첫 후기를 남겨 주세요!'}</div>`;
+    const ph=L.flatMap(r=>r.photos||[]);if(ph.length)h+=`<div class="rvGrid">${ph.slice(0,9).map(u=>`<img src="${esc(u)}" alt="다녀온 사람이 찍은 사진" loading="lazy" onclick="rvLb(this.src)">`).join('')}</div>`;
+    h+=L.map(r=>`<div class="rvItem"><div class="hd"><b>${esc(r.nick)}</b><span class="rvStars">${stars(r.rating)}</span>${r.verified?'<span class="rvBadge">🧾 영수증 인증</span>':''}<span class="meta" style="margin-left:auto">${r.visit_date?esc(r.visit_date.slice(5).replace('-','/'))+' 방문':esc(r.created_at.slice(0,10))}</span></div>
+      ${r.text?`<div style="margin-top:4px;font-size:14px;white-space:pre-wrap">${esc(r.text)}</div>`:''}${(r.photos||[]).length?`<div class="ph">${r.photos.map(u=>`<img src="${esc(u)}" alt="후기 사진" loading="lazy" onclick="rvLb(this.src)">`).join('')}</div>`:''}
+      <div style="margin-top:4px;text-align:right">${MYRV2[r.id]?`<a href="#" class="meta" onclick="event.preventDefault();rvDel('${r.id}')">내 후기 지우기</a>`:`<a href="#" class="meta" onclick="event.preventDefault();rvReport('${r.id}')">🚩 신고</a>`}</div></div>`).join('')}
+  h+=`<button class="btn pri" style="width:100%;margin-top:12px;padding:11px" onclick="RV.form={rating:0,nick:store.get('rvNick',''),text:'',photos:[],receipt:null};RV.msg='';rvRender()">✍️ 다녀왔어요 · 후기 쓰기</button>`;
+  document.getElementById('rvPanel').innerHTML=h}
+function rvFormHTML(){const f=RV.form;
+  return `<div class="sfForm"><b>✍️ 후기 쓰기</b><div class="meta">영수증으로 다녀온 게 확인되면 올라가요. 영수증 사진은 확인에만 쓰고 저장하지 않아요.</div>
+   <label>별점</label><div class="starPick">${[1,2,3,4,5].map(n=>`<button class="${n<=f.rating?'on':''}" onclick="RV.form.rating=${n};rvRender()" aria-label="${n}점">★</button>`).join('')}</div>
+   <label>닉네임 (선택)</label><input maxlength="16" value="${esc(f.nick)}" placeholder="여행자" oninput="RV.form.nick=this.value">
+   <label>후기 (500자 안)</label><textarea rows="4" maxlength="500" style="width:100%;box-sizing:border-box" placeholder="먹은 메뉴, 꿀조합, 웨이팅, 분위기…" oninput="RV.form.text=this.value">${esc(f.text)}</textarea>
+   <label>사진 (최대 3장 · 얼굴이 크게 나온 사진은 피해 주세요)</label><input type="file" accept="image/*" multiple onchange="rvPhotos(this)">${f.photos.length?`<div class="ph" style="display:flex;gap:4px;margin-top:4px">${f.photos.map(u=>`<img src="data:image/jpeg;base64,${u}" style="width:64px;height:64px;object-fit:cover;border-radius:8px" alt="">`).join('')}</div>`:''}
+   <label>🧾 영수증 사진 (필수)</label><input type="file" accept="image/*" onchange="rvReceipt(this)">${f.receipt?'<div class="meta" style="color:#15803d">영수증 사진 준비됐어요</div>':''}
+   ${RV.msg?`<div class="meta" style="color:#b4410e;margin-top:6px">${esc(RV.msg)}</div>`:''}
+   <div style="display:flex;gap:6px;margin-top:10px"><button class="btn pri" style="flex:1" ${RV.posting?'disabled':''} onclick="rvSubmit()">${RV.posting?'영수증 확인 중…':'후기 올리기'}</button><button class="btn" onclick="RV.form=null;rvRender()">취소</button></div></div>`}
+function imgToB64(f,max){return new Promise(ok=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8).split(',')[1])};im.onerror=()=>ok(null);im.src=r.result};r.onerror=()=>ok(null);r.readAsDataURL(f)})}
+async function rvPhotos(inp){const fs=[...(inp.files||[])].slice(0,3);const out=[];for(const f of fs){const b=await imgToB64(f,1280);if(b)out.push(b)}RV.form.photos=out;rvRender()}
+async function rvReceipt(inp){const f=inp.files&&inp.files[0];if(!f)return;RV.form.receipt=await imgToB64(f,1280);rvRender()}
+async function rvSubmit(){const f=RV.form,p=rvPlace(RV.pid);if(!f.rating){RV.msg='별점을 골라주세요';rvRender();return}if(!f.text.trim()&&!f.photos.length){RV.msg='후기 글이나 사진을 넣어주세요';rvRender();return}if(!f.receipt){RV.msg='영수증 사진을 넣어주세요';rvRender();return}
+  RV.posting=1;RV.msg='';rvRender();store.set('rvNick',f.nick||'');const ac=new AbortController(),t=setTimeout(()=>ac.abort(),40000);let st=0,j={};
+  try{const r=await fetch(RV_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'add',placeId:p.id,placeName:p.name,nick:f.nick,rating:f.rating,text:f.text,photos:f.photos,receipt:f.receipt}),signal:ac.signal});clearTimeout(t);st=r.status;j=await r.json().catch(()=>({}))}catch(e){clearTimeout(t)}
+  RV.posting=0;
+  if(st===200&&j.ok){MYRV2[j.id]=j.token;store.set('myRv',MYRV2);RV.form=null;RV.data=RV.data||{reviews:[]};RV.data.reviews=[j.review,...(RV.data.reviews||[])];const L=RV.data.reviews;RV.data.avg=Math.round(L.reduce((a,r)=>a+r.rating,0)/L.length*10)/10;RV.data.count=L.length;RV.err='';toast('후기를 올렸어요 · 🧾 영수증 인증');rvRender();return}
+  RV.msg=j.error==='not_receipt'?'영수증이 아닌 것 같아요. 영수증 전체가 보이게 다시 찍어주세요':j.error==='other_store'?`다른 가게 영수증 같아요. ${p.name.split(' (')[0]} 영수증을 넣어주세요`:j.error==='store_unclear'?'영수증의 가게 이름이 잘 안 보여요. 밝은 곳에서 가게 이름이 보이게 다시 찍어주세요':st===429?'오늘 후기를 너무 많이 올렸어요. 내일 다시 해 주세요':st===503?'후기 서버가 아직 준비 중이에요':st===0?'이 화면에서는 후기 서버에 연결할 수 없어요. 실제 사이트에서 올려 주세요':'올리지 못했어요. 잠시 뒤 다시 해 주세요';rvRender()}
+async function rvDel(id){if(!confirm('내 후기를 지울까요? 사진도 같이 지워져요'))return;try{const r=await fetch(RV_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'delete',id,token:MYRV2[id]})});if(r.ok){delete MYRV2[id];store.set('myRv',MYRV2);RV.data.reviews=RV.data.reviews.filter(x=>x.id!==id);toast('지웠어요');rvRender();return}}catch(e){}toast('지우지 못했어요')}
+async function rvReport(id){if(!confirm('이 후기를 신고할까요? 신고가 3번 쌓이면 가려져요'))return;try{await fetch(RV_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'report',id})})}catch(e){}toast('신고했어요. 고마워요')}
 /* 관리자 화면: MY 탭 맨 아래 · 비밀번호(서버 ADMIN_PASSCODE)가 맞을 때만 서버에 저장 */
 let ADM={pass:'',ok:false,q:'',cur:null,msg:'',busy:0};
-function admBox(){const L=PLACES.filter(p=>!p.closed&&!p.station&&(!ADM.q||p.name.includes(ADM.q)||(p.dong||'').includes(ADM.q))).slice(0,40);
+function admBox(){const L=[...PLACES,...MO.filter(m=>!m.hotel)].filter(p=>!p.closed&&!p.station&&(!ADM.q||p.name.includes(ADM.q)||(p.dong||'').includes(ADM.q))).slice(0,40);
   let h=`<details class="sfBox" style="margin-top:24px"${ADM.cur||ADM.ok?' open':''}><summary>🛠 장소 관리 <span class="meta" style="font-weight:500">관리자용 · 실내외·계절·날씨·시즌 키워드</span></summary>`;
   if(!ADM.ok)return h+`<div class="sfForm"><label>관리자 비밀번호</label><div style="display:flex;gap:6px"><input type="password" id="admPass" autocomplete="current-password" placeholder="Supabase에 넣은 ADMIN_PASSCODE"><button class="btn pri" style="flex:none" onclick="admLogin()">${ADM.busy?'확인 중…':'들어가기'}</button></div>${ADM.msg?`<div class="meta" style="color:#b4410e;margin-top:4px">${esc(ADM.msg)}</div>`:''}</div></details>`;
   h+=`<input placeholder="장소 이름이나 동네로 찾기" value="${esc(ADM.q)}" style="width:100%;margin:8px 0;box-sizing:border-box" oninput="ADM.q=this.value;clearTimeout(window._aq);window._aq=setTimeout(()=>{drawSaved();const e=document.querySelector('#savedInner .sfBox input');e&&e.focus()},300)">`;
+  if(ADM.cur&&byId[ADM.cur.id])h+=`<div style="margin-top:8px"><b>✏️ ${esc(byId[ADM.cur.id].name)}</b></div>`+admForm();
   L.forEach(p=>{const m=metaOf(p);h+=`<div class="admRow"><span style="font-size:20px">${p.emoji||'📍'}</span><div style="flex:1;min-width:0"><b>${esc(p.name)}</b> <span class="meta">${esc(p.dong)}</span><div class="meta">${m.io} · ${m.seasons.join('·')||'사계절'} · ${m.wt.join('·')||'-'}${m.kw.length?' · #'+m.kw.join(' #'):''} ${m.src==='admin'?'':'<span style="color:#b4410e">(아직 확인 전)</span>'}</div></div><button class="btn" onclick="admOpen('${p.id}')">고치기</button></div>`;
-    if(ADM.cur&&ADM.cur.id===p.id)h+=admForm()});
+});
   h+=`<div style="margin-top:14px"><b>🚌 교통 추천 규칙</b> <span class="meta">일정의 이동 구간에 "동네픽 추천"으로 떠요</span></div>`;
   (RULES||[]).forEach(r=>h+=`<div class="admRow"><span>🚌</span><div style="flex:1;min-width:0"><b>${esc(r.from_zone)} → ${esc(r.to_zone)}</b><div class="meta">${esc(r.text)}</div></div><button class="btn" onclick="admRuleDel('${r.id}')">지우기</button></div>`);
   const zo=v=>ZONES.map(z=>`<option${z===v?' selected':''}>${z}</option>`).join('');
@@ -1483,16 +1542,17 @@ async function admRuleDel(id){if(!confirm('이 규칙을 지울까요?'))return;
 function admForm(){const f=ADM.cur,chips=(k,opts)=>`<div class="admChips">${opts.map(o=>`<button class="${(k==='io'?f.io===o:f[k].includes(o))?'on':''}" onclick="admTog('${k}','${o}')">${o}</button>`).join('')}</div>`;
   return `<div class="sfForm"><label>실내 / 실외</label>${chips('io',IO_OPTS)}<label>추천 계절 (아무것도 안 고르면 사계절)</label>${chips('seasons',SEASON_OPTS)}<label>어울리는 날씨</label>${chips('wt',WTAG_OPTS)}
    <label>시즌 키워드 (쉼표로 구분 · 예: 크리스마스, 연말, 벚꽃, 단풍)</label><input value="${esc(f.kw.join(', '))}" oninput="ADM.cur.kw=this.value.split(',').map(x=>x.trim()).filter(Boolean)">
+   <label>유튜브 영상 링크 (한 줄에 하나 · 최대 5개 · 공식 퍼가기로 보여줘요)</label><textarea rows="3" style="width:100%;box-sizing:border-box" placeholder="https://youtu.be/…" oninput="ADM.cur.videos=this.value.split(/\s+/).map(ytId).filter(Boolean)">${(f.videos||[]).map(v=>'https://youtu.be/'+v).join('\n')}</textarea>
    ${ADM.msg?`<div class="meta" style="margin-top:4px">${esc(ADM.msg)}</div>`:''}
    <div style="display:flex;gap:6px;margin-top:10px"><button class="btn pri" style="flex:1" onclick="admSave()">${ADM.busy?'저장 중…':'저장'}</button><button class="btn" onclick="ADM.cur=null;ADM.msg='';drawSaved()">닫기</button></div></div>`}
-function admOpen(id){const m=metaOf(byId[id]);ADM.cur={id,io:m.io,seasons:[...m.seasons],wt:[...m.wt],kw:[...m.kw]};ADM.msg='';drawSaved()}
+function admOpen(id){const m=metaOf(byId[id]);ADM.cur={id,io:m.io,seasons:[...m.seasons],wt:[...m.wt],kw:[...m.kw],videos:[...(m.videos||[])]};ADM.msg='';drawSaved()}
 function admTog(k,o){const f=ADM.cur;if(k==='io')f.io=o;else{const i=f[k].indexOf(o);if(i>=0)f[k].splice(i,1);else f[k].push(o)}drawSaved()}
 async function admPost(body){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);try{const r=await fetch(ADMIN_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ac.signal});clearTimeout(t);return {st:r.status,j:await r.json().catch(()=>({}))}}catch(e){clearTimeout(t);return {st:0,j:{}}}}
 const admErr=st=>st===401?'비밀번호가 맞지 않아요':st===429?'비밀번호를 여러 번 틀려서 오늘은 잠겼어요. 내일 다시 해 주세요':st===503?'서버에 ADMIN_PASSCODE가 아직 없어요. Supabase Secrets에 넣어주세요':st===0?'이 화면에서는 서버에 연결할 수 없어요. 실제 사이트에서 해 주세요':'저장이 안 됐어요. 잠시 뒤 다시 해 주세요';
 async function admLogin(){const v=(document.getElementById('admPass')?.value||'');if(!v){ADM.msg='비밀번호를 넣어주세요';drawSaved();return}
   ADM.busy=1;ADM.msg='';drawSaved();const r=await admPost({pass:v,check:1});ADM.busy=0;if(r.st===200){ADM.ok=true;ADM.pass=v}else ADM.msg=admErr(r.st);drawSaved()}
 async function admSave(){const f=ADM.cur;ADM.busy=1;ADM.msg='';drawSaved();
-  const r=await admPost({pass:ADM.pass,id:f.id,indoor_outdoor:f.io,seasons:f.seasons,weather_tags:f.wt,season_keywords:f.kw});ADM.busy=0;
+  const r=await admPost({pass:ADM.pass,id:f.id,indoor_outdoor:f.io,seasons:f.seasons,weather_tags:f.wt,season_keywords:f.kw,videos:f.videos||[]});ADM.busy=0;
   if(r.st===200&&r.j.place){META[f.id]=r.j.place;store.set('placeMeta',META);ADM.cur=null;ADM.msg='';toast('저장했어요 · 모든 사람 추천에 바로 반영돼요');srRender()}
   else{ADM.msg=admErr(r.st);if(r.st===401){ADM.ok=false;ADM.pass=''}}drawSaved()}
 function drawPanel(){
@@ -3153,7 +3213,7 @@ function spotOpen(id){const m=MO.find(x=>x.id===id);if(!m)return;S.abSel=id;
     ${m.kr?`<div class="krLine" style="font-size:12.5px;font-weight:700">🇰🇷 ${esc(m.kr)}</div>`:''}
     ${id==='mo-jerky'?`<div style="font-size:12.5px;font-weight:700;color:#b45309">⚠️ 육포는 한국에 못 가져와요. 현지에서 드세요</div>`:''}
     ${(()=>{const nb=MO.filter(x=>!x.hotel&&x.id!==id).map(x=>[x,hav(x.pos,m.pos)]).filter(a=>a[1]<1.2).sort((a,b)=>a[1]-b[1]).slice(0,3);return nb.length?`<div style="font-size:12.5px"><b>📍 근처에서 같이 가는 곳</b> ${nb.map(([x,d])=>`<a href="#" onclick="event.preventDefault();spotOpen('${x.id}')">${x.emoji} ${esc(x.name.split(' (')[0])}</a> <span class="meta">${Math.round(d*1000/50)*50}m</span>`).join(' · ')}</div>`:''})()}
-    <div class="spAct"><button class="btn" onclick="cartToggle('${id}');spotOpen('${id}')">${(TRIP.cart||[]).includes(id)?'✓ 코스에 담음':'＋ 코스에 넣기'}</button><button class="btn pri" onclick="spotClose();openReels({type:'place',id:'${id}',name:'${esc(m.name)}'})">▶ 크게 보기</button>
+    <div class="spAct"><button class="btn" onclick="rvOpen('${id}')">📸 방문 후기</button><button class="btn" onclick="cartToggle('${id}');spotOpen('${id}')">${(TRIP.cart||[]).includes(id)?'✓ 코스에 담음':'＋ 코스에 넣기'}</button><button class="btn pri" onclick="spotClose();openReels({type:'place',id:'${id}',name:'${esc(m.name)}'})">▶ 크게 보기</button>
      ${core?'':`<button class="btn" onclick="spotInc('${id}')">${inR?'✓ 코스에서 빼기':'➕ 코스에 넣기'}</button>`}
      <a class="btn" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${g[1]},${g[0]}&travelmode=walking">🧭 길찾기</a>
      <button class="btn" onclick="toggleSave('${id}');spotOpen('${id}')">${saved.has(id)?'♥':'♡'}</button></div>
@@ -3549,7 +3609,7 @@ function renderTripPlan(){const el=document.getElementById('tripPlanIn');if(!el)
   const flushV=t=>{while(vi<VC.length&&(t==null||VC[vi].t<=t))h+=VC[vi++].h};
   L.forEach((it,k)=>{const p=byId[it.id];flushV(EST[k]);if(k){const a=byId[L[k-1].id];if(a&&p&&a.pos&&p.pos){const g=legOf(a,p),RR=legRules(a,p),tk=a.id+'>'+p.id;h+=`<div class="pLeg">↓ ${g.label}${g.mode!=='walk'&&!RR.length?' · '+ctxTip('shuttle','💡 택시 대신 호텔 무료 셔틀도 돼요'):''}${g.mode!=='walk'?`<button class="trBtn" onclick="${TRO[tk]?`delete TRO['${tk}'];renderTripPlan()`:`trFetch('${a.id}','${p.id}')`}">${TRO[tk]?'접기':'🚌 대중교통'}</button>`:''}</div>${RR.map(r=>`<span class="trTip">💡 동네픽 추천 · ${esc(r.text)}</span>`).join('')}${trBoxHTML(a,p,g)}`}}
     h+=`<div class="pItem ${it.ok?'ok':''}"><div class="pNo">${p&&p.hotel?'<span class="meta">숙소</span>':it.kind==='flight'?'✈':k+(byId[L[0].id]?.hotel?0:1)}${it.fix?`<input type="time" value="${it.t||''}" onchange="TRIP.plan[${TDAY}][${k}].t=this.value;tSave();renderTripPlan()"><a href="#" class="unfix" onclick="event.preventDefault();delete TRIP.plan[${TDAY}][${k}].fix;tSave();renderTripPlan()">시간 빼기</a>`:TRIP.timeMode?`<input type="time" value="${fT(EST[k])}" title="예상 시간 · 바꾸면 고정돼요" style="color:#8a8178" onchange="Object.assign(TRIP.plan[${TDAY}][${k}],{fix:true,t:this.value});tSave();renderTripPlan()"><span class="meta">예상</span>`:`<a href="#" class="fixT" onclick="event.preventDefault();Object.assign(TRIP.plan[${TDAY}][${k}],{fix:true,t:fT(${EST[k]})});tSave();renderTripPlan()">⏰ 시간 정하기</a>`}</div>
-     <div style="flex:1;min-width:0"><div class="nm">${esc(tName(it))}${p&&p.custom?' <span class="meta">나만의 장소</span>':''}</div>${LATE.has(k)?'<div class="pWarn ap">⚠️ 공항 가기 빠듯해요 · 다른 날로 옮기거나 빼면 여유로워요</div>':''}${hoursWarn(it,EST[k])}${it.id==='mo-jerky'?`<div>${ctxTip('jerky','⚠️ 육포는 한국에 못 가져와요')}</div>`:''}${it.kind==='flight'&&/홍콩|HKG/i.test(it.label||'')?`<div>${ctxTip('hkbus','💡 홍콩 공항에서 마카오까지 무료 버스')}</div>`:''}
+     <div style="flex:1;min-width:0"><div class="nm">${esc(tName(it))}${p&&p.custom?' <span class="meta">나만의 장소</span>':''}${p&&!p.hotel&&!p.airport?` <a href="#" class="meta" onclick="event.preventDefault();rvOpen('${p.id}')">📸 후기</a>`:''}</div>${LATE.has(k)?'<div class="pWarn ap">⚠️ 공항 가기 빠듯해요 · 다른 날로 옮기거나 빼면 여유로워요</div>':''}${hoursWarn(it,EST[k])}${it.id==='mo-jerky'?`<div>${ctxTip('jerky','⚠️ 육포는 한국에 못 가져와요')}</div>`:''}${it.kind==='flight'&&/홍콩|HKG/i.test(it.label||'')?`<div>${ctxTip('hkbus','💡 홍콩 공항에서 마카오까지 무료 버스')}</div>`:''}
       <textarea placeholder="메모 (예약번호, 먹을 메뉴…)" onchange="TRIP.plan[${TDAY}][${k}].memo=this.value;tSave()">${esc(it.memo||'')}</textarea></div>
      <div style="display:flex;gap:4px;flex-wrap:wrap;width:64px;justify-content:flex-end"><button class="ib" title="다녀왔어요" onclick="TRIP.plan[${TDAY}][${k}].ok=!TRIP.plan[${TDAY}][${k}].ok;tSave();renderTripPlan()">${it.ok?'✅':'⬜'}</button>
       <button class="ib" onclick="tMove(${k},-1)" aria-label="위로">↑</button><button class="ib" onclick="tMove(${k},1)" aria-label="아래로">↓</button><button class="ib" onclick="TRIP.plan[${TDAY}].splice(${k},1);tSave();renderTripPlan()" aria-label="빼기">✕</button></div></div>`});
