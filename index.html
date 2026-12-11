@@ -1478,7 +1478,7 @@ function srRender(){const el=document.getElementById('seasonRec');if(!el)return;
 const RV_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/reviews';
 let RV={pid:null,data:null,busy:0,err:'',form:null,msg:'',posting:0,yt:{}};const MYRV2=store.get('myRv',{});
 function ytId(u){u=String(u||'').trim();const m=u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/)||u.match(/^([A-Za-z0-9_-]{11})$/);return m?m[1]:null}
-const rvPlace=id=>byId[id]||null;
+const rvPlace=id=>byId[id]||null;const rvAbroad=id=>/^(mo|ov|my)-/.test(id||'');
 async function rvOpen(id){const p=rvPlace(id);if(!p)return;RV={pid:id,data:null,busy:1,err:'',form:null,msg:'',posting:0,yt:{}};rvRender();
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);
   try{const r=await fetch(RV_URL+'?place='+encodeURIComponent(id),{signal:ac.signal});clearTimeout(t);const j=await r.json();if(RV.pid!==id)return;RV.data=r.ok?j:{reviews:[],count:0};if(!r.ok)RV.err='후기를 불러오지 못했어요'}
@@ -1494,7 +1494,7 @@ function rvRender(){const sh=document.getElementById('rvSheet');if(!RV.pid){sh.h
   if(RV.form)return document.getElementById('rvPanel').innerHTML=h+rvFormHTML();
   if(RV.busy)h+=`<div class="meta" style="padding:16px 0">후기 불러오는 중…</div>`;
   else{const L=(d&&d.reviews)||[];
-    h+=L.length?`<div class="rvSum"><b>★ ${d.avg}</b><div><div class="rvStars">${stars(Math.round(d.avg))}</div><div class="meta">후기 ${L.length}개 · 모두 영수증으로 다녀온 걸 확인했어요</div></div></div>`:`<div class="meta" style="padding:10px 0">${RV.err?esc(RV.err):'아직 후기가 없어요. 다녀오셨다면 첫 후기를 남겨 주세요!'}</div>`;
+    h+=L.length?`<div class="rvSum"><b>★ ${d.avg}</b><div><div class="rvStars">${stars(Math.round(d.avg))}</div><div class="meta">후기 ${L.length}개${rvAbroad(RV.pid)?` · 🧾 영수증 인증 ${L.filter(r=>r.verified).length}개`:' · 모두 영수증으로 다녀온 걸 확인했어요'}</div></div></div>`:`<div class="meta" style="padding:10px 0">${RV.err?esc(RV.err):'아직 후기가 없어요. 다녀오셨다면 첫 후기를 남겨 주세요!'}</div>`;
     const ph=L.flatMap(r=>r.photos||[]);if(ph.length)h+=`<div class="rvGrid">${ph.slice(0,9).map(u=>`<img src="${esc(u)}" alt="다녀온 사람이 찍은 사진" loading="lazy" onclick="rvLb(this.src)">`).join('')}</div>`;
     h+=L.map(r=>`<div class="rvItem"><div class="hd"><b>${esc(r.nick)}</b><span class="rvStars">${stars(r.rating)}</span>${r.verified?'<span class="rvBadge">🧾 영수증 인증</span>':''}<span class="meta" style="margin-left:auto">${r.visit_date?esc(r.visit_date.slice(5).replace('-','/'))+' 방문':esc(r.created_at.slice(0,10))}</span></div>
       ${r.text?`<div style="margin-top:4px;font-size:14px;white-space:pre-wrap">${esc(r.text)}</div>`:''}${(r.photos||[]).length?`<div class="ph">${r.photos.map(u=>`<img src="${esc(u)}" alt="후기 사진" loading="lazy" onclick="rvLb(this.src)">`).join('')}</div>`:''}
@@ -1502,22 +1502,22 @@ function rvRender(){const sh=document.getElementById('rvSheet');if(!RV.pid){sh.h
   h+=`<button class="btn pri" style="width:100%;margin-top:12px;padding:11px" onclick="RV.form={rating:0,nick:store.get('rvNick',''),text:'',photos:[],receipt:null};RV.msg='';rvRender()">✍️ 다녀왔어요 · 후기 쓰기</button>`;
   document.getElementById('rvPanel').innerHTML=h}
 function rvFormHTML(){const f=RV.form;
-  return `<div class="sfForm"><b>✍️ 후기 쓰기</b><div class="meta">영수증으로 다녀온 게 확인되면 올라가요. 영수증 사진은 확인에만 쓰고 저장하지 않아요.</div>
+  return `<div class="sfForm"><b>✍️ 후기 쓰기</b><div class="meta">${rvAbroad(RV.pid)?'자유롭게 올려 주세요. 영수증을 같이 넣으면 🧾 인증 표시가 붙어요 (영수증은 확인만 하고 저장하지 않아요).':'영수증으로 다녀온 게 확인되면 올라가요. 영수증 사진은 확인에만 쓰고 저장하지 않아요.'}</div>
    <label>별점</label><div class="starPick">${[1,2,3,4,5].map(n=>`<button class="${n<=f.rating?'on':''}" onclick="RV.form.rating=${n};rvRender()" aria-label="${n}점">★</button>`).join('')}</div>
    <label>닉네임 (선택)</label><input maxlength="16" value="${esc(f.nick)}" placeholder="여행자" oninput="RV.form.nick=this.value">
    <label>후기 (500자 안)</label><textarea rows="4" maxlength="500" style="width:100%;box-sizing:border-box" placeholder="먹은 메뉴, 꿀조합, 웨이팅, 분위기…" oninput="RV.form.text=this.value">${esc(f.text)}</textarea>
    <label>사진 (최대 3장 · 얼굴이 크게 나온 사진은 피해 주세요)</label><input type="file" accept="image/*" multiple onchange="rvPhotos(this)">${f.photos.length?`<div class="ph" style="display:flex;gap:4px;margin-top:4px">${f.photos.map(u=>`<img src="data:image/jpeg;base64,${u}" style="width:64px;height:64px;object-fit:cover;border-radius:8px" alt="">`).join('')}</div>`:''}
-   <label>🧾 영수증 사진 (필수)</label><input type="file" accept="image/*" onchange="rvReceipt(this)">${f.receipt?'<div class="meta" style="color:#15803d">영수증 사진 준비됐어요</div>':''}
+   <label>🧾 영수증 사진 ${rvAbroad(RV.pid)?'(선택 · 넣으면 인증 표시)':'(필수)'}</label><input type="file" accept="image/*" onchange="rvReceipt(this)">${f.receipt?'<div class="meta" style="color:#15803d">영수증 사진 준비됐어요</div>':''}
    ${RV.msg?`<div class="meta" style="color:#b4410e;margin-top:6px">${esc(RV.msg)}</div>`:''}
-   <div style="display:flex;gap:6px;margin-top:10px"><button class="btn pri" style="flex:1" ${RV.posting?'disabled':''} onclick="rvSubmit()">${RV.posting?'영수증 확인 중…':'후기 올리기'}</button><button class="btn" onclick="RV.form=null;rvRender()">취소</button></div></div>`}
+   <div style="display:flex;gap:6px;margin-top:10px"><button class="btn pri" style="flex:1" ${RV.posting?'disabled':''} onclick="rvSubmit()">${RV.posting?(f.receipt?'영수증 확인 중…':'올리는 중…'):'후기 올리기'}</button><button class="btn" onclick="RV.form=null;rvRender()">취소</button></div></div>`}
 function imgToB64(f,max){return new Promise(ok=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8).split(',')[1])};im.onerror=()=>ok(null);im.src=r.result};r.onerror=()=>ok(null);r.readAsDataURL(f)})}
 async function rvPhotos(inp){const fs=[...(inp.files||[])].slice(0,3);const out=[];for(const f of fs){const b=await imgToB64(f,1280);if(b)out.push(b)}RV.form.photos=out;rvRender()}
 async function rvReceipt(inp){const f=inp.files&&inp.files[0];if(!f)return;RV.form.receipt=await imgToB64(f,1280);rvRender()}
-async function rvSubmit(){const f=RV.form,p=rvPlace(RV.pid);if(!f.rating){RV.msg='별점을 골라주세요';rvRender();return}if(!f.text.trim()&&!f.photos.length){RV.msg='후기 글이나 사진을 넣어주세요';rvRender();return}if(!f.receipt){RV.msg='영수증 사진을 넣어주세요';rvRender();return}
+async function rvSubmit(){const f=RV.form,p=rvPlace(RV.pid);if(!f.rating){RV.msg='별점을 골라주세요';rvRender();return}if(!f.text.trim()&&!f.photos.length){RV.msg='후기 글이나 사진을 넣어주세요';rvRender();return}if(!f.receipt&&!rvAbroad(p.id)){RV.msg='영수증 사진을 넣어주세요';rvRender();return}
   RV.posting=1;RV.msg='';rvRender();store.set('rvNick',f.nick||'');const ac=new AbortController(),t=setTimeout(()=>ac.abort(),40000);let st=0,j={};
   try{const r=await fetch(RV_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'add',placeId:p.id,placeName:p.name,nick:f.nick,rating:f.rating,text:f.text,photos:f.photos,receipt:f.receipt}),signal:ac.signal});clearTimeout(t);st=r.status;j=await r.json().catch(()=>({}))}catch(e){clearTimeout(t)}
   RV.posting=0;
-  if(st===200&&j.ok){MYRV2[j.id]=j.token;store.set('myRv',MYRV2);RV.form=null;RV.data=RV.data||{reviews:[]};RV.data.reviews=[j.review,...(RV.data.reviews||[])];const L=RV.data.reviews;RV.data.avg=Math.round(L.reduce((a,r)=>a+r.rating,0)/L.length*10)/10;RV.data.count=L.length;RV.err='';toast('후기를 올렸어요 · 🧾 영수증 인증');rvRender();return}
+  if(st===200&&j.ok){MYRV2[j.id]=j.token;store.set('myRv',MYRV2);RV.form=null;RV.data=RV.data||{reviews:[]};RV.data.reviews=[j.review,...(RV.data.reviews||[])];const L=RV.data.reviews;RV.data.avg=Math.round(L.reduce((a,r)=>a+r.rating,0)/L.length*10)/10;RV.data.count=L.length;RV.err='';toast(j.review.verified?'후기를 올렸어요 · 🧾 영수증 인증':'후기를 올렸어요');rvRender();return}
   RV.msg=j.error==='not_receipt'?'영수증이 아닌 것 같아요. 영수증 전체가 보이게 다시 찍어주세요':j.error==='other_store'?`다른 가게 영수증 같아요. ${p.name.split(' (')[0]} 영수증을 넣어주세요`:j.error==='store_unclear'?'영수증의 가게 이름이 잘 안 보여요. 밝은 곳에서 가게 이름이 보이게 다시 찍어주세요':st===429?'오늘 후기를 너무 많이 올렸어요. 내일 다시 해 주세요':st===503?'후기 서버가 아직 준비 중이에요':st===0?'이 화면에서는 후기 서버에 연결할 수 없어요. 실제 사이트에서 올려 주세요':'올리지 못했어요. 잠시 뒤 다시 해 주세요';rvRender()}
 async function rvDel(id){if(!confirm('내 후기를 지울까요? 사진도 같이 지워져요'))return;try{const r=await fetch(RV_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'delete',id,token:MYRV2[id]})});if(r.ok){delete MYRV2[id];store.set('myRv',MYRV2);RV.data.reviews=RV.data.reviews.filter(x=>x.id!==id);toast('지웠어요');rvRender();return}}catch(e){}toast('지우지 못했어요')}
 async function rvReport(id){if(!confirm('이 후기를 신고할까요? 신고가 3번 쌓이면 가려져요'))return;try{await fetch(RV_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'report',id})})}catch(e){}toast('신고했어요. 고마워요')}
