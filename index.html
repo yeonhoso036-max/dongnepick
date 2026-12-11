@@ -416,7 +416,7 @@ svg#map .radius{fill:rgba(47,124,246,.07);stroke:#2f7cf6;stroke-width:1.5;stroke
 .rtLeg{margin-left:24px;border-left:2px dashed var(--accent2);padding:6px 0 6px 18px;font-size:12.5px;color:var(--sub);font-weight:700}
 @media (max-width:860px){#routeView{flex-direction:column}.rtStage{flex:none;height:58vh}.rtSide{width:100%;border-left:none;border-top:1px solid var(--line);flex:1}.rtCard{max-width:calc(100% - 120px);padding:10px 12px}.rtCard b{font-size:15px}}
 /* ---- 지역 ---- */
-.curInfo{font-size:13px;margin-top:4px}.curPhBtn{margin-top:8px}
+.curInfo{font-size:13px;margin-top:4px}.curOpen{font-size:12px;font-weight:800;color:#b4410e;margin-left:4px}.curOpen.on{color:#15803d}.curToday{margin:2px 0 0 20px}.curWeek{margin:2px 0 0 20px;font-size:12px}.curWeek summary{cursor:pointer;color:#6b5d53}.curWeek div{padding:1px 0}.curWeek div.on{font-weight:800}.curPhBtn{margin-top:8px}
 .curPh{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:4px;scroll-snap-type:x mandatory}.curPh img{height:120px;width:120px;object-fit:cover;border-radius:10px;flex:none;cursor:zoom-in;scroll-snap-align:start;background:#f3ede6}
 .curPhMore,.curPhLoad{flex:none;width:96px;height:120px;border-radius:10px;border:1px dashed var(--line);background:#fff;font:inherit;font-size:12px;color:#6b5d53;display:grid;place-items:center;text-align:center}.curPhBy{font-size:11px}
 .curBadge{display:inline-block;font-size:11px;font-weight:800;color:#b45309;background:#fff3d6;border-radius:999px;padding:1px 7px;vertical-align:2px}
@@ -2876,10 +2876,19 @@ function curSel(id){const p=byId[id];if(!p)return;S.abSel=p.name;drawMap();drawP
 const PH_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/place-photos';const PHC={};
 async function curPh(gid,more){const c=PHC[gid]=PHC[gid]||{list:[],total:null,busy:0,limited:0,off:0};if(c.busy)return;c.busy=1;drawPanel();
   try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);const r=await fetch(PH_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({gid,from:c.list.length,count:more?6:4}),signal:ac.signal});clearTimeout(tm);
-    const j=await r.json().catch(()=>({}));if(r.ok){c.list.push(...(j.photos||[]));c.total=j.total;c.limited=!!j.limited}else c.off=1}catch(e){c.off=1}c.busy=0;drawPanel()}
+    const j=await r.json().catch(()=>({}));if(r.ok){c.list.push(...(j.photos||[]));if(j.total!=null)c.total=j.total;c.limited=!!j.limited;if(j.hours)c.hours=j.hours}else c.off=1}catch(e){c.off=1}c.busy=0;drawPanel()}
 function curPhLb(gid,i){const p=PHC[gid]?.list[i];if(!p)return;rvLb(p.uri,`📷 ${p.byUri?`<a href="${esc(p.byUri)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(p.by||'구글 사용자')}</a>`:esc(p.by||'구글 사용자')} · Google 지도 (${i+1}/${PHC[gid].list.length})`)}
+const CTZ={'홍콩':'Asia/Hong_Kong','마카오':'Asia/Macau','일본':'Asia/Tokyo','베트남':'Asia/Ho_Chi_Minh','태국':'Asia/Bangkok'};
+function curHoursHTML(d){const c=d.gid?PHC[d.gid]:null,H=c&&c.hours,gm=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.local||d.name)}${d.gid?'&query_place_id='+encodeURIComponent(d.gid):''}`;
+  if(H&&H.lines&&H.lines.length){let wd=new Date().getDay();try{const n=new Intl.DateTimeFormat('en-US',{timeZone:CTZ[d.country]||undefined,weekday:'short'}).format(new Date());wd=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(n)}catch(e){}
+    const ti=(wd+6)%7,today=(H.lines[ti]||'').replace(/^[^:]+:\s*/,'');
+    const st=H.openNow===true?'<span class="curOpen on">● 지금 영업 중</span>':H.openNow===false?'<span class="curOpen">● 지금 영업 종료</span>':'';
+    return `<div class="curInfo" onclick="event.stopPropagation()">🕒 <b>영업시간</b> ${st}<div class="curToday">오늘 ${esc(today)}</div><details class="curWeek"><summary>요일별 보기 <span class="meta">· 현지 시간 · Google</span></summary>${H.lines.map((l,i)=>`<div class="${i===ti?'on':''}">${esc(l)}</div>`).join('')}</details>${d.hours?`<div class="meta">사장님 메모: ${esc(d.hours)}</div>`:''}</div>`}
+  if(d.hours)return `<div class="curInfo">🕒 <b>영업시간</b> ${esc(d.hours)}</div>`;
+  if(c&&!c.busy)return `<div class="curInfo">🕒 <b>영업시간</b> <a href="${gm}" target="_blank" rel="noopener" onclick="event.stopPropagation()">구글 지도에서 확인 ↗</a></div>`;
+  return ''}
 function curPhHTML(d){const g=d.gid,c=PHC[g],gm=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.local||d.name)}&query_place_id=${encodeURIComponent(g)}`;
-  if(!c)return `<button class="btn curPhBtn" onclick="event.stopPropagation();curSel('${d.id}')">📷 가게 사진 보기</button>`;
+  if(!c)return `<button class="btn curPhBtn" onclick="event.stopPropagation();curSel('${d.id}')">🕒 영업시간 · 📷 가게 사진 보기</button>`;
   let h=`<div class="curPh" onclick="event.stopPropagation()">`;
   h+=c.list.map((p,i)=>`<img src="${esc(p.uri)}" alt="${esc(d.name)} 사진 ${i+1}" loading="lazy" referrerpolicy="no-referrer" onclick="curPhLb('${g}',${i})">`).join('');
   if(c.busy)h+=`<div class="curPhLoad">불러오는 중…</div>`;
@@ -2898,7 +2907,7 @@ function curRow(d,s,preview){const sel=!preview&&S.abSel===d.name,dist=!preview&
   ${d.sig&&d.sig.n?`<div class="curSig"><span class="k">⭐ 시그니처</span><b>${esc(d.sig.n)}</b>${d.sig.d?`<div>${esc(d.sig.d)}</div>`:''}</div>`:''}
   ${(d.pop||[]).map(x=>`<div class="curPop">👍 <b>${esc(x.n)}</b>${x.d?` · ${esc(x.d)}`:''}</div>`).join('')}
   ${(d.tips||[]).length?`<div class="curTips">${d.tips.map(x=>`<span class="curTip${x.heard?' heard':''}">${tipE(x.t)} ${esc(x.t)}${x.heard?' <small>· 방문 전 확인</small>':''}</span>`).join('')}</div>`:''}
-  ${d.hours?`<div class="curInfo">🕒 <b>영업시간</b> ${esc(d.hours)}</div>`:preview?'':`<div class="curInfo">🕒 <b>영업시간</b> <span class="meta">아직 안 적었어요 ·</span> <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.local||d.name)}${d.gid?'&query_place_id='+encodeURIComponent(d.gid):''}" target="_blank" rel="noopener" onclick="event.stopPropagation()">구글 지도에서 확인 ↗</a></div>`}${d.busy?`<div class="curInfo">📈 <b>붐비는 시간</b> ${esc(d.busy)}</div>`:''}
+  ${preview?(d.hours?`<div class="curInfo">🕒 <b>영업시간</b> ${esc(d.hours)}</div>`:''):curHoursHTML(d)}${d.busy?`<div class="curInfo">📈 <b>붐비는 시간</b> ${esc(d.busy)}</div>`:''}
   ${d.address?`<div class="meta" style="margin-top:6px">📍 ${esc(d.address)}</div>`:''}
   ${!preview&&d.gid?curPhHTML(d):''}
   <div class="meta">${esc(d.who||'동네픽 사장님')} 소개 · 위치: Google${d.tips&&d.tips.some(x=>x.heard)?' · <span style="color:#b4410e">"방문 전 확인"은 들은 정보예요</span>':''}</div>
