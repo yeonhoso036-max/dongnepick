@@ -416,6 +416,9 @@ svg#map .radius{fill:rgba(47,124,246,.07);stroke:#2f7cf6;stroke-width:1.5;stroke
 .rtLeg{margin-left:24px;border-left:2px dashed var(--accent2);padding:6px 0 6px 18px;font-size:12.5px;color:var(--sub);font-weight:700}
 @media (max-width:860px){#routeView{flex-direction:column}.rtStage{flex:none;height:58vh}.rtSide{width:100%;border-left:none;border-top:1px solid var(--line);flex:1}.rtCard{max-width:calc(100% - 120px);padding:10px 12px}.rtCard b{font-size:15px}}
 /* ---- 지역 ---- */
+.curInfo{font-size:13px;margin-top:4px}.curPhBtn{margin-top:8px}
+.curPh{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:4px;scroll-snap-type:x mandatory}.curPh img{height:120px;width:120px;object-fit:cover;border-radius:10px;flex:none;cursor:zoom-in;scroll-snap-align:start;background:#f3ede6}
+.curPhMore,.curPhLoad{flex:none;width:96px;height:120px;border-radius:10px;border:1px dashed var(--line);background:#fff;font:inherit;font-size:12px;color:#6b5d53;display:grid;place-items:center;text-align:center}.curPhBy{font-size:11px}
 .curBadge{display:inline-block;font-size:11px;font-weight:800;color:#b45309;background:#fff3d6;border-radius:999px;padding:1px 7px;vertical-align:2px}
 .curSig{margin-top:6px;background:#fff7ec;border-radius:10px;padding:7px 9px;font-size:13px}.curSig .k{font-size:11px;font-weight:800;color:#c2410c;margin-right:6px}.curSig div{color:#6b5d53;margin-top:2px}
 .curPop{font-size:13px;margin-top:4px}.curTips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.curTip{font-size:12px;background:#eef6ee;border-radius:999px;padding:3px 9px}.curTip.heard{background:#fff1e6}.curTip small{color:#b4410e}
@@ -791,7 +794,7 @@ nav.tabs .homeBtn{color:#3b6cff;border:1px solid #c9d7ff;background:#fff}
 .rvBadge{font-size:11px;font-weight:800;color:#15803d;background:#e8f7ee;border-radius:6px;padding:1px 6px}
 .ytRow{display:flex;gap:8px;overflow-x:auto;margin:6px 0 10px}.ytCard{flex:0 0 220px;border-radius:10px;overflow:hidden;background:#000;position:relative;cursor:pointer;aspect-ratio:16/9}.ytCard img{width:100%;height:100%;object-fit:cover;opacity:.85}.ytCard span{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:#fff}.ytCard iframe{width:100%;height:100%;border:0}
 .starPick button{font-size:26px;background:none;border:0;color:#d6d3d1;padding:0 2px}.starPick button.on{color:#f59e0b}
-#rvLb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:60;display:grid;place-items:center}#rvLb[hidden]{display:none}#rvLb img{max-width:96vw;max-height:88vh;border-radius:8px}
+#rvLb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:60;display:grid;place-items:center}#rvLb[hidden]{display:none}#rvLb img{max-width:96vw;max-height:84vh;border-radius:8px}#rvLb .lbCap{color:#fff;font-size:13px;margin-top:8px;text-align:center}#rvLb .lbCap a{color:#fff}
 .seasonRec{padding:8px 20px 4px}.seasonRec[hidden]{display:none}.seasonRec h3{margin:0 0 2px;font-size:16px}.seasonRec .meta{font-size:12px}
 .srRow{display:flex;gap:10px;overflow-x:auto;padding:8px 0 6px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.srRow::-webkit-scrollbar{height:0}
 .srCard{flex:0 0 172px;scroll-snap-align:start;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;cursor:pointer;text-align:left;padding:0}
@@ -923,7 +926,7 @@ svg#map .stopN circle{fill:#ff5a36;stroke:#fff;stroke-width:3}svg#map .stopN tex
 <button class="fab" id="fab" onclick="openUpload()" aria-label="올리기">＋</button>
 <input type="file" id="rcCam" accept="image/*" capture="environment" hidden onchange="rcPick(this)"><input type="file" id="rcAlb" accept="image/*" multiple hidden onchange="rcPick(this)">
 <div id="rvSheet" class="rcSheet" hidden><div class="rcBack" onclick="rvClose()"></div><div class="rcPanel" id="rvPanel" role="dialog" aria-label="방문 후기"></div></div>
-<div id="rvLb" hidden onclick="this.hidden=true"><img alt="후기 사진 크게 보기"></div>
+<div id="rvLb" hidden onclick="this.hidden=true"><img alt="사진 크게 보기"><div class="lbCap"></div></div>
 <div id="rcSheet" class="rcSheet" hidden><div class="rcBack" onclick="rcCancel()"></div><div class="rcPanel" id="rcPanel" role="dialog" aria-label="영수증 읽기"></div></div>
 <div class="sheetBg" id="sheet" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheetInner"></div></div>
 <section id="upView"></section>
@@ -1493,7 +1496,7 @@ async function rvOpen(id){const p=rvPlace(id);if(!p)return;RV={pid:id,data:null,
   RV.busy=0;rvRender()}
 function rvClose(){RV.pid=null;const sh=document.getElementById('rvSheet');sh.hidden=true;document.body.style.overflow=''}
 const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
-function rvLb(src){const lb=document.getElementById('rvLb');lb.querySelector('img').src=src;lb.hidden=false}
+function rvLb(src,cap){const lb=document.getElementById('rvLb');lb.querySelector('img').src=src;lb.querySelector('.lbCap').innerHTML=cap||'';lb.hidden=false}
 function rvRender(){const sh=document.getElementById('rvSheet');if(!RV.pid){sh.hidden=true;return}sh.hidden=false;document.body.style.overflow='hidden';
   const p=rvPlace(RV.pid),m=metaOf(p),vids=m.videos||[],d=RV.data;
   let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">📸 ${esc(p.name.split(' (')[0])} 방문 후기</b><button class="btn" style="padding:4px 10px" onclick="rvClose()" aria-label="닫기">✕</button></div>`;
@@ -2869,7 +2872,22 @@ function curApply(){for(const o of Object.values(ABR))for(const C of Object.valu
     byId[r.id]={id:r.id,name:d.name,emoji:d.emoji||'📍',cat:d.cat||'맛집',sub:d.sub||'',dong:r.area,pos:d.pos,abroad:1,h:{}}})}
 async function curLoad(){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),6000);const r=await fetch(CUR_URL,{signal:ac.signal});clearTimeout(tm);if(!r.ok)return false;const j=await r.json();
   if(Array.isArray(j.places)){CURL=j.places;store.set('curated',CURL);curApply();if(S.level==='abroad'){drawMap();drawPanel()}return true}}catch(e){}return false}
-function curSel(id){const p=byId[id];if(!p)return;S.abSel=p.name;drawMap();drawPanel()}
+function curSel(id){const p=byId[id];if(!p)return;S.abSel=p.name;drawMap();drawPanel();const r=(CURL||[]).find(x=>x.id===id);if(r&&r.data.gid&&!PHC[r.data.gid])curPh(r.data.gid)}
+const PH_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/place-photos';const PHC={};
+async function curPh(gid,more){const c=PHC[gid]=PHC[gid]||{list:[],total:null,busy:0,limited:0,off:0};if(c.busy)return;c.busy=1;drawPanel();
+  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);const r=await fetch(PH_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({gid,from:c.list.length,count:more?6:4}),signal:ac.signal});clearTimeout(tm);
+    const j=await r.json().catch(()=>({}));if(r.ok){c.list.push(...(j.photos||[]));c.total=j.total;c.limited=!!j.limited}else c.off=1}catch(e){c.off=1}c.busy=0;drawPanel()}
+function curPhLb(gid,i){const p=PHC[gid]?.list[i];if(!p)return;rvLb(p.uri,`📷 ${p.byUri?`<a href="${esc(p.byUri)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(p.by||'구글 사용자')}</a>`:esc(p.by||'구글 사용자')} · Google 지도 (${i+1}/${PHC[gid].list.length})`)}
+function curPhHTML(d){const g=d.gid,c=PHC[g],gm=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.local||d.name)}&query_place_id=${encodeURIComponent(g)}`;
+  if(!c)return `<button class="btn curPhBtn" onclick="event.stopPropagation();curSel('${d.id}')">📷 가게 사진 보기</button>`;
+  let h=`<div class="curPh" onclick="event.stopPropagation()">`;
+  h+=c.list.map((p,i)=>`<img src="${esc(p.uri)}" alt="${esc(d.name)} 사진 ${i+1}" loading="lazy" referrerpolicy="no-referrer" onclick="curPhLb('${g}',${i})">`).join('');
+  if(c.busy)h+=`<div class="curPhLoad">불러오는 중…</div>`;
+  else if(c.list.length<Math.min(c.total||0,10)&&!c.limited&&!c.off)h+=`<button class="curPhMore" onclick="curPh('${g}',1)">＋ 사진 더 보기<br><small>${c.list.length}/${Math.min(c.total,10)}</small></button>`;
+  h+=`</div>`;
+  if(c.limited||c.off)h+=`<div class="meta" style="margin-top:4px">${c.limited?'오늘 사진 보기 한도가 찼어요.':'이 화면에서는 구글 사진을 불러올 수 없어요.'} <a href="${gm}" target="_blank" rel="noopener" onclick="event.stopPropagation()">구글 지도에서 사진 보기 ↗</a></div>`;
+  else if(c.list.length)h+=`<div class="meta curPhBy">📷 Google 지도 · 사진: ${[...new Set(c.list.map(p=>p.by).filter(Boolean))].slice(0,4).map(esc).join(', ')}</div>`;
+  return h}
 function curView(id){const r=(CURL||[]).find(x=>x.id===id);if(!r)return;switchTab('mapView');abGo(r.country,r.city,r.area);S.abSel=r.data.name;drawMap();drawPanel()}
 const curDir=(d,mode)=>`https://www.google.com/maps/dir/?api=1&destination=${d.pos[1]},${d.pos[0]}${d.gid?'&destination_place_id='+encodeURIComponent(d.gid):''}&travelmode=${mode}`;
 function curRow(d,s,preview){const sel=!preview&&S.abSel===d.name,dist=!preview&&S.abLoc?hav(S.abLoc.pos,d.pos):null;
@@ -2880,7 +2898,9 @@ function curRow(d,s,preview){const sel=!preview&&S.abSel===d.name,dist=!preview&
   ${d.sig&&d.sig.n?`<div class="curSig"><span class="k">⭐ 시그니처</span><b>${esc(d.sig.n)}</b>${d.sig.d?`<div>${esc(d.sig.d)}</div>`:''}</div>`:''}
   ${(d.pop||[]).map(x=>`<div class="curPop">👍 <b>${esc(x.n)}</b>${x.d?` · ${esc(x.d)}`:''}</div>`).join('')}
   ${(d.tips||[]).length?`<div class="curTips">${d.tips.map(x=>`<span class="curTip${x.heard?' heard':''}">${tipE(x.t)} ${esc(x.t)}${x.heard?' <small>· 방문 전 확인</small>':''}</span>`).join('')}</div>`:''}
+  ${d.hours?`<div class="curInfo">🕒 <b>영업시간</b> ${esc(d.hours)}</div>`:''}${d.busy?`<div class="curInfo">📈 <b>붐비는 시간</b> ${esc(d.busy)}</div>`:''}
   ${d.address?`<div class="meta" style="margin-top:6px">📍 ${esc(d.address)}</div>`:''}
+  ${!preview&&d.gid?curPhHTML(d):''}
   <div class="meta">${esc(d.who||'동네픽 사장님')} 소개 · 위치: Google${d.tips&&d.tips.some(x=>x.heard)?' · <span style="color:#b4410e">"방문 전 확인"은 들은 정보예요</span>':''}</div>
   ${preview?'':`<div class="acts"><a class="btn pri" style="text-decoration:none" target="_blank" rel="noopener" href="${curDir(d,'walking')}" onclick="event.stopPropagation()">🚶 걸어서 길찾기</a><a class="btn" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${curDir(d,'transit')}" onclick="event.stopPropagation()">🚇 대중교통</a><button class="btn" onclick="event.stopPropagation();rvOpen('${d.id}')">📸 후기</button></div>`}</div></div>`}
 async function curPost(body){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);try{const r=await fetch(CUR_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pass:ADM.pass,...body}),signal:ac.signal});clearTimeout(tm);let j={};try{j=await r.json()}catch(e){}return{st:r.status,j}}catch(e){clearTimeout(tm);return{st:0,j:{}}}}
@@ -2897,13 +2917,14 @@ function curSet(k,v){const d=CURD.draft;if(!d)return;
 async function curSave(){const d=CURD.draft;if(!d)return;if(!ABR[d.country]){CURD.msg=`"${d.country||'?'}"는 아직 앱에 지역이 없어요. 나라를 ${Object.keys(ABR).join(', ')} 중에서 골라주세요`;drawSaved();return}
   CURD.saving=1;CURD.msg='';drawSaved();const r=await curPost({action:'save',place:d});CURD.saving=0;
   if(r.st===200&&r.j.id){const id=r.j.id;await curLoad();CURD={txt:'',busy:0,msg:'',draft:null,cands:[],pick:0,saving:0,last:id};toast('저장했어요 · 모든 사람에게 바로 보여요');drawSaved()}else{CURD.msg=curErr(r);drawSaved()}}
+function curEdit(id){const r=(CURL||[]).find(x=>x.id===id);if(!r)return;CURD={...CURD,draft:JSON.parse(JSON.stringify({...r.data,id:r.id,country:r.country,city:r.city,area:r.area})),cands:[],pick:-1,msg:'',last:null};drawSaved();setTimeout(()=>document.querySelector('.curAdm .curStep')?.scrollIntoView({block:'start'}),50)}
 async function curDel(id){if(!confirm('이 가게를 앱에서 지울까요? (되돌릴 수 없어요)'))return;const r=await curPost({action:'delete',id});if(r.st===200){await curLoad();toast('지웠어요');drawSaved()}else toast(curErr(r))}
 function curAdmHTML(){const D=CURD,d=D.draft;let h=`<div class="curAdm"><b>✍️ 글로 맛집 등록</b> <span class="meta">해외 · 소개 글을 붙여넣으면 가게 카드로 정리하고 구글로 위치를 찾아요. 확인하고 저장해야 올라가요.</span>
    <textarea id="curTxt" rows="6" placeholder="예) 홍콩&#10;홍콩식 카레돈까스 맛집 => 선킹유엔&#10;시그니처는 왕돈까스 카레!! …&#10;현금결제만 가능하다고 함&#10;위치는 완차이">${esc(D.txt)}</textarea>
    <div style="display:flex;gap:6px;align-items:center;margin-top:6px"><button class="btn pri" onclick="curParse()" ${D.busy?'disabled':''}>${D.busy?'✨ 정리하는 중… (10초쯤)':'✨ 가게 카드로 정리하기'}</button>${D.msg?`<span class="meta" style="color:#b4410e">${esc(D.msg)}</span>`:''}</div>`;
   if(D.last&&!d){const r=(CURL||[]).find(x=>x.id===D.last);if(r)h+=`<div class="curDone">✅ <b>${esc(r.data.name)}</b> 올라갔어요 <button class="btn" onclick="curView('${r.id}')">🗺 앱에서 보기</button></div>`}
-  if(d){h+=`<div class="curStep">1 · 📍 구글에서 찾은 위치 <span class="meta">맞는 곳을 골라주세요</span></div>`;
-    h+=(D.cands.length?D.cands.map((c,i)=>`<label class="curCand${D.pick===i?' on':''}"><input type="radio" name="curC" ${D.pick===i?'checked':''} onchange="curPick(${i})"><span><b>${esc(c.name)}</b><br><span class="meta">${esc(c.address)}</span></span><a class="meta" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${c.pos[1]},${c.pos[0]}&query_place_id=${encodeURIComponent(c.gid)}">지도 ↗</a></label>`).join(''):`<div class="meta" style="color:#b4410e">구글에서 못 찾았어요. 가게 이름을 영어·현지어로 바꿔 다시 정리해 보세요.</div>`);
+  if(d){h+=`<div class="curStep">1 · 📍 ${d.id?'위치 (등록된 곳)':'구글에서 찾은 위치 <span class="meta">맞는 곳을 골라주세요</span>'}</div>`;
+    h+=d.id&&!D.cands.length?`<div class="curCand on"><span><b>${esc(d.name)}</b><br><span class="meta">${esc(d.address||'')}</span></span></div>`:(D.cands.length?D.cands.map((c,i)=>`<label class="curCand${D.pick===i?' on':''}"><input type="radio" name="curC" ${D.pick===i?'checked':''} onchange="curPick(${i})"><span><b>${esc(c.name)}</b><br><span class="meta">${esc(c.address)}</span></span><a class="meta" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${c.pos[1]},${c.pos[0]}&query_place_id=${encodeURIComponent(c.gid)}">지도 ↗</a></label>`).join(''):`<div class="meta" style="color:#b4410e">구글에서 못 찾았어요. 가게 이름을 영어·현지어로 바꿔 다시 정리해 보세요.</div>`);
     h+=`<div class="curStep">2 · ✏️ 내용 확인 <span class="meta">틀린 곳만 고치세요</span></div><div class="sfForm"><div class="sfGrid">
      <div><label>가게 이름</label><input value="${esc(d.name||'')}" oninput="curSet('name',this.value)" onchange="drawSaved()"></div>
      <div><label>나라</label><select onchange="curSet('country',this.value);drawSaved()">${Object.keys(ABR).map(c=>`<option${c===d.country?' selected':''}>${c}</option>`).join('')}${ABR[d.country]?'':`<option selected>${esc(d.country||'?')}</option>`}</select></div>
@@ -2912,10 +2933,12 @@ function curAdmHTML(){const D=CURD,d=D.draft;let h=`<div class="curAdm"><b>✍�
      <label>⭐ 시그니처 메뉴</label><input value="${esc(d.sig?.n||'')}" oninput="curSet('sigN',this.value)" onchange="drawSaved()">
      <label>시그니처 설명</label><input value="${esc(d.sig?.d||'')}" oninput="curSet('sigD',this.value)" onchange="drawSaved()">
      <label>👍 같이 인기 <span class="meta">한 줄에 하나 · "메뉴 - 설명"</span></label><textarea rows="2" oninput="curSet('pop',this.value)" onchange="drawSaved()">${esc((d.pop||[]).map(x=>x.n+(x.d?' - '+x.d:'')).join('\n'))}</textarea>
+     <div class="sfGrid"><div><label>🕒 영업시간</label><input value="${esc(d.hours||'')}" placeholder="예: 매일 11:30~22:00 · 일 휴무" oninput="curSet('hours',this.value)" onchange="drawSaved()"></div>
+     <div><label>📈 붐비는 시간</label><input value="${esc(d.busy||'')}" placeholder="예: 저녁 6~8시 가장 붐벼요" oninput="curSet('busy',this.value)" onchange="drawSaved()"></div></div>
      <label>💡 알아두기 <span class="meta">한 줄에 하나 · 들은 정보는 앞에 ? (→ "방문 전 확인")</span></label><textarea rows="3" oninput="curSet('tips',this.value)" onchange="drawSaved()">${esc((d.tips||[]).map(x=>(x.heard?'? ':'')+x.t).join('\n'))}</textarea></div>`;
     h+=`<div class="curStep">3 · 👀 이용자에게 이렇게 보여요 <span class="meta">아직 저장 전</span></div>${curRow({...d,id:'preview'},null,true)}
      <div style="display:flex;gap:6px;margin-top:8px"><button class="btn pri" onclick="curSave()" ${D.saving||!d.pos?'disabled':''}>${D.saving?'저장하는 중…':'💾 저장하고 앱에 올리기'}</button><button class="btn" onclick="CURD.draft=null;CURD.msg='';drawSaved()">취소</button></div>`}
-  const L=(CURL||[]);if(L.length){h+=`<div class="curStep">📚 등록한 곳 ${L.length}</div>`;L.forEach(r=>h+=`<div class="admRow"><span style="font-size:20px">${esc(r.data.emoji||'📍')}</span><div style="flex:1;min-width:0"><b>${esc(r.data.name)}</b> <span class="meta">${esc(r.country)} · ${esc(r.area)}</span></div><button class="btn" onclick="curView('${r.id}')">보기</button><button class="btn" onclick="curDel('${r.id}')">지우기</button></div>`)}
+  const L=(CURL||[]);if(L.length){h+=`<div class="curStep">📚 등록한 곳 ${L.length}</div>`;L.forEach(r=>h+=`<div class="admRow"><span style="font-size:20px">${esc(r.data.emoji||'📍')}</span><div style="flex:1;min-width:0"><b>${esc(r.data.name)}</b> <span class="meta">${esc(r.country)} · ${esc(r.area)}</span></div><button class="btn" onclick="curView('${r.id}')">보기</button><button class="btn" onclick="curEdit('${r.id}')">고치기</button><button class="btn" onclick="curDel('${r.id}')">지우기</button></div>`)}
   return h+`</div>`}
 curApply();
 
