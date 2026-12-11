@@ -776,6 +776,8 @@ nav.tabs .homeBtn{color:#3b6cff;border:1px solid #c9d7ff;background:#fff}
 .ovBox{border:1.5px solid #3b6cff;border-radius:14px;padding:10px 12px;margin:10px 0;background:#f5f8ff}.ovBox .in{display:flex;gap:6px;align-items:center}.ovBox input{flex:1;min-width:0;font-size:15px;padding:9px 10px;border-radius:10px;border:1px solid var(--line)}
 .ovHint{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.ovHint button{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:#fff}
 .ovRes{margin-top:6px}.ovIt{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}.ovIt:last-child{border-bottom:0}.ovIt .ic{font-size:20px;width:28px;text-align:center}.ovIt b{font-size:14px}.ovIt .btn{font-size:12px;padding:5px 9px;white-space:nowrap}
+.trBox{background:#f2f7ff;border:1px solid #c9dafc;border-radius:10px;padding:7px 10px;margin:4px 0 6px 18px;font-size:13px;line-height:1.5}.trBox .st{display:flex;gap:6px;padding:2px 0}.trBtn{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid #3b6cff;color:#2f5fd0;background:#fff;margin-left:6px}
+.trTip{display:block;margin:2px 0 0 18px;font-size:12.5px;color:#7a4b00;background:#fff7e6;border-radius:8px;padding:4px 8px}
 .seasonRec{padding:8px 20px 4px}.seasonRec[hidden]{display:none}.seasonRec h3{margin:0 0 2px;font-size:16px}.seasonRec .meta{font-size:12px}
 .srRow{display:flex;gap:10px;overflow-x:auto;padding:8px 0 6px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.srRow::-webkit-scrollbar{height:0}
 .srCard{flex:0 0 172px;scroll-snap-align:start;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;cursor:pointer;text-align:left;padding:0}
@@ -1401,7 +1403,7 @@ const META_SEED={
  p13:['실외',['봄','가을'],['맑음'],['벚꽃','단풍']],p14:['둘다',['봄','가을'],['맑음'],[]],p15:['실내',['겨울'],['추움','비','눈'],['연말','크리스마스']],
  p16:['실내',['겨울'],['비','추움','눈'],['크리스마스']],p17:['둘다',['가을','겨울'],['맑음','추움'],[]],p18:['실내',[],['비'],['크리스마스','연말']]};
 const IO_OPTS=['실내','실외','둘다'],SEASON_OPTS=['봄','여름','가을','겨울'],WTAG_OPTS=['맑음','흐림','추움','더움','비','눈'];
-let META=store.get('placeMeta',{});
+let META=store.get('placeMeta',{}),RULES=store.get('trRules',[]);
 const ADMIN_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/place-admin';
 function metaGuess(p){const sub=p.sub||'',t=(p.tags||[]).join(' ');
   if(/산책|피크닉/.test(sub)||/자전거|피크닉|한강/.test(p.name))return ['실외',['봄','가을'],['맑음'],[]];
@@ -1412,7 +1414,7 @@ function metaGuess(p){const sub=p.sub||'',t=(p.tags||[]).join(' ');
 function metaOf(p){const m=META[p.id];if(m)return {io:m.indoor_outdoor,seasons:m.seasons||[],wt:m.weather_tags||[],kw:m.season_keywords||[],src:'admin'};
   const a=META_SEED[p.id]||metaGuess(p);return {io:a[0],seasons:a[1],wt:a[2],kw:a[3],src:META_SEED[p.id]?'seed':'guess'}}
 async function metaLoad(){try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch(ADMIN_URL,{signal:ac.signal});clearTimeout(t);if(!r.ok)return;const j=await r.json();
-  const m={};(j.places||[]).forEach(x=>m[x.id]=x);META=m;store.set('placeMeta',m);srRender()}catch(e){}}
+  const m={};(j.places||[]).forEach(x=>m[x.id]=x);META=m;store.set('placeMeta',m);RULES=j.rules||[];store.set('trRules',RULES);srRender();if(navTab()==='tripPlan')renderTripPlan()}catch(e){}}
 const seasonOf=mo=>mo===12||mo<=2?'겨울':mo<=5?'봄':mo<=8?'여름':'가을';
 const SEASON_IC={'겨울':'❄️','봄':'🌸','여름':'🌊','가을':'🍁'};
 const AREA_WX={};let REALWX=null;
@@ -1469,7 +1471,15 @@ function admBox(){const L=PLACES.filter(p=>!p.closed&&!p.station&&(!ADM.q||p.nam
   h+=`<input placeholder="장소 이름이나 동네로 찾기" value="${esc(ADM.q)}" style="width:100%;margin:8px 0;box-sizing:border-box" oninput="ADM.q=this.value;clearTimeout(window._aq);window._aq=setTimeout(()=>{drawSaved();const e=document.querySelector('#savedInner .sfBox input');e&&e.focus()},300)">`;
   L.forEach(p=>{const m=metaOf(p);h+=`<div class="admRow"><span style="font-size:20px">${p.emoji||'📍'}</span><div style="flex:1;min-width:0"><b>${esc(p.name)}</b> <span class="meta">${esc(p.dong)}</span><div class="meta">${m.io} · ${m.seasons.join('·')||'사계절'} · ${m.wt.join('·')||'-'}${m.kw.length?' · #'+m.kw.join(' #'):''} ${m.src==='admin'?'':'<span style="color:#b4410e">(아직 확인 전)</span>'}</div></div><button class="btn" onclick="admOpen('${p.id}')">고치기</button></div>`;
     if(ADM.cur&&ADM.cur.id===p.id)h+=admForm()});
+  h+=`<div style="margin-top:14px"><b>🚌 교통 추천 규칙</b> <span class="meta">일정의 이동 구간에 "동네픽 추천"으로 떠요</span></div>`;
+  (RULES||[]).forEach(r=>h+=`<div class="admRow"><span>🚌</span><div style="flex:1;min-width:0"><b>${esc(r.from_zone)} → ${esc(r.to_zone)}</b><div class="meta">${esc(r.text)}</div></div><button class="btn" onclick="admRuleDel('${r.id}')">지우기</button></div>`);
+  const zo=v=>ZONES.map(z=>`<option${z===v?' selected':''}>${z}</option>`).join('');
+  h+=`<div class="sfForm"><div class="sfGrid"><div><label>출발 구역</label><select id="arF">${zo('위 땅')}</select></div><div><label>도착 구역</label><select id="arT">${zo('아래 땅')}</select></div></div>
+   <label>추천 내용 (200자 안)</label><input id="arX" maxlength="200" placeholder="예: 갤럭시 무료 셔틀이 페리터미널까지 가요"><div style="margin-top:8px"><button class="btn pri" onclick="admRuleAdd()">규칙 추가</button></div></div>`;
   return h+'</details>'}
+async function admRuleAdd(){const f=document.getElementById('arF').value,t=document.getElementById('arT').value,x=(document.getElementById('arX').value||'').trim();if(!x){toast('추천 내용을 적어주세요');return}
+  const r=await admPost({pass:ADM.pass,kind:'rule',from_zone:f,to_zone:t,text:x});if(r.st===200&&r.j.rule){RULES=[...(RULES||[]).filter(v=>v.id!==r.j.rule.id),r.j.rule];store.set('trRules',RULES);toast('규칙을 추가했어요');drawSaved()}else{ADM.msg=admErr(r.st);drawSaved()}}
+async function admRuleDel(id){if(!confirm('이 규칙을 지울까요?'))return;const r=await admPost({pass:ADM.pass,kind:'ruleDel',id});if(r.st===200){RULES=(RULES||[]).filter(v=>v.id!==id);store.set('trRules',RULES);toast('지웠어요');drawSaved()}else{ADM.msg=admErr(r.st);drawSaved()}}
 function admForm(){const f=ADM.cur,chips=(k,opts)=>`<div class="admChips">${opts.map(o=>`<button class="${(k==='io'?f.io===o:f[k].includes(o))?'on':''}" onclick="admTog('${k}','${o}')">${o}</button>`).join('')}</div>`;
   return `<div class="sfForm"><label>실내 / 실외</label>${chips('io',IO_OPTS)}<label>추천 계절 (아무것도 안 고르면 사계절)</label>${chips('seasons',SEASON_OPTS)}<label>어울리는 날씨</label>${chips('wt',WTAG_OPTS)}
    <label>시즌 키워드 (쉼표로 구분 · 예: 크리스마스, 연말, 벚꽃, 단풍)</label><input value="${esc(f.kw.join(', '))}" oninput="ADM.cur.kw=this.value.split(',').map(x=>x.trim()).filter(Boolean)">
@@ -3374,6 +3384,28 @@ const OV_IC={'맛집':'🍽','카페':'☕','디저트':'🍦','술집':'🍸','
 function ovAdd(i){const x=OVR[i];if(!x)return;const c={id:'ov-'+Date.now().toString(36),name:x[0].slice(0,40),addr:x[2],note:'Overture 장소',pos:[x[3],x[4]]};
   TRIP.custom.push(c);regCustom(c);byId[c.id].emoji=OV_IC[x[1]]||'📍';tripAdd(c.id);TQ='';tSave();renderTripPlan();toast('일정에 넣었어요 · 위치도 찍혔어요')}
 let OVR=[];
+/* 교통편: 구글 경로(대중교통) + 사장님이 정리한 추천 규칙 */
+const ROUTE_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/route';
+const ZONES=['어디든','위 땅','아래 땅','타이파','코타이','콜로안','공항'];
+function zoneOf(pos){if(!pos)return null;if(hav(pos,[113.5767,22.1496])<1.3)return '공항';const y=pos[1];return y>22.17?'위 땅':y>=22.145?'타이파':y>=22.125?'코타이':'콜로안'}
+const zoneIn=(rz,z)=>rz==='어디든'||rz===z||(rz==='아래 땅'&&['타이파','코타이','콜로안','공항'].includes(z));
+function legRules(a,b){const za=zoneOf(a&&a.pos),zb=zoneOf(b&&b.pos);if(!za||!zb)return [];return (RULES||[]).filter(r=>zoneIn(r.from_zone,za)&&zoneIn(r.to_zone,zb)&&!(r.from_zone==='어디든'&&r.to_zone==='어디든'&&za===zb))}
+let TRC=store.get('trc',{});const TRO={};
+const trKey=(a,b)=>a.id+'>'+b.id;
+async function trFetch(aid,bid){const a=byId[aid],b=byId[bid],k=aid+'>'+bid;if(!a||!b||!a.pos||!b.pos)return;TRO[k]=1;
+  const c=TRC[k];if(c&&Date.now()-c.at<864e5&&!c.err){renderTripPlan();return}
+  TRC[k]={busy:1,at:Date.now()};renderTripPlan();const ac=new AbortController(),t=setTimeout(()=>ac.abort(),10000);
+  try{const r=await fetch(ROUTE_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({from:pinPos(a),to:pinPos(b)}),signal:ac.signal});clearTimeout(t);const j=await r.json().catch(()=>({}));
+    TRC[k]=r.ok?{at:Date.now(),d:j}:{at:Date.now(),err:r.status===503?'구글 경로 키가 아직 없어요':r.status===429?'오늘 길찾기 횟수를 다 썼어요':'길찾기가 잘 안 됐어요'}}
+  catch(e){clearTimeout(t);TRC[k]={at:Date.now(),err:'이 화면에서는 길찾기 서버에 연결할 수 없어요'}}
+  if(TRC[k].d)store.set('trc',Object.fromEntries(Object.entries(TRC).filter(([,v])=>v.d).slice(-60)));renderTripPlan()}
+const VIC={BUS:'🚌',INTERCITY_BUS:'🚌',TROLLEYBUS:'🚌',LIGHT_RAIL:'🚈',SUBWAY:'🚇',METRO_RAIL:'🚇',MONORAIL:'🚈',RAIL:'🚆',HEAVY_RAIL:'🚆',TRAM:'🚋',FERRY:'⛴',CABLE_CAR:'🚡'};
+function trBoxHTML(a,b,g){const k=a.id+'>'+b.id,c=TRC[k];if(!TRO[k]||!c)return '';const gl=g&&g.google?`<a href="${g.google}" target="_blank" rel="noopener">구글 지도에서 보기</a>`:'';
+  if(c.busy)return `<div class="trBox">🚌 대중교통 길 찾는 중…</div>`;
+  if(c.err)return `<div class="trBox">${esc(c.err)}. ${gl}</div>`;
+  const d=c.d;if(!d||d.none)return `<div class="trBox">이 구간은 구글에 대중교통 길이 없어요. 택시나 호텔 셔틀을 이용하세요. ${gl}</div>`;
+  if(!d.steps||!d.steps.some(x=>x.mode==='TRANSIT'))return `<div class="trBox">걸어가는 게 가장 빨라요 · 약 ${d.min}분. ${gl}</div>`;
+  return `<div class="trBox"><b>대중교통 약 ${d.min}분</b>${d.steps.map(x=>x.mode==='WALK'?`<div class="st">🚶 걷기 ${x.min}분${x.m?` (${x.m>=1000?(x.m/1000).toFixed(1)+'km':x.m+'m'})`:''}</div>`:`<div class="st">${VIC[x.vehicle]||'🚌'} <span><b>${esc(x.line||'')}</b>${x.headsign?` (${esc(x.headsign)} 방면)`:''} · ${esc(x.from)} → ${esc(x.to)} · ${x.stops}정거장 · ${x.min}분</span></div>`).join('')}<div class="meta" style="text-align:right">경로 제공: Google · ${gl}</div></div>`}
 /* 숙소·항공편 관리 (일정 탭 맨 위) */
 let SF=null,FF=null,PFO=false,SFR={q:'',busy:0,res:null,err:''};
 const PLACE_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/place-search';
@@ -3515,7 +3547,7 @@ function renderTripPlan(){const el=document.getElementById('tripPlanIn');if(!el)
   const EST=estDay(L,TDAY);h+=dayLoad(L);
   const VC=vCards(TDAY,L,EST),LATE=new Set();VC.forEach(v=>v.late&&v.late.forEach(k=>LATE.add(k)));let vi=0;
   const flushV=t=>{while(vi<VC.length&&(t==null||VC[vi].t<=t))h+=VC[vi++].h};
-  L.forEach((it,k)=>{const p=byId[it.id];flushV(EST[k]);if(k){const a=byId[L[k-1].id];if(a&&p&&a.pos&&p.pos){const g=legOf(a,p);h+=`<div class="pLeg">↓ ${g.label}${g.mode!=='walk'?' · '+ctxTip('shuttle','💡 택시 대신 호텔 무료 셔틀도 돼요'):''}</div>`}}
+  L.forEach((it,k)=>{const p=byId[it.id];flushV(EST[k]);if(k){const a=byId[L[k-1].id];if(a&&p&&a.pos&&p.pos){const g=legOf(a,p),RR=legRules(a,p),tk=a.id+'>'+p.id;h+=`<div class="pLeg">↓ ${g.label}${g.mode!=='walk'&&!RR.length?' · '+ctxTip('shuttle','💡 택시 대신 호텔 무료 셔틀도 돼요'):''}${g.mode!=='walk'?`<button class="trBtn" onclick="${TRO[tk]?`delete TRO['${tk}'];renderTripPlan()`:`trFetch('${a.id}','${p.id}')`}">${TRO[tk]?'접기':'🚌 대중교통'}</button>`:''}</div>${RR.map(r=>`<span class="trTip">💡 동네픽 추천 · ${esc(r.text)}</span>`).join('')}${trBoxHTML(a,p,g)}`}}
     h+=`<div class="pItem ${it.ok?'ok':''}"><div class="pNo">${p&&p.hotel?'<span class="meta">숙소</span>':it.kind==='flight'?'✈':k+(byId[L[0].id]?.hotel?0:1)}${it.fix?`<input type="time" value="${it.t||''}" onchange="TRIP.plan[${TDAY}][${k}].t=this.value;tSave();renderTripPlan()"><a href="#" class="unfix" onclick="event.preventDefault();delete TRIP.plan[${TDAY}][${k}].fix;tSave();renderTripPlan()">시간 빼기</a>`:TRIP.timeMode?`<input type="time" value="${fT(EST[k])}" title="예상 시간 · 바꾸면 고정돼요" style="color:#8a8178" onchange="Object.assign(TRIP.plan[${TDAY}][${k}],{fix:true,t:this.value});tSave();renderTripPlan()"><span class="meta">예상</span>`:`<a href="#" class="fixT" onclick="event.preventDefault();Object.assign(TRIP.plan[${TDAY}][${k}],{fix:true,t:fT(${EST[k]})});tSave();renderTripPlan()">⏰ 시간 정하기</a>`}</div>
      <div style="flex:1;min-width:0"><div class="nm">${esc(tName(it))}${p&&p.custom?' <span class="meta">나만의 장소</span>':''}</div>${LATE.has(k)?'<div class="pWarn ap">⚠️ 공항 가기 빠듯해요 · 다른 날로 옮기거나 빼면 여유로워요</div>':''}${hoursWarn(it,EST[k])}${it.id==='mo-jerky'?`<div>${ctxTip('jerky','⚠️ 육포는 한국에 못 가져와요')}</div>`:''}${it.kind==='flight'&&/홍콩|HKG/i.test(it.label||'')?`<div>${ctxTip('hkbus','💡 홍콩 공항에서 마카오까지 무료 버스')}</div>`:''}
       <textarea placeholder="메모 (예약번호, 먹을 메뉴…)" onchange="TRIP.plan[${TDAY}][${k}].memo=this.value;tSave()">${esc(it.memo||'')}</textarea></div>
