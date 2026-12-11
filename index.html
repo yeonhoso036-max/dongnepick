@@ -773,6 +773,14 @@ nav.tabs .homeBtn{color:#3b6cff;border:1px solid #c9d7ff;background:#fff}
 .rcCard{display:flex;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;margin-bottom:10px}.rcCard img{width:92px;height:122px;object-fit:cover;border-radius:10px;flex:none}
 .rcItems{margin:6px 0;font-size:13.5px}.rcItems div{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px dashed var(--line)}.rcItems small{color:var(--sub)}
 .rcTot{font-size:14px;margin:4px 0 6px}
+.seasonRec{padding:8px 20px 4px}.seasonRec[hidden]{display:none}.seasonRec h3{margin:0 0 2px;font-size:16px}.seasonRec .meta{font-size:12px}
+.srRow{display:flex;gap:10px;overflow-x:auto;padding:8px 0 6px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}.srRow::-webkit-scrollbar{height:0}
+.srCard{flex:0 0 172px;scroll-snap-align:start;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;cursor:pointer;text-align:left;padding:0}
+.srCard .ph{height:78px;display:grid;place-items:center;font-size:34px;position:relative}.srCard .ph i{position:absolute;left:6px;top:6px;font-style:normal;font-size:11px;font-weight:800;background:rgba(255,255,255,.92);border-radius:6px;padding:1px 6px;color:#1e3a8a}
+.srCard .ph em{position:absolute;right:6px;top:6px;font-style:normal;font-size:10.5px;background:rgba(0,0,0,.45);color:#fff;border-radius:6px;padding:1px 6px}
+.srCard .bd{padding:7px 9px 9px}.srCard b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.srCard .w{font-size:11.5px;color:var(--sub);margin-top:2px;line-height:1.35}
+@media (max-width:860px){.mapWrap:has(.seasonRec:not([hidden])){height:calc(52vh + 150px)}.seasonRec{padding:6px 14px 2px}.srCard{flex-basis:150px}.srCard .ph{height:64px}}
+.admRow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}.admChips{display:flex;gap:4px;flex-wrap:wrap;margin:4px 0}.admChips button{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12.5px}.admChips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .sfBox{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:#f7f9ff}.sfBox>summary{cursor:pointer;font-weight:800;font-size:15px}
 .sfRow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}.sfRow:last-child{border-bottom:0}.sfRow .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}
 .sfForm{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}.sfForm label{display:block;font-size:12.5px;color:var(--sub);margin:6px 0 2px}.sfForm input,.sfForm select{width:100%;box-sizing:border-box}
@@ -862,6 +870,7 @@ svg#map .stopN circle{fill:#ff5a36;stroke:#fff;stroke-width:3}svg#map .stopN tex
       <div class="mapWrap">
         <div class="crumbs" id="crumbs"></div>
         <div class="mapHint" id="mapHint"></div>
+        <div class="seasonRec" id="seasonRec" hidden></div>
         <svg id="map" preserveAspectRatio="xMidYMid meet"></svg>
         <div class="wxTint" id="wxTint"></div><canvas id="wxCanvas"></canvas>
         <button class="wxChip" id="wxChip" onclick="document.getElementById('wxMenu').classList.toggle('on')"></button>
@@ -1269,7 +1278,7 @@ svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
 function go(level,gu=null,area=null){
   if(level!=='near') S.near=null;
   S.level=level;S.gu=gu;S.area=area;S.sel=null;S.cat='전체';S.openOnly=false;
-  drawMap();drawPanel();drawCrumbs();
+  drawMap();drawPanel();drawCrumbs();srRender();
 }
 
 function drawCrumbs(){
@@ -1377,6 +1386,101 @@ function cardHTML(p,opts={}){
     </div></div>`;
 }
 
+/* ===== 이번 달 / 오늘 날씨 맞춤 추천 =====
+   장소마다 실내외·추천 계절·어울리는 날씨·시즌 키워드가 있어요.
+   관리자가 고친 값(서버 place_meta) > 처음 넣어 둔 값(META_SEED) > 종류로 짐작한 값 순서로 써요. */
+const META_SEED={
+ p1:['실내',['겨울','봄'],['추움','비','맑음'],[]],p2:['실내',[],['비','추움'],[]],p3:['실내',[],['비','추움','더움','눈'],['연말']],
+ p4:['실내',['가을','겨울'],['맑음','추움'],['크리스마스','연말']],p5:['실내',[],['추움','비'],[]],p6:['실내',['가을','겨울'],['추움','비','흐림'],[]],
+ p7:['실내',[],['비','눈','추움','더움'],[]],p8:['실외',['봄','가을'],['맑음'],[]],p9:['실내',['겨울'],['추움','비','눈'],[]],
+ p10:['실외',['봄','가을'],['맑음'],['벚꽃']],p11:['실내',[],['비','추움','더움'],[]],p12:['실내',['겨울'],['추움','비'],['연말']],
+ p13:['실외',['봄','가을'],['맑음'],['벚꽃','단풍']],p14:['둘다',['봄','가을'],['맑음'],[]],p15:['실내',['겨울'],['추움','비','눈'],['연말','크리스마스']],
+ p16:['실내',['겨울'],['비','추움','눈'],['크리스마스']],p17:['둘다',['가을','겨울'],['맑음','추움'],[]],p18:['실내',[],['비'],['크리스마스','연말']]};
+const IO_OPTS=['실내','실외','둘다'],SEASON_OPTS=['봄','여름','가을','겨울'],WTAG_OPTS=['맑음','흐림','추움','더움','비','눈'];
+let META=store.get('placeMeta',{});
+const ADMIN_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/place-admin';
+function metaGuess(p){const sub=p.sub||'',t=(p.tags||[]).join(' ');
+  if(/산책|피크닉/.test(sub)||/자전거|피크닉|한강/.test(p.name))return ['실외',['봄','가을'],['맑음'],[]];
+  if(/볼링|방탈출|공방|노래방|보드게임/.test(sub)||/실내/.test(t))return ['실내',[],['비','추움','더움','눈'],[]];
+  if(p.cat==='카페')return ['실내',[],['추움','비','흐림'],[]];
+  if(p.cat==='맛집'||p.cat==='술집')return ['실내',[],['추움','비'],[]];
+  return ['둘다',[],[],[]]}
+function metaOf(p){const m=META[p.id];if(m)return {io:m.indoor_outdoor,seasons:m.seasons||[],wt:m.weather_tags||[],kw:m.season_keywords||[],src:'admin'};
+  const a=META_SEED[p.id]||metaGuess(p);return {io:a[0],seasons:a[1],wt:a[2],kw:a[3],src:META_SEED[p.id]?'seed':'guess'}}
+async function metaLoad(){try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch(ADMIN_URL,{signal:ac.signal});clearTimeout(t);if(!r.ok)return;const j=await r.json();
+  const m={};(j.places||[]).forEach(x=>m[x.id]=x);META=m;store.set('placeMeta',m);srRender()}catch(e){}}
+const seasonOf=mo=>mo===12||mo<=2?'겨울':mo<=5?'봄':mo<=8?'여름':'가을';
+const SEASON_IC={'겨울':'❄️','봄':'🌸','여름':'🌊','가을':'🍁'};
+const AREA_WX={};let REALWX=null;
+function realWxApply(key,d){if(!d)return;const k=d.sky==='눈'?'snow':(d.sky==='비'||d.sky==='천둥번개')?'rain':d.sky==='흐림'?'cloud':'sun';
+  const same=REALWX&&REALWX.key===key&&REALWX.k===k&&REALWX.d.min===d.min&&REALWX.d.max===d.max;REALWX={key,k,d};if(same)return;
+  if(WXK!==k){WXK=k}if(typeof wxInit==='function')wxInit();else wxChipHTML()}
+function areaCenter(gu,dongs){const ps=PLACES.filter(p=>p.gu===gu&&dongs.includes(p.dong)&&!p.closed).map(pinPos).filter(Boolean);
+  if(!ps.length)return null;return [ps.reduce((a,b)=>a+b[0],0)/ps.length,ps.reduce((a,b)=>a+b[1],0)/ps.length]}
+async function areaWx(key,c){const e=AREA_WX[key];if(e&&(e.busy||Date.now()-e.at<30*60e3))return;AREA_WX[key]={busy:1,at:Date.now(),d:e&&e.d};
+  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);const r=await fetch(`${API_BASE}weather?lat=${c[1].toFixed(2)}&lon=${c[0].toFixed(2)}&tz=9`,{signal:ac.signal});clearTimeout(t);
+    const j=r.ok?await r.json():null;const today=todayStr(),d=j&&j.days&&(j.days.find(x=>x.date===today)||j.days[0]);AREA_WX[key]={at:Date.now(),d:d||null,fail:!d}}
+  catch(er){AREA_WX[key]={at:Date.now(),d:null,fail:1}}
+  if(S.level==='area')srRender()}
+function wxTags(d){if(!d)return [];const t=[];if(d.min<0||d.max<=3)t.push('추움');if(d.max>=28)t.push('더움');
+  if(d.sky==='눈')t.push('눈');else if(d.sky==='비'||d.sky==='천둥번개'||d.rainMm>=2)t.push('비');else if(d.sky==='맑음'||d.sky==='구름 조금')t.push('맑음');else t.push('흐림');return t}
+function srScore(p,ctx){const m=metaOf(p);let sc=0;
+  if(!m.seasons.length)sc+=1;else if(m.seasons.includes(ctx.season))sc+=3;else sc-=2;
+  ctx.tags.forEach(t=>{if(m.wt.includes(t))sc+=2});
+  if(ctx.bad){if(m.io==='실내')sc+=4;else if(m.io==='실외')sc-=3}
+  if(ctx.month===12&&m.kw.some(k=>/크리스마스|연말/.test(k)))sc+=2;
+  if(ctx.season==='봄'&&m.kw.includes('벚꽃'))sc+=2;if(ctx.season==='가을'&&m.kw.includes('단풍'))sc+=2;
+  return sc+Math.min(1,(p.saves||0)/1500)}
+function srLine(p,ctx){const m=metaOf(p),d=ctx.d;
+  if(!d)return `${ctx.season} 추천${m.kw.length?' · '+m.kw.slice(0,2).join('·'):''}`;
+  if(ctx.tags.includes('추움')&&m.io!=='실외')return `오늘 최저 ${d.min}°C · 따뜻한 실내 추천`;
+  if(ctx.tags.includes('눈'))return m.io==='실외'?`오늘 눈 · 따뜻하게 입고 가세요`:`오늘 눈 · 실내에서 보내기 좋아요`;
+  if(ctx.tags.includes('비'))return m.io==='실외'?`오늘 비 · 우산 꼭 챙기세요`:`오늘 비 · 실내에서 보내기 좋아요`;
+  if(ctx.tags.includes('더움'))return m.io==='실외'?`오늘 최고 ${d.max}°C · 그늘·물 챙기세요`:`오늘 최고 ${d.max}°C · 시원한 실내 추천`;
+  if(ctx.tags.includes('추움'))return `오늘 최저 ${d.min}°C · 따뜻하게 입고 가세요`;
+  return m.io==='실내'?`오늘 ${d.min}~${d.max}°C ${d.sky}`:`오늘 ${d.min}~${d.max}°C ${d.sky} · 밖에서 보내기 좋아요`}
+function srBG(p){return p.cat==='맛집'?'linear-gradient(150deg,#ffb38a,#d9480f)':p.cat==='카페'?'linear-gradient(150deg,#e9d5b7,#8a5a2b)':p.cat==='술집'?'linear-gradient(150deg,#c4b5fd,#4c1d95)':'linear-gradient(150deg,#a7f3d0,#0f766e)'}
+function srRender(){const el=document.getElementById('seasonRec');if(!el)return;
+  if(S.level!=='area'||!S.gu||!S.area){el.hidden=true;el.innerHTML='';return}
+  try{
+  const now=new Date(),month=now.getMonth()+1,season=seasonOf(month),dongs=S.area.dongs||[S.area.name],key=S.gu+'|'+S.area.name;
+  const c=areaCenter(S.gu,dongs);if(c)areaWx(key,c);const w=AREA_WX[key],d=w&&w.d;
+  if(d)realWxApply(key,d);const tags=wxTags(d),ctx={month,season,d,tags,bad:tags.some(t=>t==='추움'||t==='비'||t==='눈')&&!!d};
+  const today=todayStr(),day=now.getDay();
+  const ok=p=>!p.closed&&!p.station&&!(typeof tempOf==='function'&&tempOf(p,today))&&!(p.h&&p.h.off&&p.h.off.includes(day));
+  const rank=L=>L.map(p=>({p,sc:srScore(p,ctx)})).filter(o=>o.sc>0).sort((a,b)=>b.sc-a.sc);
+  let L=rank(PLACES.filter(p=>p.gu===S.gu&&dongs.includes(p.dong)&&ok(p))).slice(0,8);
+  if(L.length<3){const more=rank(PLACES.filter(p=>p.gu===S.gu&&!dongs.includes(p.dong)&&ok(p))).slice(0,3-L.length).map(o=>({...o,near:1}));L=L.concat(more)}
+  if(!L.length){el.hidden=true;el.innerHTML='';return}
+  const wl=w&&w.busy&&!d?'오늘 날씨 확인 중…':d?`오늘 ${S.area.name} ${d.min}~${d.max}°C ${d.sky}`:'오늘 날씨를 못 불러와서 계절 기준으로 골랐어요';
+  el.hidden=false;el.innerHTML=`<h3>${SEASON_IC[season]} ${month}월, 이런 데 어때요?</h3><div class="meta">${esc(wl)}${ctx.bad?' · 실내 위주로 골랐어요':''}</div>
+   <div class="srRow">${L.map(({p,near})=>{const m=metaOf(p);return `<button class="srCard" onclick="openPlace('${p.id}')"><div class="ph" style="background:${srBG(p)}"><span>${p.emoji||'📍'}</span>${m.io!=='둘다'?`<i>${m.io==='실내'?'🏠 실내':'🌳 실외'}</i>`:''}${near?`<em>옆 동네</em>`:''}</div>
+     <div class="bd"><b>${esc(p.name)}</b><div class="w">${esc(srLine(p,ctx))}</div>${near?`<div class="w">${esc(p.dong)}</div>`:''}</div></button>`}).join('')}</div>`}
+  catch(er){el.hidden=true;el.innerHTML=''}}
+/* 관리자 화면: MY 탭 맨 아래 · 비밀번호(서버 ADMIN_PASSCODE)가 맞을 때만 서버에 저장 */
+let ADM={pass:'',ok:false,q:'',cur:null,msg:'',busy:0};
+function admBox(){const L=PLACES.filter(p=>!p.closed&&!p.station&&(!ADM.q||p.name.includes(ADM.q)||(p.dong||'').includes(ADM.q))).slice(0,40);
+  let h=`<details class="sfBox" style="margin-top:24px"${ADM.cur||ADM.ok?' open':''}><summary>🛠 장소 관리 <span class="meta" style="font-weight:500">관리자용 · 실내외·계절·날씨·시즌 키워드</span></summary>`;
+  if(!ADM.ok)return h+`<div class="sfForm"><label>관리자 비밀번호</label><div style="display:flex;gap:6px"><input type="password" id="admPass" autocomplete="current-password" placeholder="Supabase에 넣은 ADMIN_PASSCODE"><button class="btn pri" style="flex:none" onclick="admLogin()">${ADM.busy?'확인 중…':'들어가기'}</button></div>${ADM.msg?`<div class="meta" style="color:#b4410e;margin-top:4px">${esc(ADM.msg)}</div>`:''}</div></details>`;
+  h+=`<input placeholder="장소 이름이나 동네로 찾기" value="${esc(ADM.q)}" style="width:100%;margin:8px 0;box-sizing:border-box" oninput="ADM.q=this.value;clearTimeout(window._aq);window._aq=setTimeout(()=>{drawSaved();const e=document.querySelector('#savedInner .sfBox input');e&&e.focus()},300)">`;
+  L.forEach(p=>{const m=metaOf(p);h+=`<div class="admRow"><span style="font-size:20px">${p.emoji||'📍'}</span><div style="flex:1;min-width:0"><b>${esc(p.name)}</b> <span class="meta">${esc(p.dong)}</span><div class="meta">${m.io} · ${m.seasons.join('·')||'사계절'} · ${m.wt.join('·')||'-'}${m.kw.length?' · #'+m.kw.join(' #'):''} ${m.src==='admin'?'':'<span style="color:#b4410e">(아직 확인 전)</span>'}</div></div><button class="btn" onclick="admOpen('${p.id}')">고치기</button></div>`;
+    if(ADM.cur&&ADM.cur.id===p.id)h+=admForm()});
+  return h+'</details>'}
+function admForm(){const f=ADM.cur,chips=(k,opts)=>`<div class="admChips">${opts.map(o=>`<button class="${(k==='io'?f.io===o:f[k].includes(o))?'on':''}" onclick="admTog('${k}','${o}')">${o}</button>`).join('')}</div>`;
+  return `<div class="sfForm"><label>실내 / 실외</label>${chips('io',IO_OPTS)}<label>추천 계절 (아무것도 안 고르면 사계절)</label>${chips('seasons',SEASON_OPTS)}<label>어울리는 날씨</label>${chips('wt',WTAG_OPTS)}
+   <label>시즌 키워드 (쉼표로 구분 · 예: 크리스마스, 연말, 벚꽃, 단풍)</label><input value="${esc(f.kw.join(', '))}" oninput="ADM.cur.kw=this.value.split(',').map(x=>x.trim()).filter(Boolean)">
+   ${ADM.msg?`<div class="meta" style="margin-top:4px">${esc(ADM.msg)}</div>`:''}
+   <div style="display:flex;gap:6px;margin-top:10px"><button class="btn pri" style="flex:1" onclick="admSave()">${ADM.busy?'저장 중…':'저장'}</button><button class="btn" onclick="ADM.cur=null;ADM.msg='';drawSaved()">닫기</button></div></div>`}
+function admOpen(id){const m=metaOf(byId[id]);ADM.cur={id,io:m.io,seasons:[...m.seasons],wt:[...m.wt],kw:[...m.kw]};ADM.msg='';drawSaved()}
+function admTog(k,o){const f=ADM.cur;if(k==='io')f.io=o;else{const i=f[k].indexOf(o);if(i>=0)f[k].splice(i,1);else f[k].push(o)}drawSaved()}
+async function admPost(body){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),8000);try{const r=await fetch(ADMIN_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ac.signal});clearTimeout(t);return {st:r.status,j:await r.json().catch(()=>({}))}}catch(e){clearTimeout(t);return {st:0,j:{}}}}
+const admErr=st=>st===401?'비밀번호가 맞지 않아요':st===429?'비밀번호를 여러 번 틀려서 오늘은 잠겼어요. 내일 다시 해 주세요':st===503?'서버에 ADMIN_PASSCODE가 아직 없어요. Supabase Secrets에 넣어주세요':st===0?'이 화면에서는 서버에 연결할 수 없어요. 실제 사이트에서 해 주세요':'저장이 안 됐어요. 잠시 뒤 다시 해 주세요';
+async function admLogin(){const v=(document.getElementById('admPass')?.value||'');if(!v){ADM.msg='비밀번호를 넣어주세요';drawSaved();return}
+  ADM.busy=1;ADM.msg='';drawSaved();const r=await admPost({pass:v,check:1});ADM.busy=0;if(r.st===200){ADM.ok=true;ADM.pass=v}else ADM.msg=admErr(r.st);drawSaved()}
+async function admSave(){const f=ADM.cur;ADM.busy=1;ADM.msg='';drawSaved();
+  const r=await admPost({pass:ADM.pass,id:f.id,indoor_outdoor:f.io,seasons:f.seasons,weather_tags:f.wt,season_keywords:f.kw});ADM.busy=0;
+  if(r.st===200&&r.j.place){META[f.id]=r.j.place;store.set('placeMeta',META);ADM.cur=null;ADM.msg='';toast('저장했어요 · 모든 사람 추천에 바로 반영돼요');srRender()}
+  else{ADM.msg=admErr(r.st);if(r.st===401){ADM.ok=false;ADM.pass=''}}drawSaved()}
 function drawPanel(){
   const el=document.getElementById('panel'); let h='';
   if(S.level==='korea'||S.level==='region'||S.level==='abroad'){ el.innerHTML=regionPanel(); return; }
@@ -1470,6 +1574,7 @@ function drawSaved(){
     h+=`<div class="group"><h3>📍 ${k} <span class="meta">${ps.length}곳</span><button onclick="${ps.map(p=>course.some(c=>c.id===p.id)?'':`toggleCourse('${p.id}');`).join('')||"toast('이미 다 코스에 있어요')"}">이 동네로 코스 짜기 →</button></h3>`;
     ps.forEach(p=>h+=cardHTML(p,{short:true,goto:true})); h+=`</div>`;
   }
+  h+=admBox();
   document.getElementById('savedInner').innerHTML=h;
 }
 
@@ -3762,7 +3867,7 @@ let WXK=store.get('wx2','sun'); // 기본은 맑음 · 눈/비일 때만 화면 
 const WXS={parts:[],raf:0,w:0,h:0,t:0};
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function setWx(k){WXK=k;store.set('wx2',k);document.getElementById('wxMenu').classList.remove('on');wxInit();if(document.getElementById('nowView').classList.contains('on'))renderNow();toast(`${WX[k].i} ${WX[k].n}: 지도와 추천이 날씨에 맞게 바뀌었어요`)}
-function wxChipHTML(){const w=WX[WXK];document.getElementById('wxChip').innerHTML=`<span style="font-size:22px">${w.i}</span><span><b>${w.n} ${w.t}°</b><span class="sm">${S.level==='area'&&S.area?S.area.name:S.level==='gu'?S.gu:'서울'} · 예시 날씨 ▾</span></span>`;
+function wxChipHTML(){const w=WX[WXK],R=S.level==='area'&&REALWX&&REALWX.key===S.gu+'|'+(S.area&&S.area.name)?REALWX:null;document.getElementById('wxChip').innerHTML=R?`<span style="font-size:22px">${wxIcon(R.d.sky)}</span><span><b>${R.d.sky} ${R.d.min}~${R.d.max}°</b><span class="sm">${S.area.name} · 오늘 날씨</span></span>`:`<span style="font-size:22px">${w.i}</span><span><b>${w.n} ${w.t}°</b><span class="sm">${S.level==='area'&&S.area?S.area.name:S.level==='gu'?S.gu:'서울'} · 예시 날씨 ▾</span></span>`;
   document.getElementById('wxMenu').innerHTML=Object.entries(WX).map(([k,v])=>`<button class="${k===WXK?'on':''}" onclick="setWx('${k}')">${v.i} ${v.n}</button>`).join('')+`<div class="meta" style="padding:6px 10px;max-width:180px">실제 앱에선 기상청 동네예보로 자동으로 바뀌어요</div>`;
   document.getElementById('wxTint').style.background=WX[WXK].tint}
 function wxInit(){const c=document.getElementById('wxCanvas');if(!c)return;wxChipHTML();
@@ -4086,7 +4191,7 @@ function switchTab(id){
 }
 document.querySelectorAll('nav.tabs button').forEach(b=>{if(b.dataset.tab)b.onclick=()=>switchTab(b.dataset.tab)});
 
-go('korea'); refresh(); route(); netInit(); liveInit();
+go('korea'); refresh(); route(); netInit(); liveInit(); metaLoad();
 /* 로고를 누르면 처음 화면(지도 · 전국/해외)으로 */
 function goHome(){try{spotClose();mvStop()}catch(e){}document.querySelectorAll('.sheet.on,.modal.on,.overlay.on').forEach(e=>e.classList.remove('on'));
   if(S.level==='abroad'){go('korea');setTimeout(()=>{if(navTab()!=='nowView')switchTab('nowView')},460)}else{if(S.level!=='korea')go('korea');if(navTab()!=='nowView')switchTab('nowView')}
