@@ -2898,7 +2898,7 @@ function curRow(d,s,preview){const sel=!preview&&S.abSel===d.name,dist=!preview&
   ${d.sig&&d.sig.n?`<div class="curSig"><span class="k">⭐ 시그니처</span><b>${esc(d.sig.n)}</b>${d.sig.d?`<div>${esc(d.sig.d)}</div>`:''}</div>`:''}
   ${(d.pop||[]).map(x=>`<div class="curPop">👍 <b>${esc(x.n)}</b>${x.d?` · ${esc(x.d)}`:''}</div>`).join('')}
   ${(d.tips||[]).length?`<div class="curTips">${d.tips.map(x=>`<span class="curTip${x.heard?' heard':''}">${tipE(x.t)} ${esc(x.t)}${x.heard?' <small>· 방문 전 확인</small>':''}</span>`).join('')}</div>`:''}
-  ${d.hours?`<div class="curInfo">🕒 <b>영업시간</b> ${esc(d.hours)}</div>`:''}${d.busy?`<div class="curInfo">📈 <b>붐비는 시간</b> ${esc(d.busy)}</div>`:''}
+  ${d.hours?`<div class="curInfo">🕒 <b>영업시간</b> ${esc(d.hours)}</div>`:preview?'':`<div class="curInfo">🕒 <b>영업시간</b> <span class="meta">아직 안 적었어요 ·</span> <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.local||d.name)}${d.gid?'&query_place_id='+encodeURIComponent(d.gid):''}" target="_blank" rel="noopener" onclick="event.stopPropagation()">구글 지도에서 확인 ↗</a></div>`}${d.busy?`<div class="curInfo">📈 <b>붐비는 시간</b> ${esc(d.busy)}</div>`:''}
   ${d.address?`<div class="meta" style="margin-top:6px">📍 ${esc(d.address)}</div>`:''}
   ${!preview&&d.gid?curPhHTML(d):''}
   <div class="meta">${esc(d.who||'동네픽 사장님')} 소개 · 위치: Google${d.tips&&d.tips.some(x=>x.heard)?' · <span style="color:#b4410e">"방문 전 확인"은 들은 정보예요</span>':''}</div>
