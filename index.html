@@ -3177,6 +3177,9 @@ const tSave=()=>store.set('trip.macau',TRIP);
 function regCustom(c){if(byId[c.id])return;byId[c.id]={id:c.id,name:c.name,emoji:'📍',cat:'나만의 장소',sub:c.addr||'나만의 장소',abroad:true,dong:c.pos?(c.pos[1]>22.17?'마카오 반도':'타이파·코타이'):'마카오 반도',pos:c.pos||null,h:[0,24*60],stay:40,tips:[c.note||'내가 추가한 장소'],custom:1}}
 TRIP.custom.forEach(regCustom);
 /* 숙소·항공편 (선택). 서버엔 저장하지 않고 이 폰 안(trip.macau)에만 있어요 */
+/* 정보 칸은 처음엔 펼쳐 두고, 사용자가 접으면 그 상태를 기억해요 */
+const FOLD=store.get('fold',{});const fOpen=k=>FOLD[k]?'':' open';
+function foldSet(k,open){if(open)delete FOLD[k];else FOLD[k]=1;store.set('fold',FOLD)}
 const ST=()=>(TRIP.stays=TRIP.stays||[]),FL=()=>(TRIP.flights=TRIP.flights||[]);
 const PR=()=>(TRIP.prefs=Object.assign({intlBefore:180,domBefore:60,buffer:30},TRIP.prefs||{}));
 const AP={ICN:['인천공항',[126.4505,37.4602]],GMP:['김포공항',[126.7960,37.5586]],PUS:['김해공항',[128.9382,35.1795]],CJU:['제주공항',[126.4930,33.5104]],TAE:['대구공항',[128.6372,35.8941]],CJJ:['청주공항',[127.4994,36.7166]],MFM:['마카오공항',[113.5767,22.1496]],HKG:['홍콩공항',[113.9185,22.3080]],ZUH:['주하이공항',[113.3760,22.0064]]};
@@ -3224,7 +3227,7 @@ function vCards(d,L,EST){const t=dIso(d),out=[];
 let SF=null,FF=null,PFO=false,SFR={q:'',busy:0,res:null,err:''};
 const PLACE_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/place-search';
 function sfPanel(){const S=ST(),F=FL(),P=PR(),n=S.length+F.length;
-  let h=`<details class="sfBox"${n||SF||FF||PFO?' open':''}><summary>🏨 숙소 · ✈ 항공편 <span class="meta" style="font-weight:500">${n?`${S.length}곳 · ${F.length}편`:'선택 사항이에요'}</span></summary>`;
+  let h=`<details class="sfBox"${SF||FF||PFO?' open':fOpen('sf')} ontoggle="foldSet('sf',this.open)"><summary>🏨 숙소 · ✈ 항공편 <span class="meta" style="font-weight:500">${n?`${S.length}곳 · ${F.length}편`:'선택 사항이에요'}</span></summary>`;
   S.forEach(x=>h+=`<div class="sfRow"><span class="ic" style="background:#1e3a8a">🛏</span><div style="flex:1;min-width:0"><b>${esc(x.name)}</b><div class="meta">${ymd(new Date(x.inDate+'T00:00:00'))} ${esc(x.inTime||'')} → ${ymd(new Date(x.outDate+'T00:00:00'))} ${esc(x.outTime||'')}${x.pos?'':' · 위치 없음'}${x.bookingNo?' · 예약 '+esc(x.bookingNo):''}</div></div><button class="ib" onclick="sfEdit('${x.id}')" aria-label="고치기">✏️</button><button class="ib" onclick="sfDel('${x.id}')" aria-label="지우기">✕</button></div>`);
   F.forEach(f=>{const d=dIdx(f.depDate),out=d<0||d>=TRIP.days;h+=`<div class="sfRow"><span class="ic" style="background:#0e7490">✈</span><div style="flex:1;min-width:0"><b>${esc(f.no)}</b> <span class="meta">${f.type==='dom'?'국내선':'국제선'}</span><div class="meta">${esc(apName(f.from))} → ${esc(apName(f.to))} · ${f.depDate?ymd(new Date(f.depDate+'T00:00:00')):''} ${esc(f.depTime||'')}${f.arrTime?' → '+esc(f.arrTime):''}${out?' · <span style="color:#b4410e">여행 날짜 밖이에요</span>':''}</div></div><button class="ib" onclick="ffEdit('${f.id}')" aria-label="고치기">✏️</button><button class="ib" onclick="ffDel('${f.id}')" aria-label="지우기">✕</button></div>`});
   if(!n&&!SF&&!FF)h+=`<div class="meta" style="margin:6px 0">넣으면 숙소에서 출발·도착하게 동선을 짜고, 비행기 타는 날엔 몇 시에 숙소를 나서야 하는지 알려드려요. 안 넣어도 일정은 그대로 쓸 수 있어요.</div>`;
@@ -3315,7 +3318,7 @@ function renderTripHome(){const el=document.getElementById('tripHomeIn');if(!el)
   const dd=dday();
   el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">🇲🇴 마카오</h2><button class="btn pri" onclick="switchTab('tripPlan')">📅 내 일정 (${TRIP.plan.flat().filter(x=>byId[x.id]&&!byId[x.id].hotel).length}곳)</button></div>
   ${tripStrip()}
-  <details class="study"><summary>📚 마카오 3분 공부 <span class="meta" style="font-weight:500">땅 · 돈 · 교통 · 말 · 시간</span></summary><ul>
+  <details class="study"${fOpen('study')} ontoggle="foldSet('study',this.open)"><summary>📚 마카오 3분 공부 <span class="meta" style="font-weight:500">땅 · 돈 · 교통 · 말 · 시간</span></summary><ul>
    <li><b>땅:</b> 위 땅(마카오 반도)은 옛 시가지·성당, 아래 땅(타이파·코타이)은 리조트·먹자골목. 대교로 이어져 있어서 하루씩 나눠 다니면 편해요.</li>
    <li><b>돈:</b> 마카오 파타카(MOP)를 쓰고, 홍콩 달러도 대부분 받아요. 거스름돈은 파타카로 줄 수 있어요.</li>
    <li><b>교통:</b> 호텔·리조트 무료 셔틀버스가 많아요. 대교를 건널 땐 택시나 버스를 타요.</li>
@@ -3416,7 +3419,7 @@ function addTip(){const k=document.getElementById('ntK').value,tt=document.getEl
   const n=new Date();TRIP.myTips.unshift({id:'my'+Date.now().toString(36),k,t:tt.slice(0,40),s:d.slice(0,80)||tt,d:d||tt,who:'내가 올림',at:`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`,up:0,ctx:[]});TIPK=k;tSave();renderTripHome();toast('올렸어요')}
 const CHK=[['passport','여권 유효기간 6개월 넘게 남았는지'],['vape','전자담배는 집에 두고 가기'],['money','홍콩달러·트래블카드 준비 (버스 잔돈 포함)'],['card','해외결제 되는 신용카드 (호텔 보증금용, 1박 약 1,000)'],['hkdoc','홍콩 공항 경유면 탑승권·수하물 영수증 챙기기 (무료버스)'],['data','유심·eSIM 준비'],['ins','여행자 보험']];
 function chkBox(){const dd=dday();if(dd<0)return '';const n=CHK.filter(([k])=>TRIP.chk[k]).length;
-  return `<details class="study"${dd<=3?' open':''}><summary>🧳 출발 전 체크리스트 <span class="meta">${n}/${CHK.length}</span></summary><div style="margin-top:6px">${CHK.map(([k,l])=>`<label style="display:flex;gap:8px;align-items:center;padding:5px 0;font-size:14px"><input type="checkbox" ${TRIP.chk[k]?'checked':''} onchange="TRIP.chk['${k}']=this.checked;tSave();renderTripHome()"> <span style="${TRIP.chk[k]?'text-decoration:line-through;color:#9a918a':''}">${l}</span></label>`).join('')}</div></details>`}
+  return `<details class="study"${fOpen('chk')} ontoggle="foldSet('chk',this.open)"><summary>🧳 출발 전 체크리스트 <span class="meta">${n}/${CHK.length}</span></summary><div style="margin-top:6px">${CHK.map(([k,l])=>`<label style="display:flex;gap:8px;align-items:center;padding:5px 0;font-size:14px"><input type="checkbox" ${TRIP.chk[k]?'checked':''} onchange="TRIP.chk['${k}']=this.checked;tSave();renderTripHome()"> <span style="${TRIP.chk[k]?'text-decoration:line-through;color:#9a918a':''}">${l}</span></label>`).join('')}</div></details>`}
 const tipBy=id=>MTIPS.find(x=>x.id===id);
 const HDEP={'mo-galaxy':['HKD',1000,'1박마다']};
 function depLine(){const h=TRIP.hotel,b=byId[h];if(!b)return '';const D=HDEP[h],n=Math.max(1,(TRIP.days||1)-1);
