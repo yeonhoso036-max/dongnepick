@@ -3016,6 +3016,8 @@ const _drawMapBase=drawMap; drawMap=function(){_drawMapBase();if(typeof krLayerH
     loadRegion(rk).then(()=>{ml.classList.remove('on');if(areaReg()===rk)drawMap()}).catch(()=>{ml.classList.remove('on');toast('자세한 지도를 못 불러왔어요. 기본 지도로 보여드려요')})}
   else ml.classList.remove('on');
   if(S.level==='gu'){Object.keys(MAPREG).filter(k=>MAPREG[k].gu===S.gu).forEach(k=>loadRegion(k).catch(()=>{}))} // 들어가기 전에 미리
+  if(S.level==='abroad'&&!S.aarea&&(S.country==='홍콩'||S.country==='마카오')){const ks=S.country==='홍콩'?Object.values(HKREG):['macau-pen','macau-taipa'];const idle=window.requestIdleCallback||(f=>setTimeout(f,300));
+    const nxt=()=>{const k=ks.find(k=>!REGDATA[k]&&!REGLOAD[k]);if(!k)return;idle(()=>loadRegion(k).then(()=>idle(nxt)).catch(()=>{}),{timeout:4000})};setTimeout(nxt,600)} // 동네를 누르기 전에 쉬는 시간에 미리
 };
 
 /* ===================== 예시 코스 3D ===================== */
@@ -3160,14 +3162,8 @@ function osmLayer(P){
       if(best<0)return;(seenN[nm]=seenN[nm]||[]).push([bl,nm.length>14?nm.split(' ')[0]:nm,a[best],a[best+1],a[best+2],a[best+3]])});
     Object.values(seenN).forEach(L=>{L.sort((p,q)=>q[0]-p[0]);OSMV.LB.push(...L.slice(0,3).map((x,i)=>[i,...x]))});OSMV.LB.sort((p,q)=>q[1]-p[1])}
   setTimeout(osmRender,0);
-  return `<g class="osm" pointer-events="none"><rect class="osm-bg" x="${OSM_BOX[0]}" y="${OSM_BOX[1]}" width="${OSM_BOX[2]}" height="${OSM_BOX[3]}" rx="4"/><image id="osmImg" preserveAspectRatio="none"/><text class="osmCopy" x="${OSM_BOX[0]+OSM_BOX[2]-4}" y="${OSM_BOX[1]+OSM_BOX[3]-4}" text-anchor="end">지도 데이터 © OpenStreetMap 기여자</text></g>`}
-function osmRender(){const img=document.getElementById('osmImg');if(!img||!OSMV)return;
-  const zx=Z.vx??Z.x,zy=Z.vy??Z.y,zw=Z.vw||Z.w,zh=Z.vh||Z.h,B=OSM_BOX,vx=Math.max(B[0],zx-zw*.15),vy=Math.max(B[1],zy-zh*.15),vx2=Math.min(B[0]+B[2],zx+zw*1.15),vy2=Math.min(B[1]+B[3],zy+zh*1.15);
-  if(vx2<=vx||vy2<=vy)return;const vw=vx2-vx,vh=vy2-vy;
-  const r=svg.getBoundingClientRect(),ppu=Math.min(r.width/zw,r.height/zh)*Math.min(2,devicePixelRatio||1); // 화면 픽셀 / svg 단위
-  let cw=Math.round(vw*ppu),ch=Math.round(vh*ppu);const lim=2400/Math.max(cw,ch);let k=ppu;if(lim<1){cw=Math.round(cw*lim);ch=Math.round(ch*lim);k*=lim}
-  if(cw<2||ch<2)return;
-  const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d');
+  return `<g class="osm" pointer-events="none"><rect class="osm-bg" x="${OSM_BOX[0]}" y="${OSM_BOX[1]}" width="${OSM_BOX[2]}" height="${OSM_BOX[3]}" rx="4"/><image id="osmImg" preserveAspectRatio="none"${OSM_URL&&OSM_LASTR&&OSM_URLK===CUR_REG+'|'+OSM_BOX?` href="${OSM_URL}" x="${OSM_LASTR[0]}" y="${OSM_LASTR[1]}" width="${OSM_LASTR[2]}" height="${OSM_LASTR[3]}"`:''}/><text class="osmCopy" x="${OSM_BOX[0]+OSM_BOX[2]-4}" y="${OSM_BOX[1]+OSM_BOX[3]-4}" text-anchor="end">지도 데이터 © OpenStreetMap 기여자</text></g>`}
+function osmDraw(g,OSMV,vx,vy,vx2,vy2,k,cw,ch,ppu,DPR,PRE){
   const pxm=k*OSMV.mpu,X=v=>(v-vx)*k,Yy=v=>(v-vy)*k;
   const path=(a,close)=>{g.beginPath();for(let i=0;i<a.length;i+=2){const x=X(a[i]),y=Yy(a[i+1]);i?g.lineTo(x,y):g.moveTo(x,y)}if(close)g.closePath()};
   const vis=a=>{const b=a.bb;return b[2]>=vx&&b[0]<=vx2&&b[3]>=vy&&b[1]<=vy2};const tiny=a=>{const b=a.bb;return (b[2]-b[0])*k<2.2&&(b[3]-b[1])*k<2.2};
@@ -3183,17 +3179,41 @@ function osmRender(){const img=document.getElementById('osmImg');if(!img||!OSMV)
     const flush=()=>{g.fill();if(stB)g.stroke();g.beginPath();n=0};
     OSMV.B.forEach(([h,a])=>{if((h<15?0:h<40?1:2)!==lv||!vis(a)||tiny(a))return;const simp=pxm<.6&&a.length>10;for(let i=0;i<a.length;i+=simp?4:2){const x=X(a[i]),y=Yy(a[i+1]);i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();if(++n>=120)flush()});flush()}
   OSMV.RL.forEach(([nm,tun,a])=>{path(a);g.strokeStyle=/9호선/.test(nm)?'#bdb092':/5호선/.test(nm)?'#996cac':/공항|Airport/.test(nm)?'#0090d2':/2호선/.test(nm)?'#33a23d':/분당|수인/.test(nm)?'#f5a200':/경의|중앙/.test(nm)?'#77c4a3':'#8a8a8a';g.lineWidth=Math.max(2,(tun?5:7)*pxm);g.setLineDash(tun?[Math.max(4,12*pxm),Math.max(3,8*pxm)]:[]);g.globalAlpha=.85;g.stroke();g.globalAlpha=1});g.setLineDash([]);
-  const dpr=k/ppu*Math.min(2,devicePixelRatio||1),fs=12*Math.min(2,devicePixelRatio||1);
+  const dpr=k/ppu*DPR,fs=12*DPR;
   if(pxm>.35){g.font=`600 ${fs}px Pretendard,sans-serif`;g.textAlign='center';g.textBaseline='middle';const seen={},boxes=[];
     const maxN=pxm>1.2?3:1;let drawn=0;for(const [rank,L0,label,ax,ay,bx,by] of OSMV.LB){if(rank>=maxN||drawn>60)continue;if(L0*k<label.length*fs*.75)continue;
       const x1=X(ax),y1=Yy(ay),x2=X(bx),y2=Yy(by),mx=(x1+x2)/2,my=(y1+y2)/2;if(mx<0||my<0||mx>cw||my>ch)continue;const tw=g.measureText(label).width;if(Math.hypot(x2-x1,y2-y1)<tw*.9)continue;
       if(boxes.some(q=>Math.abs(q[0]-mx)<tw*.6&&Math.abs(q[1]-my)<fs))continue;boxes.push([mx,my]);drawn++;
       let an=Math.atan2(y2-y1,x2-x1);if(an>Math.PI/2)an-=Math.PI;if(an<-Math.PI/2)an+=Math.PI;g.save();g.translate(mx,my);g.rotate(an);g.lineWidth=fs*.3;g.strokeStyle='#fff';g.strokeText(label,0,0);g.fillStyle='#6b6056';g.fillText(label,0,0);g.restore()}}
-  const pre=CUR_REG&&CUR_REG.startsWith('macau')?'🚏 ':'Ⓜ ';g.font=`800 ${fs*1.05}px Pretendard,sans-serif`;g.textAlign='center';
+  const pre=PRE;g.font=`800 ${fs*1.05}px Pretendard,sans-serif`;g.textAlign='center';
   OSMV.ST.forEach(([n,x,y])=>{const px=X(x),py=Yy(y);if(px<-50||py<-50||px>cw+50||py>ch+50)return;g.fillStyle='#fff';g.strokeStyle='#2b2420';g.lineWidth=fs*.25;g.beginPath();g.arc(px,py,fs*.45,0,7);g.fill();g.stroke();
     const lb=pre+n.split(' ')[0];g.lineWidth=fs*.3;g.strokeStyle='#fff';g.strokeText(lb,px,py-fs*1.1);g.fillStyle='#2b2420';g.fillText(lb,px,py-fs*1.1)});
-  c.toBlob(bl=>{if(!bl)return;const u=URL.createObjectURL(bl),im=document.getElementById('osmImg');if(!im){URL.revokeObjectURL(u);return}
-    const old=OSM_URL;im.setAttribute('href',u);im.setAttribute('x',vx);im.setAttribute('y',vy);im.setAttribute('width',vw);im.setAttribute('height',vh);OSM_URL=u;if(old)setTimeout(()=>URL.revokeObjectURL(old),500)},'image/jpeg',.9)}
+}
+let OSM_KEY='',OSM_LASTR=null,OSM_URLK='',OSMW=null,OSMW_OFF=false,OSMW_D=null,OSMW_ID=0;const OSMW_CB={};
+function osmApply(u,r){const im=document.getElementById('osmImg');if(!im)return false;im.setAttribute('href',u);im.setAttribute('x',r[0]);im.setAttribute('y',r[1]);im.setAttribute('width',r[2]);im.setAttribute('height',r[3]);return true}
+function osmBlob(bl,r,key){if(!bl)return;const u=URL.createObjectURL(bl);if(!osmApply(u,r)){URL.revokeObjectURL(u);return}const old=OSM_URL;OSM_URL=u;OSM_LASTR=r;OSM_URLK=key.split('|').slice(0,2).join('|');if(old&&old!==u)setTimeout(()=>URL.revokeObjectURL(old),800)}
+function osmPack(V){const f=L=>L.map(e=>{const a=e[e.length-1];return [...e,a.bb]});return {mpu:V.mpu,G:f(V.G),W:f(V.W),R:f(V.R),B:f(V.B),RL:f(V.RL),ST:V.ST,LB:V.LB}}
+function osmWorker(){if(OSMW||OSMW_OFF)return OSMW;try{if(typeof OffscreenCanvas==='undefined'||!window.Worker)throw 0;
+    const code=`let D=null,P=null,busy=0;${osmDraw.toString()}
+function run(){if(!P||!D){busy=0;return}busy=1;const m=P;P=null;try{const [vx,vy,vx2,vy2,k,cw,ch,ppu,DPR,PRE]=m.p,c=new OffscreenCanvas(cw,ch),g=c.getContext('2d');osmDraw(g,D,vx,vy,vx2,vy2,k,cw,ch,ppu,DPR,PRE);
+  c.convertToBlob({type:'image/jpeg',quality:.9}).then(b=>{postMessage({id:m.id,b});run()},()=>{postMessage({id:m.id,err:1});run()})}catch(e){postMessage({id:m.id,err:1});run()}}
+onmessage=e=>{const m=e.data;if(m.t==='data'){const fx=L=>L.forEach(x=>{const bb=x.pop();x[x.length-1].bb=bb});D=m.D;['G','W','R','B','RL'].forEach(k=>fx(D[k]))}else if(m.t==='draw'){P=m;if(!busy)run()}}`;
+    const w=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
+    w.onmessage=e=>{const m=e.data,cb=OSMW_CB[m.id];delete OSMW_CB[m.id];if(!cb)return;if(m.err){OSMW_OFF=true;OSMW=null;try{w.terminate()}catch(_){}OSM_KEY='';osmRender();return}if(m.id===OSMW_ID)osmBlob(m.b,cb[0],cb[1])};
+    w.onerror=()=>{OSMW_OFF=true;OSMW=null;OSM_KEY='';osmRender()};OSMW=w}catch(e){OSMW_OFF=true;OSMW=null}return OSMW}
+function osmRender(){const img=document.getElementById('osmImg');if(!img||!OSMV)return;
+  const zx=Z.vx??Z.x,zy=Z.vy??Z.y,zw=Z.vw||Z.w,zh=Z.vh||Z.h,B=OSM_BOX,vx=Math.max(B[0],zx-zw*.15),vy=Math.max(B[1],zy-zh*.15),vx2=Math.min(B[0]+B[2],zx+zw*1.15),vy2=Math.min(B[1]+B[3],zy+zh*1.15);
+  if(vx2<=vx||vy2<=vy)return;const vw=vx2-vx,vh=vy2-vy;
+  const r=svg.getBoundingClientRect(),ppu=Math.min(r.width/zw,r.height/zh)*Math.min(2,devicePixelRatio||1); // 화면 픽셀 / svg 단위
+  let cw=Math.round(vw*ppu),ch=Math.round(vh*ppu);const lim=2400/Math.max(cw,ch);let k=ppu;if(lim<1){cw=Math.round(cw*lim);ch=Math.round(ch*lim);k*=lim}
+  if(cw<2||ch<2)return;
+  const key=[CUR_REG,OSM_BOX+'',Math.round(vx),Math.round(vy),Math.round(vw),Math.round(vh),Math.round(k*100)].join('|');
+  if(key===OSM_KEY){if(OSM_URL&&OSM_LASTR)osmApply(OSM_URL,OSM_LASTR);return}
+  OSM_KEY=key;const DPR=Math.min(2,devicePixelRatio||1),PRE=CUR_REG&&CUR_REG.startsWith('macau')?'🚏 ':'Ⓜ ',R=[vx,vy,vw,vh];
+  const w=osmWorker();
+  if(w){if(OSMW_D!==OSMV){w.postMessage({t:'data',D:osmPack(OSMV)});OSMW_D=OSMV}const id=++OSMW_ID;OSMW_CB[id]=[R,key];w.postMessage({t:'draw',id,p:[vx,vy,vx2,vy2,k,cw,ch,ppu,DPR,PRE]});return}
+  const c=document.createElement('canvas');c.width=cw;c.height=ch;osmDraw(c.getContext('2d'),OSMV,vx,vy,vx2,vy2,k,cw,ch,ppu,DPR,PRE);
+  c.toBlob(bl=>osmBlob(bl,R,key),'image/jpeg',.9)}
 function osmSchedule(){clearTimeout(OSM_T);OSM_T=setTimeout(()=>requestAnimationFrame(osmRender),160)}
 function zoomToBox(bx,pad=1.04){if(!bx)return;const cx=bx[0]+bx[2]/2,cy=bx[1]+bx[3]/2;let w=bx[2]*pad,h=bx[3]*pad;if(w/h>W/Hh)h=w*Hh/W;else w=h*W/Hh;Z.w=Math.min(W,w);Z.h=Z.w*Hh/W;Z.x=cx-Z.w/2;Z.y=cy-Z.h/2;zoomClamp();zoomApply()}
 const isMagok=()=>{const k=areaReg();return !!(k&&REGDATA[k])};
