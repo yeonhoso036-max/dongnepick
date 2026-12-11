@@ -773,6 +773,13 @@ nav.tabs .homeBtn{color:#3b6cff;border:1px solid #c9d7ff;background:#fff}
 .rcCard{display:flex;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff;margin-bottom:10px}.rcCard img{width:92px;height:122px;object-fit:cover;border-radius:10px;flex:none}
 .rcItems{margin:6px 0;font-size:13.5px}.rcItems div{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px dashed var(--line)}.rcItems small{color:var(--sub)}
 .rcTot{font-size:14px;margin:4px 0 6px}
+.sfBox{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0;background:#f7f9ff}.sfBox>summary{cursor:pointer;font-weight:800;font-size:15px}
+.sfRow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}.sfRow:last-child{border-bottom:0}.sfRow .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}
+.sfForm{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}.sfForm label{display:block;font-size:12.5px;color:var(--sub);margin:6px 0 2px}.sfForm input,.sfForm select{width:100%;box-sizing:border-box}
+.sfGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}.sfRes button{display:block;width:100%;text-align:left;margin-top:4px}
+.vCard{display:flex;gap:10px;align-items:center;border-radius:12px;padding:9px 12px;margin:6px 0;font-size:14px}.vCard.st{background:#eef2ff;border:1px solid #c7d2fe}.vCard.fl{background:#ecfeff;border:1px solid #a5f3fc}.vCard b{font-variant-numeric:tabular-nums}
+.apLine{background:#0f3d5e;color:#fff;border-radius:12px;padding:9px 12px;margin:10px 0 0;font-size:14px;line-height:1.5}.apLine small{display:block;color:#bfe3ff;font-size:12px;margin-top:3px}.apLine input{width:58px;padding:2px 4px;border-radius:6px;border:0}
+.pWarn.ap{background:#fff1e6;color:#b4410e}
 .rcRow{display:flex;gap:8px;margin:10px 0}.rcRow label{flex:1;cursor:pointer;background:#1b2f6b;color:#fff;border-radius:14px;padding:12px;font-weight:800;font-size:15px;text-align:center}.rcRow label.alb{background:#eef3ff;color:#1b2f6b}.rcRow small{display:block;font-weight:500;font-size:11.5px;opacity:.8;margin-top:2px}
 .fab.cam svg{width:28px;height:28px}
 .rcSheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}.rcSheet[hidden]{display:none}
@@ -2956,7 +2963,7 @@ const krV=m=>MOS.kr==='local'?(m.kl||0):(m.kt||0);
   SEED_REELS.push({id:'rm'+i,place:pl,who,av,bd:'ok',date:'2026-12-0'+(i+2),text,likes:60+i*23,bg,cmts:[{id:'cm'+i,who:'여행자'+(i+1),av:'🙂',text:'저장해요!',likes:3,date:'2026-12-08'}]})});
 const movMin=(a,b)=>legOf(byId[a],byId[b]).min;
 function macDay(day){const pd=planFor(day);if(pd)return pd.r;return planOrder(macRoute(day).filter(id=>id!==MOS.hotel),MOS.hotel,day==='마카오 반도'?10*60:11*60)}
-function planOrder(L,H0,start){ // 거리·영업시간 따져서 순서 정하기 (호텔에서 출발해 호텔로)
+function planOrder(L,H0,start,H1){ // 거리·영업시간 따져서 순서 정하기 (호텔에서 출발해 호텔로)
   if(!L.length)return {o:[],times:[],sc:0,end:start,back:0,tr:0};
   const perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(q=>[x,...q]));
   let best=null;
@@ -2965,7 +2972,7 @@ function planOrder(L,H0,start){ // 거리·영업시간 따져서 순서 정하�
       if(!isOpenAt(p,6,t%1440)){let w=0;while(w<=180&&!isOpenAt(p,6,(t+w)%1440))w+=10;t+=w;pen+=w*1.5+(w>180?500:0)}
       if(p.brk&&t>=toMin(p.brk[0])&&t<toMin(p.brk[1])){pen+=400}
       times.push(t);t+=p.stay||40;prev=id});
-    const back=movMin(prev,H0);tr+=back;
+    const back=movMin(prev,H1||H0);tr+=back;
     const sc=tr+pen+(movMin(H0,o[0])<back?3:0)-(o[o.length-1]==='mo-laoday'?25:0); // 멀리 있는 곳부터 가고 호텔 쪽으로 돌아오기 · 포장은 마지막
     if(!best||sc<best.sc)best={o,times,sc,end:t+back,back,tr}});
   return best}
@@ -2993,7 +3000,7 @@ function macauSVG(P){let out=`<rect x="-10" y="-10" width="${W+20}" height="${Hh
       out+=`<g style="cursor:pointer" onclick="abGo('마카오','마카오','${k}')"><text class="lbl big" x="${x}" y="${y}">${l}</text><text class="lbl nick" x="${x}" y="${y+18}">${d} 추천 · ${macAll(k).length}곳 ›</text></g>`});
     const mx=Math.max(...MO.map(krV));
     MO.filter(m=>!m.hotel||m.id===MOS.hotel).forEach(m=>{const [x,y]=P(m.pos);out+=`<g class="pin" transform="translate(${x},${y})" onclick="abGo('마카오','마카오','${m.dong}');spotOpen('${m.id}')">${MOS.kr!=='off'&&!m.hotel?`<circle class="krHalo" r="${(12+22*Math.sqrt(krV(m)/mx)).toFixed(1)}"/>`:''}<circle class="dot" r="11" fill="${m.hotel?'#2b2420':m.cat==='맛집'?'#ff6b4a':m.cat==='디저트'?'#e0a43a':'#7b6cf6'}"></circle><text y="4" style="font-size:11px">${m.emoji}</text></g>`});
-    return out}
+    out+=stayPins(P);return out}
   MACOV.mac.forEach(r=>out+=`<path class="macLand flat" d="${ring(r)}"/>`);if(det) out+=osmLayer(P);
   // 그날 동선 (실제 길을 따라)
   const st=macStops(S.aarea);
@@ -3004,7 +3011,8 @@ function macauSVG(P){let out=`<rect x="-10" y="-10" width="${W+20}" height="${Hh
   const mx=Math.max(...MO.filter(m=>m.dong===S.aarea).map(krV),1);
   MO.filter(m=>m.dong===S.aarea||m.id===MOS.hotel).forEach(m=>{const [x,y]=P(m.pos),k=st.findIndex(s=>s.id===m.id),sel=S.abSel===m.id,v=krV(m),on=MOS.kr!=='off'&&!m.hotel&&m.dong===S.aarea;
     out+=`<g class="pin ${sel?'sel':''}${k<0&&!m.hotel?' offR':''}" data-id="${m.id}" transform="translate(${x},${y})" onclick="spotOpen('${m.id}')">${on?`<circle class="krHalo" r="${(16+18*Math.sqrt(v/mx)).toFixed(1)}"/><g class="krN"><rect x="-24" y="-40" width="48" height="17" rx="8.5"/><text y="-27.5">🇰🇷 ${v>=1000?(v/1000).toFixed(1)+'천':v}</text></g>`:''}<circle class="dot" r="${sel?17:14}" fill="${m.hotel?'#2b2420':m.cat==='맛집'?'#ff6b4a':m.cat==='디저트'?'#e0a43a':'#7b6cf6'}"></circle><text y="5">${m.emoji}</text>${k>=0&&!m.hotel?`<g class="stopN"><circle cx="13" cy="-13" r="9"/><text x="13" y="-9" style="font-size:11px">${k}</text></g>`:''}<text class="pl" y="31">${esc(m.name.split(' (')[0])}</text></g>`});
-  return out}
+  out+=stayPins(P);return out}
+function stayPins(P){return ST().filter(x=>x.pos).map(x=>{const [px,py]=P(x.pos);return `<g class="pin stayPin" transform="translate(${px},${py})" onclick="switchTab('tripPlan')"><rect x="-14" y="-14" width="28" height="28" rx="7" fill="#1e3a8a" stroke="#fff" stroke-width="2.5"/><text y="5" style="font-size:14px">🛏</text><text class="pl" y="31">${esc(x.name)}</text></g>`}).join('')}
 /* 지도에서 동그라미를 누르면: 그 가게 영상(스토리) + 한국인 방문 정보 */
 var SPOT={id:null,i:0,tm:0};
 function spotSlides(m){const sl=reelsFor({type:'place',id:m.id}).map(r=>({bg:r.bg,em:m.emoji,who:`${r.av} ${r.who}`,cap:r.text}));
@@ -3168,6 +3176,110 @@ let TRIP=store.get('trip.macau',null)||tripDefault();let TDAY=0,TQ='',TMY=null;
 const tSave=()=>store.set('trip.macau',TRIP);
 function regCustom(c){if(byId[c.id])return;byId[c.id]={id:c.id,name:c.name,emoji:'📍',cat:'나만의 장소',sub:c.addr||'나만의 장소',abroad:true,dong:c.pos?(c.pos[1]>22.17?'마카오 반도':'타이파·코타이'):'마카오 반도',pos:c.pos||null,h:[0,24*60],stay:40,tips:[c.note||'내가 추가한 장소'],custom:1}}
 TRIP.custom.forEach(regCustom);
+/* 숙소·항공편 (선택). 서버엔 저장하지 않고 이 폰 안(trip.macau)에만 있어요 */
+const ST=()=>(TRIP.stays=TRIP.stays||[]),FL=()=>(TRIP.flights=TRIP.flights||[]);
+const PR=()=>(TRIP.prefs=Object.assign({intlBefore:180,domBefore:60,buffer:30},TRIP.prefs||{}));
+const AP={ICN:['인천공항',[126.4505,37.4602]],GMP:['김포공항',[126.7960,37.5586]],PUS:['김해공항',[128.9382,35.1795]],CJU:['제주공항',[126.4930,33.5104]],TAE:['대구공항',[128.6372,35.8941]],CJJ:['청주공항',[127.4994,36.7166]],MFM:['마카오공항',[113.5767,22.1496]],HKG:['홍콩공항',[113.9185,22.3080]],ZUH:['주하이공항',[113.3760,22.0064]]};
+Object.entries(AP).forEach(([c,[n,pos]])=>{byId['ap-'+c]={id:'ap-'+c,name:n,emoji:'✈',cat:'공항',sub:c,abroad:true,dong:c==='MFM'?'타이파·코타이':'공항',pos,h:[0,1440],stay:0,airport:1}});
+const apCode=v=>{v=String(v||'').trim();const c=v.slice(0,3).toUpperCase();return AP[c]?c:v};
+const apName=c=>AP[c]?AP[c][0]:(c?c+' 공항':'공항');
+function regStay(x){byId['st-'+x.id]={id:'st-'+x.id,name:x.name,emoji:'🛏',cat:'숙소',sub:x.address||'숙소',abroad:true,dong:x.pos&&x.pos[1]>22.17?'마카오 반도':'타이파·코타이',pos:x.pos||null,h:[0,1440],stay:0,hotel:1,stayReg:1}}
+ST().forEach(regStay);
+const stayHid=x=>x&&x.pos?'st-'+x.id:TRIP.hotel;
+const dIso=d=>ymdIso(d);
+const dIdx=iso=>Math.round((new Date(iso+'T00:00:00')-new Date(TRIP.start+'T00:00:00'))/864e5);
+function startStay(d){const t=dIso(d);return ST().find(x=>x.inDate<t&&t<=x.outDate)||ST().find(x=>x.inDate===t)||null}
+function endStay(d){const t=dIso(d);return ST().find(x=>x.inDate<=t&&t<x.outDate)||startStay(d)}
+const startHotelId=d=>{const x=startStay(d);return x?stayHid(x):TRIP.hotel};
+const endHotelId=d=>{const x=endStay(d);return x?stayHid(x):startHotelId(d)};
+function dayStart(d){const t=dIso(d),a=FL().filter(f=>f.arrDate===t&&f.arrTime&&!homeward(f)).map(f=>hm2m(f.arrTime)+60);return a.length?Math.max(...a):hm2m(TRIP.go||'10:00')}
+const KOR=new Set(['ICN','GMP','PUS','CJU','TAE','CJJ']);
+const homeward=f=>(KOR.has(f.to)&&!KOR.has(f.from))||(TRIP.days>1&&dIdx(f.depDate)>=TRIP.days-1);
+const fT2=m=>m<0?fT(m+1440)+' (전날)':fT(m);
+/* 예전 방식으로 넣은 항공편 카드는 새 항공편 목록으로 옮겨요 */
+TRIP.plan.forEach((L,d)=>{for(let i=(L||[]).length-1;i>=0;i--){const it=L[i];if(it&&it.kind==='flight'){const w=(it.label||'').split(' ');FL().push({id:'fl'+d+'_'+i+Date.now().toString(36),no:w[0]||'항공편',type:'intl',from:'',to:'',depDate:ymdIso(d),depTime:it.t||'',arrDate:'',arrTime:'',memo:[w.slice(1).join(' '),it.memo].filter(Boolean).join(' · ')});L.splice(i,1)}}});
+/* 공항에 가야 하는 시간 계산 */
+function apPlan(f,L,EST){const P=PR(),dep=hm2m(f.depTime),before=f.type==='dom'?P.domBefore:P.intlBefore,arriveBy=dep-before,ap=byId['ap-'+f.from];
+  const d=dIdx(f.depDate),places=(L||[]).map((it,k)=>({it,k,p:byId[it.id]})).filter(o=>o.p&&!o.p.hotel&&o.p.pos);
+  let org=null,orgLb='숙소',orgIc='🏨';const last=places.length?places[places.length-1]:null;const hw=homeward(f);
+  if(!hw){orgLb='집(출발지)';orgIc='🏠'}else if(last){org=last.p;orgLb=last.p.name.split(' (')[0];orgIc='📍'}else{const h=byId[startHotelId(d)];if(h&&h.pos){org=h;orgLb='숙소'}}
+  let auto=null;if(org&&ap)auto=legOf(org,ap).min;
+  const tr=f.toAirportMin!=null&&f.toAirportMin!==''?+f.toAirportMin:auto;
+  const leave=tr!=null?arriveBy-tr-P.buffer:null;
+  const late=new Set();if(hw&&leave!=null&&EST)places.forEach(o=>{const end=EST[o.k]+(o.p.stay||40);if(end>leave)late.add(o.k)});
+  return {dep,before,arriveBy,tr,auto,leave,orgLb,orgIc,late,manual:f.toAirportMin!=null&&f.toAirportMin!==''}}
+function apLineHTML(f,a){const P=PR();
+  return `<div class="apLine">${a.leave!=null?`${a.orgIc} <b>${fT2(a.leave)}</b> ${esc(a.orgLb)} 출발 → `:''}✈️ <b>${fT2(a.arriveBy)}</b>까지 ${esc(apName(f.from))} 도착 → <b>${esc(f.depTime)}</b> 출발
+   <small>공항까지 <input type="number" min="0" max="600" value="${a.manual?a.tr:''}" placeholder="${a.auto!=null?a.auto:'분'}" onchange="flSetTr('${f.id}',this.value)" aria-label="공항까지 이동 시간(분)">분${a.manual?'':a.auto!=null?` (예상 약 ${a.auto}분 · 직접 고칠 수 있어요)`:' ← 적어주세요'} · 여유 ${P.buffer}분 · ${f.type==='dom'?'국내선':'국제선'} ${a.before>=60?(a.before/60)+'시간':a.before+'분'} 전 도착</small></div>`}
+function flSetTr(id,v){const f=FL().find(x=>x.id===id);if(!f)return;f.toAirportMin=v===''?null:Math.max(0,Math.min(600,+v||0));tSave();renderTripPlan()}
+/* 그날 타임라인에 끼워 넣는 숙소·항공편 카드 */
+function vCards(d,L,EST){const t=dIso(d),out=[];
+  ST().forEach(x=>{if(x.inDate===t)out.push({t:hm2m(x.inTime||'15:00'),h:`<div class="vCard st"><span>🛎</span><div style="flex:1"><b>${esc(x.inTime||'15:00')}</b> 체크인 · ${esc(x.name)}${x.bookingNo?` <span class="meta">예약 ${esc(x.bookingNo)}</span>`:''}${x.memo?`<div class="meta">${esc(x.memo)}</div>`:''}</div></div>`});
+    if(x.outDate===t)out.push({t:hm2m(x.outTime||'11:00'),h:`<div class="vCard st"><span>🧳</span><div style="flex:1"><b>${esc(x.outTime||'11:00')}</b> 체크아웃 · ${esc(x.name)}<div class="meta">짐은 프런트에 맡기고 다녀도 돼요</div></div></div>`})});
+  FL().forEach(f=>{const nm=`${esc(f.no)} · ${esc(apName(f.from))} → ${esc(apName(f.to))}`;
+    if(f.arrDate===t&&f.arrTime&&(f.depDate!==t||!homeward(f)))out.push({t:hm2m(f.arrTime),h:`<div class="vCard fl"><span>🛬</span><div style="flex:1"><b>${esc(f.arrTime)}</b> 도착 · ${nm}${f.memo?`<div class="meta">${esc(f.memo)}</div>`:''}${/HKG/.test(f.to)?`<div>${ctxTip('hkbus','💡 홍콩 공항에서 마카오까지 무료 버스')}</div>`:''}</div></div>`});
+    if(f.depDate===t&&f.depTime){const a=apPlan(f,L,EST);out.push({t:hm2m(f.depTime),late:a.late,h:apLineHTML(f,a)+`<div class="vCard fl" style="margin-top:4px"><span>✈</span><div style="flex:1"><b>${esc(f.depTime)}</b> 출발 · ${nm}${f.arrTime?` <span class="meta">${f.arrDate&&f.arrDate!==t?ymd(new Date(f.arrDate+'T00:00:00'))+' ':''}${esc(f.arrTime)} 도착</span>`:''}${f.memo?`<div class="meta">${esc(f.memo)}</div>`:''}</div></div>`})}});
+  return out.sort((a,b)=>a.t-b.t)}
+/* 숙소·항공편 관리 (일정 탭 맨 위) */
+let SF=null,FF=null,PFO=false,SFR={q:'',busy:0,res:null,err:''};
+const PLACE_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/place-search';
+function sfPanel(){const S=ST(),F=FL(),P=PR(),n=S.length+F.length;
+  let h=`<details class="sfBox"${n||SF||FF||PFO?' open':''}><summary>🏨 숙소 · ✈ 항공편 <span class="meta" style="font-weight:500">${n?`${S.length}곳 · ${F.length}편`:'선택 사항이에요'}</span></summary>`;
+  S.forEach(x=>h+=`<div class="sfRow"><span class="ic" style="background:#1e3a8a">🛏</span><div style="flex:1;min-width:0"><b>${esc(x.name)}</b><div class="meta">${ymd(new Date(x.inDate+'T00:00:00'))} ${esc(x.inTime||'')} → ${ymd(new Date(x.outDate+'T00:00:00'))} ${esc(x.outTime||'')}${x.pos?'':' · 위치 없음'}${x.bookingNo?' · 예약 '+esc(x.bookingNo):''}</div></div><button class="ib" onclick="sfEdit('${x.id}')" aria-label="고치기">✏️</button><button class="ib" onclick="sfDel('${x.id}')" aria-label="지우기">✕</button></div>`);
+  F.forEach(f=>{const d=dIdx(f.depDate),out=d<0||d>=TRIP.days;h+=`<div class="sfRow"><span class="ic" style="background:#0e7490">✈</span><div style="flex:1;min-width:0"><b>${esc(f.no)}</b> <span class="meta">${f.type==='dom'?'국내선':'국제선'}</span><div class="meta">${esc(apName(f.from))} → ${esc(apName(f.to))} · ${f.depDate?ymd(new Date(f.depDate+'T00:00:00')):''} ${esc(f.depTime||'')}${f.arrTime?' → '+esc(f.arrTime):''}${out?' · <span style="color:#b4410e">여행 날짜 밖이에요</span>':''}</div></div><button class="ib" onclick="ffEdit('${f.id}')" aria-label="고치기">✏️</button><button class="ib" onclick="ffDel('${f.id}')" aria-label="지우기">✕</button></div>`});
+  if(!n&&!SF&&!FF)h+=`<div class="meta" style="margin:6px 0">넣으면 숙소에서 출발·도착하게 동선을 짜고, 비행기 타는 날엔 몇 시에 숙소를 나서야 하는지 알려드려요. 안 넣어도 일정은 그대로 쓸 수 있어요.</div>`;
+  if(SF)h+=sfForm();else if(FF)h+=ffForm();
+  else h+=`<div class="tools" style="margin-top:8px"><button class="btn" onclick="sfNew()">🏨 숙소 추가</button><button class="btn" onclick="ffNew()">✈ 항공편 추가</button><button class="btn" onclick="PFO=!PFO;renderTripPlan()">⚙️ 공항 시간 설정</button></div>`;
+  if(PFO&&!SF&&!FF)h+=`<div class="sfForm"><b>⚙️ 공항에 미리 가 있을 시간</b><div class="sfGrid"><div><label>국제선 출발 몇 분 전</label><input type="number" min="0" max="600" value="${P.intlBefore}" onchange="PR().intlBefore=Math.max(0,+this.value||0);tSave();renderTripPlan()"></div><div><label>국내선 출발 몇 분 전</label><input type="number" min="0" max="600" value="${P.domBefore}" onchange="PR().domBefore=Math.max(0,+this.value||0);tSave();renderTripPlan()"></div><div><label>이동 시간에 더할 여유(분)</label><input type="number" min="0" max="240" value="${P.buffer}" onchange="PR().buffer=Math.max(0,+this.value||0);tSave();renderTripPlan()"></div></div><div class="meta" style="margin-top:6px">기본값: 국제선 3시간 전, 국내선 1시간 전, 여유 30분</div></div>`;
+  return h+'</details>'}
+function sfNew(){const last=dIso(Math.max(0,TRIP.days-1));SF={id:null,name:'',address:'',pos:null,inDate:TRIP.start,inTime:'15:00',outDate:last>TRIP.start?last:dIso(1),outTime:'11:00',bookingNo:'',memo:'',link:''};SFR={q:'',busy:0,res:null,err:''};FF=null;renderTripPlan()}
+function sfEdit(id){const x=ST().find(v=>v.id===id);if(!x)return;SF={...x,link:''};SFR={q:'',busy:0,res:null,err:''};FF=null;renderTripPlan()}
+function sfDel(id){if(!confirm('이 숙소를 지울까요?'))return;TRIP.stays=ST().filter(v=>v.id!==id);delete byId['st-'+id];TRIP.plan.forEach(L=>(L||[]).forEach(it=>{if(it.id==='st-'+id)it.id=TRIP.hotel}));tSave();for(const k in LEGC)delete LEGC[k];renderTripPlan()}
+function sfForm(){const f=SF,r=SFR;const picks=MO_HOTELS.map(([id,n])=>`<button class="btn" style="font-size:12.5px;padding:5px 9px" onclick="sfPick({name:'${esc(byId[id].name.split(' (')[0])}',address:'${esc(byId[id].sub||'')}',pos:[${byId[id].pos}]})">${esc(n)}</button>`).join(' ');
+  return `<div class="sfForm"><b>${f.id?'숙소 고치기':'🏨 숙소 추가'}</b>
+   <label>호텔 이름 · 주소 검색</label><div style="display:flex;gap:6px"><input id="sfQ" value="${esc(r.q||f.name)}" placeholder="예: 갤럭시 마카오, 리오 호텔" onkeydown="if(event.key==='Enter')sfSearch()"><button class="btn pri" style="flex:none" onclick="sfSearch()">${r.busy?'찾는 중…':'검색'}</button></div>
+   ${r.err?`<div class="meta" style="color:#b4410e;margin-top:4px">${esc(r.err)}</div>`:''}
+   ${r.res?`<div class="sfRes">${r.res.length?r.res.map((p,i)=>`<button class="btn" onclick="sfPick(SFR.res[${i}])"><b>${esc(p.name)}</b><div class="meta">${esc(p.address)}</div></button>`).join('')+'<div class="meta" style="margin-top:4px;text-align:right">검색 결과 제공: Google</div>':'<div class="meta">찾는 곳이 없어요. 이름을 바꿔서 검색하거나 아래 방법을 써 보세요.</div>'}</div>`:''}
+   <div class="meta" style="margin-top:6px">빠르게 고르기</div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px">${picks}</div>
+   <label>또는 구글·네이버 지도 링크 붙여넣기</label><input value="${esc(f.link||'')}" placeholder="지도 앱에서 공유 → 링크 복사" oninput="SF.link=this.value;sfLink()">
+   ${f.name?`<div class="vCard st" style="margin-top:8px"><span>🛏</span><div style="flex:1"><b>${esc(f.name)}</b><div class="meta">${esc(f.address||'')}${f.pos?' · 📍 위치 찍힘':' · 위치 없음 (지도 핀은 안 보여요)'}</div></div></div>`:''}
+   <div class="sfGrid"><div><label>체크인 날짜</label><input type="date" value="${f.inDate}" onchange="SF.inDate=this.value"></div><div><label>체크인 시간</label><input type="time" value="${f.inTime}" onchange="SF.inTime=this.value"></div>
+    <div><label>체크아웃 날짜</label><input type="date" value="${f.outDate}" onchange="SF.outDate=this.value"></div><div><label>체크아웃 시간</label><input type="time" value="${f.outTime}" onchange="SF.outTime=this.value"></div>
+    <div><label>예약번호 (선택)</label><input value="${esc(f.bookingNo||'')}" maxlength="40" oninput="SF.bookingNo=this.value"></div><div><label>메모 (선택)</label><input value="${esc(f.memo||'')}" maxlength="80" oninput="SF.memo=this.value"></div></div>
+   <div style="display:flex;gap:6px;margin-top:10px"><button class="btn pri" style="flex:1" onclick="sfSave()">저장</button><button class="btn" onclick="SF=null;renderTripPlan()">취소</button></div></div>`}
+function sfLink(){const s=SF.link||'';const m=s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||s.match(/[?&](?:q|ll|query)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/)||s.match(/^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{2,3}\.\d+)\s*$/);
+  if(m){SF.pos=[+m[2],+m[1]];if(!SF.name)SF.name=(document.getElementById('sfQ')?.value||'숙소').slice(0,40);renderTripPlan();toast('링크에서 위치를 찾았어요')}}
+function sfPick(p){Object.assign(SF,{name:p.name.slice(0,60),address:(p.address||'').slice(0,160),pos:p.pos});SFR.res=null;SFR.q=p.name;renderTripPlan()}
+async function sfSearch(){const q=(document.getElementById('sfQ')?.value||'').trim();SFR.q=q;if(q.length<2){toast('두 글자 이상 적어주세요');return}
+  SFR.busy=1;SFR.err='';renderTripPlan();const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);
+  try{const c=ABR['마카오'].cities['마카오'].c;const r=await fetch(PLACE_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q,lat:c[1],lng:c[0]}),signal:ac.signal});clearTimeout(tm);const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.places){SFR.res=j.places}else{SFR.res=null;SFR.err=r.status===503?'구글 장소 검색이 아직 준비 중이에요. 아래 "빠르게 고르기"나 지도 링크로 넣어주세요.':r.status===429?'오늘 검색 횟수를 다 썼어요. 지도 링크로 넣어주세요.':'검색이 잘 안 됐어요. 지도 링크로 넣어주세요.'}}
+  catch(e){clearTimeout(tm);SFR.res=null;SFR.err='이 화면에서는 검색 서버에 연결할 수 없어요. 아래 "빠르게 고르기"나 지도 링크로 넣어주세요.'}
+  SFR.busy=0;renderTripPlan()}
+function sfSave(){const f=SF;if(!f.name.trim()){toast('호텔을 검색해서 고르거나 이름을 넣어주세요');return}
+  if(!f.inDate||!f.outDate||f.outDate<f.inDate){toast('체크아웃 날짜는 체크인 날짜와 같거나 뒤여야 해요');return}
+  const x={id:f.id||'s'+Date.now().toString(36),name:f.name.trim().slice(0,60),address:f.address||'',pos:f.pos||null,inDate:f.inDate,inTime:f.inTime||'15:00',outDate:f.outDate,outTime:f.outTime||'11:00',bookingNo:(f.bookingNo||'').trim().slice(0,40),memo:(f.memo||'').trim().slice(0,80)};
+  const i=ST().findIndex(v=>v.id===x.id);if(i>=0)TRIP.stays[i]=x;else TRIP.stays.push(x);regStay(x);for(const k in LEGC)delete LEGC[k];
+  TRIP.plan.forEach((L,d)=>{if(L&&L[0]&&byId[L[0].id]?.hotel)L[0].id=startHotelId(d)});SF=null;tSave();renderTripPlan();toast(x.pos?'숙소를 넣었어요 · 지도에 🛏 핀이 생겨요':'숙소를 넣었어요')}
+function ffNew(){FF={id:null,no:'',type:'intl',from:'',to:'',depDate:TRIP.start,depTime:'',arrDate:TRIP.start,arrTime:'',memo:''};SF=null;renderTripPlan()}
+function ffEdit(id){const f=FL().find(v=>v.id===id);if(!f)return;FF={...f};SF=null;renderTripPlan()}
+function ffDel(id){if(!confirm('이 항공편을 지울까요?'))return;TRIP.flights=FL().filter(v=>v.id!==id);tSave();renderTripPlan()}
+function ffForm(){const f=FF,ap=Object.entries(AP).map(([c,[n]])=>`<option value="${c}">${c} ${n}</option>`).join('');
+  return `<div class="sfForm"><b>${f.id?'항공편 고치기':'✈ 항공편 추가'}</b><datalist id="apList">${ap}</datalist>
+   <div class="sfGrid"><div><label>항공편명</label><input value="${esc(f.no)}" placeholder="예: KE123" maxlength="12" oninput="FF.no=this.value.toUpperCase()"></div>
+    <div><label>구분</label><select onchange="FF.type=this.value"><option value="intl"${f.type!=='dom'?' selected':''}>국제선</option><option value="dom"${f.type==='dom'?' selected':''}>국내선</option></select></div>
+    <div><label>출발 공항</label><input list="apList" value="${esc(f.from)}" placeholder="예: ICN" oninput="FF.from=apCode(this.value)"></div>
+    <div><label>도착 공항</label><input list="apList" value="${esc(f.to)}" placeholder="예: MFM" oninput="FF.to=apCode(this.value)"></div>
+    <div><label>출발 날짜</label><input type="date" value="${f.depDate}" onchange="FF.depDate=this.value;if(!FF.arrDate||FF.arrDate<this.value)FF.arrDate=this.value"></div><div><label>출발 시간</label><input type="time" value="${f.depTime}" onchange="FF.depTime=this.value"></div>
+    <div><label>도착 날짜</label><input type="date" value="${f.arrDate}" onchange="FF.arrDate=this.value"></div><div><label>도착 시간 (현지)</label><input type="time" value="${f.arrTime}" onchange="FF.arrTime=this.value"></div></div>
+   <label>메모 (선택)</label><input value="${esc(f.memo||'')}" maxlength="80" placeholder="예: 좌석 32A, 수하물 15kg" oninput="FF.memo=this.value">
+   <div class="meta" style="margin-top:6px">공항 목록: ${Object.keys(AP).join(' · ')} · 목록에 없으면 이름을 그대로 적어도 돼요 (그땐 이동 시간을 직접 적어주세요)</div>
+   <div style="display:flex;gap:6px;margin-top:10px"><button class="btn pri" style="flex:1" onclick="ffSave()">저장</button><button class="btn" onclick="FF=null;renderTripPlan()">취소</button></div></div>`}
+function ffSave(){const f=FF;f.no=(f.no||'').trim();if(!f.no){toast('항공편명을 적어주세요 (예: KE123)');return}if(!f.depDate||!f.depTime){toast('출발 날짜와 시간을 넣어주세요');return}
+  if(f.arrDate&&f.arrTime&&(f.arrDate+f.arrTime)<(f.depDate+f.depTime)&&f.type==='dom'){toast('도착이 출발보다 빨라요. 날짜를 확인해 주세요');return}
+  const x={id:f.id||'f'+Date.now().toString(36),no:f.no.slice(0,12),type:f.type==='dom'?'dom':'intl',from:String(f.from||'').slice(0,30),to:String(f.to||'').slice(0,30),depDate:f.depDate,depTime:f.depTime,arrDate:f.arrDate||'',arrTime:f.arrTime||'',memo:(f.memo||'').trim().slice(0,80),toAirportMin:f.toAirportMin??null};
+  const i=FL().findIndex(v=>v.id===x.id);if(i>=0)TRIP.flights[i]=x;else TRIP.flights.push(x);FF=null;tSave();
+  const d=dIdx(x.depDate);if(d>=0&&d<TRIP.days)TDAY=d;renderTripPlan();toast(d>=0&&d<TRIP.days?`${d+1}일차에 넣었어요`:'넣었어요 · 여행 날짜 밖이라 일정 카드는 안 보여요')}
 const tName=it=>it.kind==='flight'?`✈ ${it.label}`:byId[it.id]?`${byId[it.id].emoji} ${byId[it.id].name.split(' (')[0]}`:it.label||'장소';
 const tDate=i=>{const d=new Date(TRIP.start+'T00:00:00');d.setDate(d.getDate()+i);return d};
 const dday=()=>{const n=new Date();n.setHours(0,0,0,0);return Math.round((new Date(TRIP.start+'T00:00:00')-n)/864e5)};
@@ -3229,30 +3341,37 @@ function hoursWarn(it,est){const m=MO.find(x=>x.id===it.id);if(!m||m.hotel||est=
   if(!(a===0&&b===24*60)){if(est<a)w=`${m.h[0]}부터 열어요. 조금 늦게 가도 괜찮아요`;else if(est>=b-30)w=`${m.h[1]}에 닫아요. 순서를 앞으로 당기면 좋아요`}
   if(m.brk){const[x,y]=m.brk.map(hm2m);if(est>=x-30&&est<y)w=`쉬는 시간(${m.brk.join('–')})이 있어요. 점심이나 저녁에 맞춰 가세요`}
   return w?`<div class="pWarn">🕘 ${w}</div>`:''}
-function estDay(L){let t=hm2m(TRIP.go||'10:00');const out=[];L.forEach((it,k)=>{if(it.fix&&it.t)t=hm2m(it.t);out.push(t);const p=byId[it.id],n=byId[L[k+1]?.id];t+=(p&&!p.hotel?(p.stay||40):0)+(p&&n&&p.pos&&n.pos?movMin(it.id,L[k+1].id):15)});return out}
+function estDay(L,d){let t=d==null?hm2m(TRIP.go||'10:00'):dayStart(d);const out=[];L.forEach((it,k)=>{if(it.fix&&it.t)t=hm2m(it.t);out.push(t);const p=byId[it.id],n=byId[L[k+1]?.id];t+=(p&&!p.hotel?(p.stay||40):0)+(p&&n&&p.pos&&n.pos?movMin(it.id,L[k+1].id):15)});return out}
 function dayLoad(L){if(L.length<2)return '';const e=estDay(L),h=(e[e.length-1]-e[0]+(byId[L[L.length-1].id]?.stay||40))/60;
   const [lb,c]=h<=5?['여유로워요','#15803d']:h<=8?['적당해요','#2f5fd0']:['꽉 찼어요','#c2410c'];return `<div class="dLoad">하루 약 ${Math.round(h)}시간 · <b style="color:${c}">${lb}</b>${h>8?' · 한두 곳을 다른 날로 옮겨보세요':''}</div>`}
 function renderTripPlan(){const el=document.getElementById('tripPlanIn');if(!el)return;TDAY=Math.min(TDAY,TRIP.days-1);const L=TRIP.plan[TDAY]||(TRIP.plan[TDAY]=[]);
+  if(ST().length&&L[0]&&byId[L[0].id]?.hotel&&L[0].id!==startHotelId(TDAY)){L[0].id=startHotelId(TDAY);tSave()}
+  const dayIc=i=>{const t=dIso(i);return (FL().some(f=>f.depDate===t||f.arrDate===t)?' ✈':'')+(ST().some(x=>x.inDate===t||x.outDate===t)?' 🛏':'')};
   let h=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">📅 마카오 일정</h2>
    <div class="fRow" style="margin:0"><span>출발일</span><input type="date" value="${TRIP.start}" onchange="TRIP.start=this.value;tSave();renderTripPlan()"><span>${TRIP.days}일</span><button class="btn" onclick="if(TRIP.days>1){TRIP.days--;tSave();renderTripPlan()}">−</button><button class="btn" onclick="TRIP.days++;TRIP.plan.push([]);tSave();renderTripPlan()">＋</button></div></div>
+   ${sfPanel()}
    ${TRIP.demo?`<div class="demoBar">예시로 채워 둔 일정이에요<button class="btn" onclick="TRIP={...tripDefault(),plan:Array.from({length:2},()=>[]),exp:[],demo:false};tSave();renderTripPlan()">비우고 새로 짜기</button></div>`:''}
    ${TUNDO?`<div class="demoBar">일정을 바꿨어요<button class="btn" onclick="if(TUNDO.all)TRIP.plan=JSON.parse(TUNDO.all);else TRIP.plan[TUNDO.d]=JSON.parse(TUNDO.prev);TUNDO=null;TRIP.lastWhy=null;tSave();renderTripPlan()">되돌리기</button></div>`:''}
    ${TRIP.lastWhy&&TRIP.lastWhy.length?`<div class="why2">🧭 <b>이렇게 짰어요</b><br>${TRIP.lastWhy.map(esc).join('<br>')}<div style="margin-top:6px"><button class="btn" onclick="TRIP.lastWhy=null;tSave();renderTripPlan()">닫기</button> <button class="btn" onclick="tShow()">🗺 지도에서 동선 보기</button></div></div>`:''}
-   <div class="dTabs">${Array.from({length:TRIP.days},(_,i)=>`<button class="${i===TDAY?'on':''}" onclick="TDAY=${i};renderTripPlan()">${i+1}일차 · ${ymd(tDate(i))}</button>`).join('')}</div>`;
+   <div class="dTabs">${Array.from({length:TRIP.days},(_,i)=>`<button class="${i===TDAY?'on':''}" onclick="TDAY=${i};renderTripPlan()">${i+1}일차 · ${ymd(tDate(i))}${dayIc(i)}</button>`).join('')}</div>`;
   if(!L.length)h+=`<p class="meta">아직 비어 있어요. 아래에서 장소를 찾거나, 둘러보기의 인기 동선에서 "따라가기"를 눌러 보세요.</p>`;
-  const EST=estDay(L);h+=dayLoad(L);
-  L.forEach((it,k)=>{const p=byId[it.id];if(k){const a=byId[L[k-1].id];if(a&&p&&a.pos&&p.pos){const g=legOf(a,p);h+=`<div class="pLeg">↓ ${g.label}${g.mode!=='walk'?' · '+ctxTip('shuttle','💡 택시 대신 호텔 무료 셔틀도 돼요'):''}</div>`}}
+  const EST=estDay(L,TDAY);h+=dayLoad(L);
+  const VC=vCards(TDAY,L,EST),LATE=new Set();VC.forEach(v=>v.late&&v.late.forEach(k=>LATE.add(k)));let vi=0;
+  const flushV=t=>{while(vi<VC.length&&(t==null||VC[vi].t<=t))h+=VC[vi++].h};
+  L.forEach((it,k)=>{const p=byId[it.id];flushV(EST[k]);if(k){const a=byId[L[k-1].id];if(a&&p&&a.pos&&p.pos){const g=legOf(a,p);h+=`<div class="pLeg">↓ ${g.label}${g.mode!=='walk'?' · '+ctxTip('shuttle','💡 택시 대신 호텔 무료 셔틀도 돼요'):''}</div>`}}
     h+=`<div class="pItem ${it.ok?'ok':''}"><div class="pNo">${p&&p.hotel?'<span class="meta">숙소</span>':it.kind==='flight'?'✈':k+(byId[L[0].id]?.hotel?0:1)}${it.fix?`<input type="time" value="${it.t||''}" onchange="TRIP.plan[${TDAY}][${k}].t=this.value;tSave();renderTripPlan()"><a href="#" class="unfix" onclick="event.preventDefault();delete TRIP.plan[${TDAY}][${k}].fix;tSave();renderTripPlan()">시간 빼기</a>`:`<a href="#" class="fixT" onclick="event.preventDefault();Object.assign(TRIP.plan[${TDAY}][${k}],{fix:true,t:fT(${EST[k]})});tSave();renderTripPlan()">⏰ 시간 정하기</a>`}</div>
-     <div style="flex:1;min-width:0"><div class="nm">${esc(tName(it))}${p&&p.custom?' <span class="meta">나만의 장소</span>':''}</div>${hoursWarn(it,EST[k])}${it.id==='mo-jerky'?`<div>${ctxTip('jerky','⚠️ 육포는 한국에 못 가져와요')}</div>`:''}${it.kind==='flight'&&/홍콩|HKG/i.test(it.label||'')?`<div>${ctxTip('hkbus','💡 홍콩 공항에서 마카오까지 무료 버스')}</div>`:''}
+     <div style="flex:1;min-width:0"><div class="nm">${esc(tName(it))}${p&&p.custom?' <span class="meta">나만의 장소</span>':''}</div>${LATE.has(k)?'<div class="pWarn ap">⚠️ 공항 가기 빠듯해요 · 다른 날로 옮기거나 빼면 여유로워요</div>':''}${hoursWarn(it,EST[k])}${it.id==='mo-jerky'?`<div>${ctxTip('jerky','⚠️ 육포는 한국에 못 가져와요')}</div>`:''}${it.kind==='flight'&&/홍콩|HKG/i.test(it.label||'')?`<div>${ctxTip('hkbus','💡 홍콩 공항에서 마카오까지 무료 버스')}</div>`:''}
       <textarea placeholder="메모 (예약번호, 먹을 메뉴…)" onchange="TRIP.plan[${TDAY}][${k}].memo=this.value;tSave()">${esc(it.memo||'')}</textarea></div>
      <div style="display:flex;gap:4px;flex-wrap:wrap;width:64px;justify-content:flex-end"><button class="ib" title="다녀왔어요" onclick="TRIP.plan[${TDAY}][${k}].ok=!TRIP.plan[${TDAY}][${k}].ok;tSave();renderTripPlan()">${it.ok?'✅':'⬜'}</button>
       <button class="ib" onclick="tMove(${k},-1)" aria-label="위로">↑</button><button class="ib" onclick="tMove(${k},1)" aria-label="아래로">↓</button><button class="ib" onclick="TRIP.plan[${TDAY}].splice(${k},1);tSave();renderTripPlan()" aria-label="빼기">✕</button></div></div>`});
+  flushV(null);
+  if(ST().length&&L.length&&!FL().some(f=>f.depDate===dIso(TDAY))){const eh=byId[endHotelId(TDAY)];if(eh)h+=`<div class="pLeg">🏁 마지막은 <b>${esc(eh.name.split(' (')[0])}</b>로 돌아와요${endHotelId(TDAY)!==startHotelId(TDAY)?' (숙소 옮기는 날)':''}</div>`}
   const q=TQ.trim(),res=q?[...MO.filter(m=>m.name.includes(q)||m.sub.includes(q)||(m.mn||[]).join(' ').includes(q)),...TRIP.custom.map(c=>byId[c.id]).filter(c=>c.name.includes(q))].slice(0,6):[];
   h+=`<div class="addBox"><b>＋ 장소 넣기</b><div style="display:flex;gap:6px;margin-top:6px"><input id="tq" style="flex:1" placeholder="장소 이름이나 메뉴 (예: 희성, 젤라또)" value="${esc(TQ)}" oninput="TQ=this.value;clearTimeout(window._tq);window._tq=setTimeout(()=>{renderTripPlan();const e=document.getElementById('tq');e.focus();e.setSelectionRange(e.value.length,e.value.length)},250)"></div>
    <div class="res">${res.map(m=>`<button onclick="tripAdd('${m.id}');TQ='';renderTripPlan()">${m.emoji} ${esc(m.name)} <span class="meta">${m.sub}</span></button>`).join('')}
    ${q?`<button style="border-color:#3b6cff" onclick="TMY={name:TQ,link:'',note:''};renderTripPlan()">📍 "${esc(q)}" 나만의 장소로 추가하기</button>`:''}</div>
    ${TMY?`<div class="wForm" style="margin-top:8px"><input style="flex:1 1 140px" placeholder="장소 이름" value="${esc(TMY.name)}" oninput="TMY.name=this.value"><input style="flex:2 1 220px" placeholder="구글·네이버 지도 링크나 주소 붙여넣기" oninput="TMY.link=this.value"><input style="flex:1 1 140px" placeholder="메모" oninput="TMY.note=this.value"><button class="btn pri" onclick="addMy()">추가</button><button class="btn" onclick="TMY=null;renderTripPlan()">취소</button></div><div class="meta" style="margin-top:4px">지도 앱에서 "공유 → 링크 복사"한 걸 붙여넣으면 위치까지 찍혀요. 주소만 넣어도 일정엔 들어가요.</div>`:''}
-   <div class="tools"><button class="btn" onclick="tHotel()">🏨 숙소 넣기</button><button class="btn" onclick="tFlight()">✈ 항공편 넣기</button><button class="btn" onclick="switchTab('tripHome');setTimeout(()=>document.getElementById('aiTxt')?.scrollIntoView({block:'center'}),80)">✨ 말로 채우기</button>
+   <div class="tools"><button class="btn" onclick="sfNew();setTimeout(()=>document.querySelector('.sfBox')?.scrollIntoView({block:'start'}),50)">🏨 숙소 넣기</button><button class="btn" onclick="ffNew();setTimeout(()=>document.querySelector('.sfBox')?.scrollIntoView({block:'start'}),50)">✈ 항공편 넣기</button><button class="btn" onclick="switchTab('tripHome');setTimeout(()=>document.getElementById('aiTxt')?.scrollIntoView({block:'center'}),80)">✨ 말로 채우기</button>
     <button class="btn" onclick="tShow()">🗺 지도에서 보기</button><button class="btn" onclick="tCopy()">📋 동행자에게 보낼 일정 복사</button></div></div>`;
   el.innerHTML=h}
 function tMove(k,dl){const L=TRIP.plan[TDAY],j=k+dl;if(j<0||j>=L.length)return;[L[k],L[j]]=[L[j],L[k]];tSave();renderTripPlan()}
@@ -3266,7 +3385,7 @@ function tShow(){const L=(TRIP.plan[TDAY]||[]).filter(it=>byId[it.id]&&byId[it.i
   const E=estDay(L),stops=L.map((it,k)=>({id:it.id,time:fT(E[k])}));if(!byId[stops[0].id].hotel)stops.unshift({id:TRIP.hotel,time:L[0].t});stops.push({id:TRIP.hotel,time:''});
   const ids=stops.slice(1,-1).map(s=>s.id);const pd={title:`내 일정 ${TDAY+1}일차`,label:`${TDAY+1}일차`,stops,r:{o:ids,times:ids.map((_,k)=>hm2m(stops[k+1].time)),end:hm2m(L[L.length-1].t)+60},over:''};
   MOS.plan={days:[pd],hotel:TRIP.hotel,title:pd.title};MOS.hotel=TRIP.hotel;const dg=byId[ids[0]]?.dong||'마카오 반도';switchTab('mapView');abGo('마카오','마카오',dg)}
-function tCopy(){const txt=`[마카오 여행] ${ymd(tDate(0))}부터 ${TRIP.days}일\n`+TRIP.plan.slice(0,TRIP.days).map((L,i)=>`\n${i+1}일차 (${ymd(tDate(i))})\n`+L.map((it,k)=>`${it.fix&&it.t?it.t+' ':(k+1)+'. '}${tName(it)}${it.memo?' - '+it.memo:''}`).join('\n')).join('\n')+`\n\n동네픽에서 만든 일정`;
+function tCopy(){const txt=`[마카오 여행] ${ymd(tDate(0))}부터 ${TRIP.days}일\n`+ST().map(x=>`🏨 ${x.name} ${x.inDate} ${x.inTime} → ${x.outDate} ${x.outTime}\n`).join('')+FL().map(f=>`✈ ${f.no} ${apName(f.from)}→${apName(f.to)} ${f.depDate} ${f.depTime}\n`).join('')+TRIP.plan.slice(0,TRIP.days).map((L,i)=>`\n${i+1}일차 (${ymd(tDate(i))})\n`+L.map((it,k)=>`${it.fix&&it.t?it.t+' ':(k+1)+'. '}${tName(it)}${it.memo?' - '+it.memo:''}`).join('\n')).join('\n')+`\n\n동네픽에서 만든 일정`;
   (navigator.clipboard?.writeText(txt)||Promise.reject()).then(()=>toast('복사했어요. 카톡에 붙여넣기 하세요'),()=>toast('복사가 막혀 있어요. 길게 눌러 복사하세요'))}
 /* 꿀팁·조심 (나라별) — 확인 날짜와 출처를 같이 보여줘요 */
 const MTIPS=[
@@ -3339,9 +3458,11 @@ function cartPlan(){const ids=cart().filter(id=>byId[id]&&!byId[id].hotel);if(!i
   const groups=splitDays(ids,n),prev=JSON.stringify(TRIP.plan),why=[];
   if(groups.length>1&&new Set(ids.map(id=>byId[id].dong)).size>1)why.push('위 땅과 아래 땅은 대교를 건너야 해서 하루씩 나눴어요. 다리는 하루에 한 번만 건너요.');
   if(groups.length<n)why.push(`담은 곳이 ${n}일을 채울 만큼 많지 않아서 ${groups.length}일에 몰았어요. 남는 날은 자유롭게 쓰세요.`);
-  const days=groups.map((g,i)=>{const r=planOrder(g,TRIP.hotel,st);
-    const L=[{id:TRIP.hotel},...r.o.map(id=>({id}))];
-    if(r.end>bk)why.push(`${i+1}일차는 꽉 차요. 한 곳을 빼거나 날을 늘리면 여유로워져요.`);
+  const days=groups.map((g,i)=>{const H0=startHotelId(i),H1=endHotelId(i),fl=FL().find(f=>f.depDate===dIso(i)&&f.depTime),r=planOrder(g,H0,ST().length||FL().length?dayStart(i):st,H1);
+    const L=[{id:H0},...r.o.map(id=>({id}))];let lim=bk;
+    if(fl){const a=apPlan(fl,L,estDay(L,i));if(a.leave!=null){lim=a.leave;why.push(`${i+1}일차는 ${fl.no} 비행기를 타는 날이라 ${fT2(a.leave)}에는 공항으로 출발하게 맞췄어요.`)}}
+    if(H1!==H0)why.push(`${i+1}일차는 ${byId[H0].name.split(' (')[0]}에서 나와 ${byId[H1].name.split(' (')[0]}로 숙소를 옮기는 날이라, 새 숙소 쪽에서 끝나게 짰어요.`);
+    if(r.end>lim)why.push(`${i+1}일차는 꽉 차요. 한 곳을 빼거나 날을 늘리면 여유로워져요.`);
     r.o.forEach((id,k)=>{const m=MO.find(x=>x.id===id);if(m&&m.brk)why.push(`${josa(m.name.split(' (')[0],'은','는')} 쉬는 시간(${m.brk.join('–')})이 있어서 점심때 들르게 순서를 잡았어요.`)});
     if(r.o.includes('mo-laoday')&&r.o[r.o.length-1]==='mo-laoday')why.push('Lao Day 소 내장 조림은 포장해 가기 좋아서 마지막에 넣었어요.');
     return L});
