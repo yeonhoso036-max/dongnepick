@@ -785,6 +785,7 @@ nav.tabs .homeBtn{color:#3b6cff;border:1px solid #c9d7ff;background:#fff}
 .memCard{background:#1b2f6b;color:#fff;border-radius:18px;padding:16px;margin:10px 0}.memCard b{font-size:22px}.memCard .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;font-size:12.5px;opacity:.95}.memCard .g b{display:block;font-size:17px}
 .tl2{border-left:2px solid #c9d7ff;margin:8px 0 0 8px;padding-left:12px}.tl2 .e{margin-bottom:10px;font-size:14px}.tl2 .m{color:#5a4f47;font-size:13px}
 .bGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
+.selBox{background:#fff4ef;border:2px solid var(--accent);border-radius:16px;padding:8px 8px 2px;margin-bottom:4px;animation:selIn .22s ease-out}.selBox .regRow{border:none!important;margin:0;background:transparent}.selHd{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 6px}.selHd button{font-size:13px;color:var(--sub);font-weight:700}@keyframes selIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .bCard{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;display:flex;flex-direction:column}.bCard.in{border:2px solid #3b6cff}
 .bCard .pic.ph span{display:none}.bCard .pic .pcr{position:absolute;right:6px;bottom:30px;font-size:9.5px;font-weight:600;color:#fff;background:rgba(0,0,0,.45);border-radius:5px;padding:1px 5px;max-width:85%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}
 .bCard .pic.ph::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.35));pointer-events:none}.bCard .pic.ph i,.bCard .pic.ph em{z-index:1}
@@ -2886,11 +2887,12 @@ function regionPanel(){
     if(K)h+=abInfoHTML(K);return h}
   const C=O.cities[S.city]; let L=C.spots.filter(s=>(!S.aarea||s.area===S.aarea)&&(S.mode==='전체'||s.mode===S.mode||s.mode==='현지 한국인 추천')&&abCatOK(s));
   if(K&&!S.abLoc)L=L.sort((a,b)=>(a.cur&&a.cur.sight?1:0)-(b.cur&&b.cur.sight?1:0));
+  const SEL=K&&S.abSel?C.spots.find(s=>s.n===S.abSel):null;if(SEL)L=L.filter(s=>s!==SEL);
   if(S.abLoc) L=L.sort((a,b)=>hav(S.abLoc.pos,a.pos)-hav(S.abLoc.pos,b.pos));
-  h+=`<h2>${O.flag} ${S.city}${S.aarea?' · '+S.aarea:''}</h2>
+  h+=`<h2>${O.flag} ${S.city}${S.aarea?' · '+S.aarea:''}</h2>${SEL?`<div class="selBox"><div class="selHd"><b>📍 고른 곳</b><button onclick="S.abSel=null;drawMap();drawPanel()" aria-label="닫기">✕ 닫기</button></div>${abSpotRow(SEL,O)}</div>`:''}
     <div class="locBar" style="margin:8px 0 10px">📍 <b>${S.abLoc&&!S.abLoc.demo?'현재 위치':K?'내 위치':'데모 위치'}</b><span class="meta">${S.abLoc&&!S.abLoc.demo?'가까운 순으로 보여줘요':K?'현지에서 누르면 가까운 순으로 보여줘요':'실제 앱에서는 GPS로 계속 따라가요'}</span><button onclick="abLocate()">현재 위치</button></div>
     <div class="moodRow">${C.areas.map(a=>`<button class="chip ${S.aarea===a.n?'on':''}" onclick="abGo('${S.country}','${S.city}',${S.aarea===a.n?'null':`'${a.n}'`})">${a.n}</button>`).join('')}</div>${K?`<div class="moodRow">${ABCATS.map(([k,l])=>`<button class="chip ${(S.abCat||'전체')===k?'on':''}" onclick="S.abCat='${k}';S.abMore=20;drawMap();drawPanel()">${l}</button>`).join('')}</div>`:modeChips()}
-    ${(K?L.slice(0,S.abMore||20):L).map(s=>abSpotRow(s,O)).join('')||'<div class="empty">이 조건의 장소가 아직 없어요.</div>'}${K&&L.length>(S.abMore||20)?`<button class="btn" style="width:100%;margin-top:6px" onclick="S.abMore=(S.abMore||20)+20;drawPanel()">더 보기 (${L.length-(S.abMore||20)}곳 더)</button>`:''}
+    ${SEL?`<div class="sec" style="margin-top:12px">${S.aarea?esc(S.aarea):esc(S.city)}의 다른 곳</div>`:''}${(K?L.slice(0,S.abMore||20):L).map(s=>abSpotRow(s,O)).join('')||'<div class="empty">이 조건의 장소가 아직 없어요.</div>'}${K&&L.length>(S.abMore||20)?`<button class="btn" style="width:100%;margin-top:6px" onclick="S.abMore=(S.abMore||20)+20;drawPanel()">더 보기 (${L.length-(S.abMore||20)}곳 더)</button>`:''}
     <p class="meta" style="margin-top:8px">길찾기를 누르면 구글 지도 앱이 열려 현재 위치에서 실시간 안내를 시작해요.${K?'':' 가격 옆 원화는 대략적인 환산이에요.'}</p>${K?abInfoHTML(K)+`<p class="meta">${esc(K.src||'')}</p>`:''}`;
   return h;
 }
@@ -2909,7 +2911,7 @@ function curApply(){for(const o of Object.values(ABR))for(const C of Object.valu
 async function curLoad(){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),6000);const r=await fetch(CUR_URL,{signal:ac.signal});clearTimeout(tm);if(!r.ok)return false;const j=await r.json();
   if(Array.isArray(j.places)){CURL=j.places;store.set('curated',CURL);curApply();if(S.level==='abroad'){drawMap();drawPanel()}return true}}catch(e){}return false}
 function curRec(id){return (CURL||[]).find(x=>x.id===id)||Object.values(PK).flatMap(k=>k.places||[]).find(x=>x.id===id)||null}
-function curSel(id){const p=byId[id];if(!p)return;S.abSel=p.name;S.abMore=Math.max(S.abMore||20,60);drawMap();drawPanel();const r=curRec(id);if(r&&r.data.gid&&!PHC[r.data.gid])curPh(r.data.gid)}
+function curSel(id){const p=byId[id];if(!p)return;S.abSel=p.name;drawMap();drawPanel();{const pe=document.getElementById('panel');if(pe)pe.scrollTo({top:0,behavior:'smooth'})}const r=curRec(id);if(r&&r.data.gid&&!PHC[r.data.gid])curPh(r.data.gid)}
 const PH_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/place-photos';const PHC={};
 async function curPh(gid,more){const c=PHC[gid]=PHC[gid]||{list:[],total:null,busy:0,limited:0,off:0};if(c.busy)return;c.busy=1;drawPanel();
   try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);const r=await fetch(PH_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({gid,from:c.list.length,count:more?6:4}),signal:ac.signal});clearTimeout(tm);
