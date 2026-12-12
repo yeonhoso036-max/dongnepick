@@ -2935,7 +2935,7 @@ async function curPh(gid,more){const c=PHC[gid]=PHC[gid]||{list:[],total:null,bu
   try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);const r=await fetch(PH_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({gid,from:c.list.length,count:more?6:4}),signal:ac.signal});clearTimeout(tm);
     const j=await r.json().catch(()=>({}));if(r.ok){c.list.push(...(j.photos||[]));if(j.total!=null)c.total=j.total;c.limited=!!j.limited;if(j.hours)c.hours=j.hours;if(j.info)c.info=j.info}else c.off=1}catch(e){c.off=1}c.busy=0;drawPanel();if(typeof pdRefresh==='function')pdRefresh(gid)}
 async function curPhAll(gid,pick){await curPh(gid);let c=PHC[gid];if(c&&!c.off&&!c.limited&&c.total>c.list.length)await curPh(gid,true);c=PHC[gid];
-  if(pick&&c&&c.list.length&&!c.picked){const top=pick.map(i=>c.list[i]).filter(Boolean);c.list=[...top,...c.list.filter(p=>!top.includes(p))];c.picked=1;drawPanel()}}
+  if(pick&&c&&c.list.length&&!c.picked){const top=pick.map(i=>c.list[i]).filter(Boolean);c.list=[...top,...c.list.filter(p=>!top.includes(p))];c.picked=1;drawPanel();if(typeof pdRefresh==='function')pdRefresh(gid)}}
 function curPhLb(gid,i){const p=PHC[gid]?.list[i];if(!p)return;rvLb(p.uri,`📷 ${p.byUri?`<a href="${esc(p.byUri)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(p.by||'구글 사용자')}</a>`:esc(p.by||'구글 사용자')} · Google 지도 (${i+1}/${PHC[gid].list.length})`)}
 const CTZ={'홍콩':'Asia/Hong_Kong','마카오':'Asia/Macau','일본':'Asia/Tokyo','베트남':'Asia/Ho_Chi_Minh','태국':'Asia/Bangkok'};
 function curHoursHTML(d){const c=d.gid?PHC[d.gid]:null,H=c&&c.hours,gm=`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.local||d.name)}${d.gid?'&query_place_id='+encodeURIComponent(d.gid):''}`;
