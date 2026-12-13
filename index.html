@@ -910,7 +910,8 @@ svg#map .stopN circle{fill:#ff5a36;stroke:#fff;stroke-width:3}svg#map .stopN tex
   nav.tabs button{flex:1;padding:8px 4px;font-size:13px}
   #mapView{flex-direction:column}
   .mapWrap{flex:none;height:52vh}
-  .panel{width:100%;border-left:none;border-top:1px solid var(--line);flex:1}
+  .panel{width:100%;border-left:none;border-top:1px solid var(--line);flex:none;overflow:visible}
+  #mapView{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
   .legend{display:none}
 }
 </style>
@@ -1354,7 +1355,7 @@ const W=800,Hh=640;
 const svg=document.getElementById('map');
 svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
 
-function go(level,gu=null,area=null){
+function go(level,gu=null,area=null){mvTop();
   if(level!=='near') S.near=null;
   S.level=level;S.gu=gu;S.area=area;S.sel=null;S.cat='전체';S.openOnly=false;
   drawMap();drawPanel();drawCrumbs();srRender();
@@ -2846,7 +2847,7 @@ function abCity(c,city,area){const O=ABR[c];if(!O)return null;if(city&&O.cities[
 function abArea(){const O=S.country&&ABR[S.country],C=O&&S.city&&O.cities[S.city];return C&&S.aarea?C.areas.find(a=>a.n===S.aarea)||null:null}
 function pkLoad(c){const O=ABR[c];if(!O||!O.pk)return Promise.resolve(null);if(PK[c])return Promise.resolve(PK[c]);if(PKL[c])return PKL[c];
   PKL[c]=fetch('pk/'+O.pk+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{PK[c]=j;curApply();if(S.level==='abroad'&&S.country===c){drawMap();drawPanel()}return j}).catch(()=>{PKL[c]=null;return null});return PKL[c]}
-function abGo(c,city,area){if(c==='마카오'&&!city)city='마카오';else if(c&&!city&&ABR[c]&&!ASIA[c]&&!ABR[c].bb)city=Object.keys(ABR[c].cities)[0];if(c&&ABR[c]){if(city||area)city=abCity(c,city,area);if(ABR[c].pk)pkLoad(c)}if(city&&area&&!ABR[c].cities[city].areas.some(a=>a.n===area))area=null;S.abCat=S.country===c?S.abCat:'전체';S.abMore=20;S.level='abroad';S.country=c||null;S.city=city||null;S.aarea=area||null;if(city&&!S.abLoc&&!ABR[c].pk){const C=ABR[c].cities[city];S.abLoc={pos:[C.areas[0].c[0]-.002,C.areas[0].c[1]-.002],demo:true}}if(!city||(ABR[c]&&ABR[c].pk&&S.abLoc&&S.abLoc.demo))S.abLoc=null;drawMap();drawPanel();drawCrumbs();setTimeout(()=>{abWx();if(typeof wxChipHTML==='function')wxChipHTML()},0)}
+function abGo(c,city,area){mvTop();if(c==='마카오'&&!city)city='마카오';else if(c&&!city&&ABR[c]&&!ASIA[c]&&!ABR[c].bb)city=Object.keys(ABR[c].cities)[0];if(c&&ABR[c]){if(city||area)city=abCity(c,city,area);if(ABR[c].pk)pkLoad(c)}if(city&&area&&!ABR[c].cities[city].areas.some(a=>a.n===area))area=null;S.abCat=S.country===c?S.abCat:'전체';S.abMore=20;S.level='abroad';S.country=c||null;S.city=city||null;S.aarea=area||null;if(city&&!S.abLoc&&!ABR[c].pk){const C=ABR[c].cities[city];S.abLoc={pos:[C.areas[0].c[0]-.002,C.areas[0].c[1]-.002],demo:true}}if(!city||(ABR[c]&&ABR[c].pk&&S.abLoc&&S.abLoc.demo))S.abLoc=null;drawMap();drawPanel();drawCrumbs();setTimeout(()=>{abWx();if(typeof wxChipHTML==='function')wxChipHTML()},0)}
 function abBBox(){
   if(!S.country) return [94,5,146,45];
   if(S.country==='마카오'){if(!S.aarea)return [113.516,22.112,113.598,22.222];const b=MAPREG[S.aarea==='마카오 반도'?'macau-pen':'macau-taipa'].bb;return [b[0]-.002,b[1]-.002,b[2]+.002,b[3]+.002]}
@@ -2941,7 +2942,9 @@ function curApply(){for(const o of Object.values(ABR))for(const C of Object.valu
 async function curLoad(){try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),6000);const r=await fetch(CUR_URL,{signal:ac.signal});clearTimeout(tm);if(!r.ok)return false;const j=await r.json();
   if(Array.isArray(j.places)){CURL=j.places;store.set('curated',CURL);curApply();if(S.level==='abroad'){drawMap();drawPanel()}return true}}catch(e){}return false}
 function curRec(id){return (CURL||[]).find(x=>x.id===id)||Object.values(PK).flatMap(k=>k.places||[]).find(x=>x.id===id)||null}
-function curSel(id){const p=byId[id];if(!p)return;S.abSel=p.name;drawMap();drawPanel();{const pe=document.getElementById('panel');if(pe)pe.scrollTo({top:0,behavior:'smooth'})}const r=curRec(id);if(r&&r.data.gid&&!PHC[r.data.gid])curPh(r.data.gid)}
+function mvTop(){const v=document.getElementById('mapView');if(v&&v.scrollTop&&matchMedia('(max-width:860px)').matches)v.scrollTo({top:0,behavior:'smooth'})}
+function PANS(){return matchMedia('(max-width:860px)').matches?document.getElementById('mapView'):document.getElementById('panel')}
+function curSel(id){const p=byId[id];if(!p)return;S.abSel=p.name;drawMap();drawPanel();{const pe=PANS();if(pe)pe.scrollTo({top:0,behavior:'smooth'})}const r=curRec(id);if(r&&r.data.gid&&!PHC[r.data.gid])curPh(r.data.gid)}
 const PH_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/place-photos';const PHC={};
 async function curPh(gid,more){const c=PHC[gid]=PHC[gid]||{list:[],total:null,busy:0,limited:0,off:0};if(c.busy)return;c.busy=1;
   try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);const r=await fetch(PH_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({gid,from:c.list.length,count:more?6:4}),signal:ac.signal});clearTimeout(tm);
@@ -3701,7 +3704,7 @@ function buildPlan(o){ // o: {hotel,start,back,mode,ids,title}
 function planTL(pd){let h='<div class="tl">';pd.stops.forEach((s,i)=>{const p=byId[s.id];if(i){const L=legOf(byId[pd.stops[i-1].id],p);h+=`<div class="tlL"><b>${L.label}</b>${L.mode!=='walk'?`<div>${esc(L.steps[0].t)}</div>`:''}</div>`}
   h+=`<div class="tlS"><div class="n${p.hotel||i===0||i===pd.stops.length-1?' h':''}">${i===0||i===pd.stops.length-1?'🏨':i}</div><div style="flex:1;min-width:0"><b>${p.emoji} ${esc(p.name.split(' (')[0])}</b><div class="meta">${i===0?'여기서 출발':i===pd.stops.length-1?'숙소 도착':`${p.sub} · 약 ${p.stay||40}분`}</div></div></div>`});return h+'</div>'}
 function planShowDay(i){planShow(MOS.result,i)}
-function planShow(pl,i=0){MOS.plan=pl;MOS.hotel=pl.hotel;const pd=pl.days[i],dg=byId[pd.stops.find(s=>!byId[s.id].hotel)?.id||pd.stops[0].id].dong;abGo('마카오','마카오',dg);document.getElementById('panel').scrollTop=0}
+function planShow(pl,i=0){MOS.plan=pl;MOS.hotel=pl.hotel;const pd=pl.days[i],dg=byId[pd.stops.find(s=>!byId[s.id].hotel)?.id||pd.stops[0].id].dong;abGo('마카오','마카오',dg);PANS().scrollTop=0}
 function popRun(i){const r=MPOP[i],f=MOS.f;planShow(buildPlan({hotel:f.hotel,start:byId[r.ids[0]].dong==='마카오 반도'?'10:00':'11:00',back:'22:00',mode:'one',ids:r.ids,title:r.t}))}
 function manRun(){const f=MOS.f;if(!f.ids.size){toast('갈 곳을 하나 이상 골라주세요');return}MOS.result=buildPlan({...f,ids:[...f.ids],title:'내 동선'});drawPanel();setTimeout(()=>(document.querySelector('.view.on #planRes')||document.getElementById('planRes'))?.scrollIntoView({behavior:'smooth',block:'start'}),60)}
 /* 말로 동선 짜기: 적은 글에서 장소·숙소·시간을 알아들어요 (팝업·로그인 없이 앱 안에서 바로) */
@@ -4921,7 +4924,7 @@ go('korea'); refresh(); route(); netInit(); liveInit(); metaLoad(); curLoad();
 /* 로고를 누르면 처음 화면(지도 · 전국/해외)으로 */
 function goHome(){try{spotClose();mvStop()}catch(e){}document.querySelectorAll('.sheet.on,.modal.on,.overlay.on').forEach(e=>e.classList.remove('on'));
   if(S.level==='abroad'){go('korea');setTimeout(()=>{if(navTab()!=='nowView')switchTab('nowView')},460)}else{if(S.level!=='korea')go('korea');if(navTab()!=='nowView')switchTab('nowView')}
-  document.getElementById('panel').scrollTop=0}
+  PANS().scrollTop=0}
 /* 해외 들어갈 때 비행기 전환 (국내로 돌아올 땐 주황 하늘) */
 (function(){const d=document.createElement('div');d.id='fly';
   d.innerHTML=`<div class="sky"><i class="cl" style="width:120px;height:34px;left:12%;top:22%"></i><i class="cl" style="width:80px;height:24px;left:58%;top:70%"></i><i class="cl" style="width:150px;height:40px;left:70%;top:14%"></i><b id="flyT">해외 여행 모드</b>
@@ -4942,7 +4945,7 @@ const _flyGo=go;go=function(...a){if(S.level==='abroad'&&!NAVR)flyTo(false,()=>{
 var NAV=[],NAVR=0,NAVLAST=null,NAVOK=0;
 const navTab=()=>document.querySelector('nav.tabs button.on')?.dataset.tab||'mapView';
 const navKey=()=>JSON.stringify([S.level,S.gu,S.area&&(S.area.name||S.area),S.region,S.country,S.city,S.aarea]);
-function navSnap(){return{tab:navTab(),S:{...S},RF:{...RF},sc:document.getElementById('panel').scrollTop,k:navKey()}}
+function navSnap(){return{tab:navTab(),S:{...S},RF:{...RF},sc:PANS().scrollTop,k:navKey()}}
 function navBtn(){document.getElementById('backBtn').classList.toggle('on',NAV.length>0)}
 function navPush(s){if(NAVR||!NAVOK||!s)return;const top=NAV[NAV.length-1];if(top&&top.tab===s.tab&&top.k===s.k)return;NAV.push(s);if(NAV.length>40)NAV.shift();navBtn()}
 const _navSw=switchTab;switchTab=function(id){const cur=navTab();if(cur!==id){const s=navSnap();if(NAVLAST&&cur==='mapView'&&NAVLAST.k===s.k)s.S={...S};navPush(s)}_navSw(id);NAVLAST=navSnap()};
@@ -4950,7 +4953,7 @@ const _navDc=drawCrumbs;drawCrumbs=function(){_navDc();const k=navKey();if(NAVLA
 function goBack(){const s=NAV.pop();navBtn();if(!s)return;NAVR=1;
   try{if(typeof spotClose==='function')spotClose();Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,s.S);RF=s.RF;
     _navSw(s.tab);_navDc();
-    setTimeout(()=>{document.getElementById('panel').scrollTop=s.sc},60);if(s.tab==='storyView')renderReels()}
+    setTimeout(()=>{PANS().scrollTop=s.sc},60);if(s.tab==='storyView')renderReels()}
   finally{NAVLAST=navSnap();NAVR=0}}
 setTimeout(()=>{NAVLAST=navSnap();NAVOK=1},0);
 if(!location.hash) switchTab('nowView');
