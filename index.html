@@ -3499,12 +3499,12 @@ function pdNear(P){const pool=pdPool(P.country).filter(x=>x.id!==P.id&&Array.isA
       return `<button class="pdCard" onclick="pdOpen('${x.id}')"><div class="pdCi" ${g} style="background:${ph?`#2b2420 url('${esc(ph.uri)}') center/cover no-repeat`:thBG({cat:x.cat})}">${ph?'':`<span>${esc(x.emoji||'📍')}</span>`}</div><b>${esc(x.name)}</b><span class="dist">${fmtDist(d)}</span></button>`}).join('')}</div></div>`}).join('');
   return h||''}
 function pdMenu(P){const m=P.m,M=m&&m.menu;if(!M)return '';const c=P.gid&&PHC[P.gid],L=c&&c.list||[];
-  return `<div class="pdSec"><div class="pdSh"><b>🍽 메뉴</b><span class="meta">${esc(M.kinds||'')}</span></div>
+  return `<div class="pdSec"><div class="pdSh"><b>🍽 대표 메뉴</b><span class="meta">일부만 소개해요</span></div><div class="meta" style="margin:-4px 0 10px">전체 메뉴는 ${esc(M.kinds||'')}로 훨씬 많아요. 아래 버튼으로 공식 페이지에서 보세요.</div>
    ${m.mn&&m.mn.length?`<div class="mnOwn"><span class="mnTag">⭐ 사장님이 꼽은 메뉴</span><div class="spMn" style="margin-top:6px">${m.mn.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}
    <div class="mnList">${M.items.map(x=>`<div class="mnItem"><div><b>${esc(x.ko)}</b><div class="meta">${esc(x.en)}</div></div><span class="mnSrc ${x.src==='공식'?'off':''}">${x.src==='공식'?'공식 페이지':'기사'}</span></div>`).join('')}</div>
    ${M.price&&M.price.length?`<div class="mnPrice">${M.price.map(p=>`💰 <b>${esc(p.t)}</b> <span class="meta">(${esc(p.src)}${p.heard?' · <span style="color:#b45309;font-weight:700">방문 전 확인</span>':''})</span>`).join('<br>')}</div>`:''}
    ${L.length?`<div class="meta" style="margin:12px 0 6px">📷 손님들이 찍은 음식 사진 · Google 지도</div><div class="pdPh">${L.map((p,i)=>`<figure class="mnPh"><img src="${esc(p.uri)}" alt="${esc(P.name)} 손님 사진 ${i+1}" loading="lazy" referrerpolicy="no-referrer" onclick="curPhLb('${P.gid}',${i})"><figcaption>${esc(p.by||'구글 사용자')}</figcaption></figure>`).join('')}</div>`:m.ph?`<div class="meta" style="margin:12px 0 6px">📷 가게 사진 · 손님 음식 사진은 실제 사이트에서 구글 지도 사진으로 보여요</div><div class="pdPh">${m.ph.map(o=>`<figure class="mnPh"><a href="${esc(o.page)}" target="_blank" rel="noopener"><img src="${esc(o.src)}" alt="${esc(o.cap)}" loading="lazy"></a><figcaption>${esc(o.cap)} · ${esc(o.by)} · ${esc(o.lic)}</figcaption></figure>`).join('')}</div>`:`<div class="meta" style="margin-top:10px">📷 ${c&&c.busy?'손님 음식 사진 불러오는 중…':c&&c.limited?'오늘 구글 사진 한도가 다 찼어요':'손님 음식 사진은 실제 사이트에서 구글 지도 사진으로 보여요'}</div>`}
-   <a class="btn mnBtn" href="${esc(M.url)}" target="_blank" rel="noopener">공식 메뉴 보기 › <small>${esc(M.urlName)}</small></a>
+   <a class="btn mnBtn" href="${esc(M.url)}" target="_blank" rel="noopener">전체 메뉴 보기 › <small>${esc(M.urlName)}</small></a>
    <div class="meta" style="margin-top:6px">메뉴와 가격은 바뀔 수 있어요 · ${esc(M.chk)} 확인</div></div>`}
 function pdMine(P){const m=P.m,d=P.d,tips=m?m.tips.map(x=>({t:x,heard:false})):(d&&d.tips||[]);let h='';
   if(m&&m.kr)h+=`<div class="pdKr">${m.yt?'📺':'🇰🇷'} ${esc(m.kr)}</div>`;
