@@ -2891,7 +2891,7 @@ function regionPanel(){
   if(S.level==='korea'){
     const pk=REGION_SPOTS['제주특별자치도'][0];
     h+=`<div class="pickCard" style="cursor:pointer" onclick="goRegion('제주특별자치도')"><span class="who">⭐ 이번 주 추천 픽</span><h3>👨‍🍳 ${pk.pick.who}가 자주 가는 서귀포 고깃집</h3><div class="meta">${pk.e} ${pk.n} · ${pk.pick.combo.join(' + ')} ›</div></div>`;
-    h+=`<h2>어디로 가세요?</h2><p class="desc">출장·여행 가는 지역의 혼밥 맛집, 일하기 좋은 카페, 퇴근 후 구경거리를 현지인 추천으로 찾아요. (지역 장소는 예시)</p>
+    h+=`<h2>어디로 가세요?</h2><p class="desc">출장·여행 가는 지역의 혼밥 맛집, 일하기 좋은 카페, 퇴근 후 구경거리를 현지인 추천으로 찾아요. (지역 장소는 예시)</p>${krfCarousel()}
       <div class="quick"><button onclick="go('seoul')">🏙 서울<small>동네까지 지도로 탐색 · ${PLACES.length}곳</small></button><button onclick="goAbroad()">🌏 해외<small>나라 → 도시 → 동네까지</small></button></div><div class="sec">지역별</div>`;
     Object.keys(KR).filter(n=>n!=='서울특별시').sort((a,b)=>(REGION_SPOTS[b]?1:0)-(REGION_SPOTS[a]?1:0)).forEach(n=>{const c=(REGION_SPOTS[n]||[]).length;
       h+=`<button class="areaRow" onclick="goRegion('${n}')"><div><b>${n}</b><small>${c?REGION_SPOTS[n].map(s=>s.e).join(' '):'첫 기록을 기다리고 있어요'}</small></div><span class="cnt">${c?c+'곳 ›':'›'}</span></button>`});
@@ -2899,7 +2899,7 @@ function regionPanel(){
   }
   if(S.level==='region'){
     const L=(REGION_SPOTS[S.region]||[]).filter(s=>S.mode==='전체'||s.mode===S.mode);
-    h+=`<h2>${S.region}</h2><p class="desc">처음 가는 곳이어도 현지인 추천으로 바로 찾아요. 기록이 쌓이면 서울처럼 동네 지도가 열려요.</p>${modeChips()}`;
+    h+=`<h2>${S.region}</h2><p class="desc">처음 가는 곳이어도 현지인 추천으로 바로 찾아요. 기록이 쌓이면 서울처럼 동네 지도가 열려요.</p>${KR_PRE[S.region]?krfCarousel(S.region):''}${modeChips()}`;
     h+=L.length?L.map(s=>spotRow(s)).join(''):`<div class="empty">${REGION_SPOTS[S.region]?'이 조건의 장소가 아직 없어요.':'아직 이 지역 기록이 없어요.'}<br>이 지역에 살거나 다녀왔다면 첫 기록을 남겨주세요!<br><button class="btn pri" style="margin-top:8px" onclick="openUpload()">＋ 기록 올리기</button></div>`;
     return h;
   }
@@ -3450,18 +3450,39 @@ function spotSlides(m){const sl=reelsFor({type:'place',id:m.id}).map(r=>({bg:r.b
   m.tips.slice(0,2).forEach(tp=>sl.push({bg,em:m.emoji,who:m.yt?'💡 알아두면 좋아요':'💡 한국인 꿀팁',cap:tp}));
   return sl}
 /* 🎉 지금 열리는 행사 — 나라 묶음(pk)의 events. 끝난 행사는 자동으로 빠지고, 발표 전 일정은 '예정'으로 */
+/* 🇰🇷 국내 축제 — 한국관광공사 TourAPI (서버 함수 tour) · 볼 때만 불러오고 6시간 저장돼요 */
+const KR_AREA={'서울특별시':1,'인천광역시':2,'대전광역시':3,'대구광역시':4,'광주광역시':5,'부산광역시':6,'울산광역시':7,'세종특별자치시':8,'경기도':31,'강원특별자치도':32,'강원도':32,'충청북도':33,'충청남도':34,'경상북도':35,'경상남도':36,'전북특별자치도':37,'전라북도':37,'전라남도':38,'제주특별자치도':39};
+const KRF={},KRFL={};
+const krD=s=>s&&s.length===8?`${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6)}`:s;
+const krHttps=u=>u?u.replace(/^http:\/\//,'https://'):'';
+const KR_PRE={'서울특별시':['서울'],'인천광역시':['인천'],'대전광역시':['대전'],'대구광역시':['대구'],'광주광역시':['광주광역','전남광주'],'부산광역시':['부산'],'울산광역시':['울산'],'세종특별자치시':['세종'],'경기도':['경기'],'강원특별자치도':['강원'],'강원도':['강원'],'충청북도':['충청북','충북'],'충청남도':['충청남','충남'],'경상북도':['경상북','경북'],'경상남도':['경상남','경남'],'전북특별자치도':['전북','전라북'],'전라북도':['전북','전라북'],'전라남도':['전라남','전남'],'제주특별자치도':['제주']};
+function krfKey(region){return region&&KR_PRE[region]?region:'all'}
+function krfLoad(region){const k=krfKey(region);if(KRF[k])return KRFL[k];
+  if(k!=='all'){const P=KR_PRE[k];KRFL[k]=krfLoad().then(()=>{KRF[k]=(KRF.all_raw||[]).filter(e=>P.some(p=>e.where.startsWith(p))).slice(0,20);if(S.level==='region')drawPanel()});return KRFL[k]}
+  if(KRFL[k])return KRFL[k];
+  KRFL[k]=fetch(`${API_BASE}tour?op=festival&n=100`).then(r=>r.json()).then(j=>{if(!j.items)throw 0;const td=evToday('국내'),lim=new Date(Date.now()+75*864e5).toISOString().slice(0,10);
+    KRF[k]=j.items.filter(x=>x.lat&&x.start&&x.end).map(x=>({id:'kr-'+x.id,cid:x.id,kind:'축제',title:x.title,start:krD(x.start),end:krD(x.end),status:'확정',where:x.addr||'',pos:[x.lng,x.lat],tel:x.tel,
+      photo:x.img?{src:krHttps(x.img),cap:x.title,by:'한국관광공사',lic:'공공누리'}:null,desc:null,src:[{n:'대한민국 구석구석에서 찾기 (한국관광공사)',u:'https://korean.visitkorea.or.kr/search/search_list.do?keyword='+encodeURIComponent(x.title)}]}))
+      .filter(e=>e.end>=td&&e.start<=lim&&(new Date(e.end)-new Date(e.start))/864e5<=92).sort((a,b)=>a.start.localeCompare(b.start));KRF.all_raw=KRF[k];KRF[k]=KRF[k].slice(0,20);
+    if(S.level==='korea'||S.level==='region')drawPanel()}).catch(()=>{KRF[k]=[];KRF.all_raw=[];delete KRFL[k]});return KRFL[k]}
+function krfCarousel(region){const k=krfKey(region);if(!KRF[k]){krfLoad(region);return '<div class="evWrap"><div class="evHd"><b>🎉 지금 열리는 축제</b><span class="meta">불러오는 중…</span></div></div>'}
+  return KRF[k].length?evCarousel('국내',k):''}
+async function krfDetail(e){if(e.desc)return;try{const r=await fetch(`${API_BASE}tour?op=detail&id=${e.cid}`);const j=await r.json();const it=j.items&&j.items[0];if(!it){e.desc=[];return}
+  const tx=String(it.overview||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').trim();
+  e.desc=tx?tx.split(/\n+/).map(s=>s.trim()).filter(Boolean).slice(0,4).map(s=>s.length>220?s.slice(0,218)+'…':s):[];
+  const h=String(it.homepage||'').match(/href=["']([^"']+)["']/i);if(h&&/^https?:/.test(h[1]))e.src.unshift({n:'공식 홈페이지',u:h[1]})}catch(_){e.desc=[]}}
 function evToday(c){try{return new Intl.DateTimeFormat('sv-SE',{timeZone:CTZ[c]||'Asia/Seoul'}).format(new Date())}catch(e){return todayStr()}}
-function evList(c,city,area){const K=PK[c];if(!K||!K.events)return [];const td=evToday(c);
+function evList(c,city,area){if(c==='국내')return KRF[city||'all']||[];const K=PK[c];if(!K||!K.events)return [];const td=evToday(c);
   return K.events.filter(e=>e.end>=td&&(!city||!e.city||e.city===city)&&(!area||!e.area||e.area===area)).sort((a,b)=>a.start.localeCompare(b.start))}
 const evMD=s=>{const [,m,d]=s.split('-');return (+m)+'.'+(+d)};
 function evState(e,c){const td=evToday(c);if(e.start<=td)return {t:'진행 중',k:'on'};const n=Math.round((new Date(e.start)-new Date(td))/864e5);return {t:e.status==='예정'?`예정 · D-${n}`:`D-${n}`,k:e.status==='예정'?'plan':'soon'}}
 function evImg(e){if(e.photo)return {uri:e.photo.src,by:`${e.photo.cap} · ${e.photo.by} · ${e.photo.lic}`,page:e.photo.page};if(e.img&&GD[e.img])return {uri:GD[e.img].img,by:'위키미디어 공용'};const c=e.gid&&PHC[e.gid];if(c&&c.list&&c.list.length)return {uri:c.list[0].uri,by:'Google 지도'};const th=e.gid&&TH[e.gid];if(th&&th.uri)return {uri:th.uri,by:'Google 지도'};return null}
 function evCarousel(c,city,area){const L=evList(c,city,area);if(!L.length)return '';
-  return `<div class="evWrap"><div class="evHd"><b>🎉 지금 열리는 ${esc(c)} 행사</b><span class="meta">진행 중이거나 곧 시작해요</span></div><div class="evCar">${L.map(e=>{const im=evImg(e),st=evState(e,c);
+  return `<div class="evWrap"><div class="evHd"><b>🎉 지금 열리는 ${c==='국내'?(city&&city!=='all'?esc(S.region||'')+' ':'')+'축제':esc(c)+' 행사'}</b><span class="meta">진행 중이거나 곧 시작해요</span></div><div class="evCar">${L.map(e=>{const im=evImg(e),st=evState(e,c);
     return `<button class="evCard" onclick="evOpen('${e.id}')"><div class="evPic" ${!im&&e.gid?`data-gid="${e.gid}"`:''} style="background:${im?`#2b2420 url('${esc(im.uri)}') center/cover no-repeat`:'linear-gradient(160deg,#1e3a8a,#7c3aed)'}"><span class="evKind">${esc(e.kind)}</span><span class="evSt ${st.k}">${st.t}</span><b class="evT">${esc(e.title)}</b></div><div class="evBox"><span>${esc(e.where.split(' (')[0])}${e.free?' · 무료':''}</span><b>${evMD(e.start)}${e.end!==e.start?' ~ '+evMD(e.end):''}</b></div></button>`}).join('')}</div></div>`}
-function evFind(id){for(const [c,K] of Object.entries(PK))for(const e of (K.events||[]))if(e.id===id)return [c,e];return [null,null]}
+function evFind(id){if(String(id).startsWith('kr-')){for(const L of Object.values(KRF)){if(!Array.isArray(L))continue;const e=L.find(x=>x.id===id);if(e)return ['국내',e]}return [null,null]}for(const [c,K] of Object.entries(PK))for(const e of (K.events||[]))if(e.id===id)return [c,e];return [null,null]}
 function evOpen(id){const [c,e]=evFind(id);if(!e)return;PD={id:null,ev:id};let el=document.getElementById('pdBox');if(!el){el=document.createElement('div');el.id='pdBox';document.body.appendChild(el)}
-  el.classList.add('on');el.scrollTop=0;evRender();if(e.gid&&!evImg(e)&&typeof curPhAll==='function'&&!PHC[e.gid])curPhAll(e.gid).then(()=>{if(PD.ev===id)evRender()})}
+  el.classList.add('on');el.scrollTop=0;evRender();if(c==='국내'&&!e.desc)krfDetail(e).then(()=>{if(PD.ev===id)evRender()});if(e.gid&&!evImg(e)&&typeof curPhAll==='function'&&!PHC[e.gid])curPhAll(e.gid).then(()=>{if(PD.ev===id)evRender()})}
 function evRender(){const el=document.getElementById('pdBox');if(!el||!PD.ev)return;const [c,e]=evFind(PD.ev);if(!e)return;const im=evImg(e),st=evState(e,c),g=e.pos;
   const P={id:e.id,pos:e.pos,country:c};
   el.innerHTML=`<div class="pdPage"><div class="pdHero" style="background:${im?`#2b2420 url('${esc(im.uri)}') center/cover no-repeat`:'linear-gradient(160deg,#1e3a8a,#7c3aed)'}"><button class="pdBack" onclick="pdClose()" aria-label="뒤로">‹</button>${im?(im.page?`<a class="pdBy" href="${esc(im.page)}" target="_blank" rel="noopener" style="color:#fff;text-decoration:none">📷 ${esc(im.by)}</a>`:`<span class="pdBy">📷 ${esc(im.by)}</span>`):''}
@@ -3469,13 +3490,13 @@ function evRender(){const el=document.getElementById('pdBox');if(!el||!PD.ev)ret
    <div class="pdRows"><div class="pdRow"><span class="pdI">📅</span><span class="pdT"><b>${e.start.replace(/-/g,'.')}${e.end!==e.start?' ~ '+e.end.replace(/-/g,'.'):''}</b>${e.status==='예정'?'<div class="meta" style="color:#b45309">올해 일정은 공식 발표 전이에요 · 방문 전 확인</div>':''}</span></div>
      <div class="pdRow"><span class="pdI">📍</span><span class="pdT">${esc(e.where)}</span>${g?`<button class="pdA" onclick="evMap('${e.id}')">지도 보기</button>`:''}</div>
      ${e.free?'<div class="pdRow"><span class="pdI">🎟</span><span class="pdT">무료</span></div>':''}</div>
-   <div class="pdSec"><div class="pdSh"><b>📝 행사 소개</b></div><div style="font-size:14.5px;line-height:1.65">${e.desc.map(x=>`<p style="margin:0 0 6px">${esc(x)}</p>`).join('')}</div>
+   <div class="pdSec"><div class="pdSh"><b>📝 행사 소개</b></div><div style="font-size:14.5px;line-height:1.65">${e.desc==null?'<p class="meta">소개를 불러오는 중…</p>':!e.desc.length?'<p class="meta">소개 글이 없어요. 아래 링크에서 확인하세요.</p>':''}${(e.desc||[]).map(x=>`<p style="margin:0 0 6px">${esc(x)}</p>`).join('')}</div>
      ${e.tips&&e.tips.length?`<ul class="pdTips">${e.tips.map(x=>`<li>${esc(x.t)}${x.heard?' <span style="color:#b45309;font-weight:700">· 방문 전 확인</span>':''}</li>`).join('')}</ul>`:''}</div>
-   <div class="pdSec"><div class="pdSh"><b>🔗 공식 정보</b></div>${e.src.map(s=>`<div style="margin:4px 0"><a href="${esc(s.u)}" target="_blank" rel="noopener" style="color:#2563eb">${esc(s.n)} ›</a></div>`).join('')}<div class="meta" style="margin-top:6px">동네픽이 공식 발표를 보고 정리했어요. 일정은 바뀔 수 있어요.</div></div>
-   ${g?pdNear(P):''}<div style="height:90px"></div></div>
+   <div class="pdSec"><div class="pdSh"><b>🔗 공식 정보</b></div>${e.src.map(s=>`<div style="margin:4px 0"><a href="${esc(s.u)}" target="_blank" rel="noopener" style="color:#2563eb">${esc(s.n)} ›</a></div>`).join('')}<div class="meta" style="margin-top:6px">${c==='국내'?'정보·사진: 한국관광공사 TourAPI (공공누리)':'동네픽이 공식 발표를 보고 정리했어요.'} 일정은 바뀔 수 있어요.</div>${e.tel?`<div class="meta" style="margin-top:4px">📞 문의 ${esc(e.tel.replace(/<[^>]+>/g,''))}</div>`:''}</div>
+   ${g&&c!=='국내'?pdNear(P):''}<div style="height:90px"></div></div>
    <div class="pdBar">${g?`<a class="pdSq" href="https://www.google.com/maps/dir/?api=1&destination=${g[1]},${g[0]}&travelmode=transit" target="_blank" rel="noopener">🧭<small>길찾기</small></a>`:''}<a class="btn pri pdMain" style="text-align:center;text-decoration:none" href="${esc(e.src[0].u)}" target="_blank" rel="noopener">공식 페이지 보기</a></div>`;
   if(typeof thWatch==='function')thWatch(el)}
-function evMap(id){const [c,e]=evFind(id);pdClose();if(!e)return;switchTab('mapView');abGo(c,e.city,e.area)}
+function evMap(id){const [c,e]=evFind(id);if(c==='국내'&&e){window.open(`https://www.google.com/maps/search/?api=1&query=${e.pos[1]},${e.pos[0]}`,'_blank','noopener');return}pdClose();if(!e)return;switchTab('mapView');abGo(c,e.city,e.area)}
 /* 📄 장소 상세 화면 — 사진 → 영업시간·주소·전화·웹사이트(구글) → 동네픽 정보(사장님이 넣은 그대로) → 주변 관광·식당/카페·쇼핑 */
 let PD={id:null};
 function pdGet(id){const m=MO.find(x=>x.id===id);if(m)return {id,name:m.name.split(' (')[0],full:m.name,emoji:m.emoji,cat:m.cat,sub:m.sub,pos:m.pos,gid:m.gid,address:m.where||'',country:'마카오',area:m.dong,src:'mo',m};
