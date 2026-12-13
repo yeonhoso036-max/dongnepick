@@ -3568,7 +3568,8 @@ function pdRefresh(gid){if(!PD.id)return;const P=pdGet(PD.id);if(P&&P.gid===gid)
 const HRD=' <span style="color:#b45309;font-weight:700">· 방문 전 확인</span>';
 function pdGInfo(P){const G=P.d&&P.d.guide;if(!G||!G.info)return '';const I=G.info;
   return [['🏷','어디',I.loc,0],['🕘','운영 시간',I.hours,I.hoursHeard],['💰','요금',I.fee,I.feeHeard],['🚇','가는 법',I.how,0],['⏳','둘러보는 시간',I.time,0]].filter(r=>r[2]).map(([i,k,v,h])=>`<div class="pdRow"><span class="pdI">${i}</span><span class="pdT"><span class="meta">${k}</span><div>${esc(v)}${h?HRD:''}</div></span></div>`).join('')}
-function pdGuide(P){const G=P.d&&P.d.guide;if(!G)return '';
+function pdGuide(P){const G=P.d&&P.d.guide;if(!G)return '';const srcL=(G.src||[]).map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener" style="color:#2563eb">${esc(s[0])}</a>`).join(' · ');
+  if(!G.one&&!(G.sec||[]).length)return srcL?`<div class="pdSec"><div class="meta">기본정보 출처: ${srcL} · ${esc(G.chk||'')} 확인</div></div>`:'';
   return `<div class="pdSec"><div class="pdSh"><b>📖 이곳 알아보기</b><span class="meta">${esc(G.chk||'')} 확인</span></div><p style="font-size:15px;line-height:1.65;font-weight:700;margin:0 0 10px">${esc(G.one)}</p>
    ${G.sec.map(([h,x])=>`<div class="gdSecB"><b>${esc(h)}</b><p>${esc(x)}</p></div>`).join('')}
    <div class="meta" style="margin-top:8px">출처: ${G.src.map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener" style="color:#2563eb">${esc(s[0])}</a>`).join(' · ')}</div></div>`}
