@@ -1673,7 +1673,7 @@ function setCat(c){S.cat=c;S.sel=null;drawMap();drawPanel()}
 function toggleOpen(){S.openOnly=!S.openOnly;drawMap();drawPanel()}
 function selectPlace(id,fromPin){
   S.sel=id; drawMap(); drawPanel();
-  if(fromPin){const c=document.getElementById('card-'+id); c&&c.scrollIntoView({behavior:'smooth',block:'center'})}
+  if(fromPin){panShow(document.getElementById('card-'+id),{behavior:'smooth',block:'center'})}
 }
 function openPlace(id){
   const p=byId[id]; switchTab('mapView'); go('area',p.gu,areaOfDong(p.gu,p.dong)); selectPlace(id,true);
@@ -2378,7 +2378,7 @@ function reviewsOf(p){const n=parseInt(p.id.slice(1));const arr=RV_TXT[p.cat];co
   return out}
 let DT={id:null,tab:'menu',sort:'new'};
 let RVH=new Set(store.get('rvhelp',[])), MYRV=store.get('myrv',{});
-function openDetail(id){if(byId[arguments[0]]&&byId[arguments[0]].abroad){switchTab('mapView');abGo('마카오','마카오',byId[arguments[0]].dong);S.abSel=arguments[0];drawPanel();setTimeout(()=>document.getElementById('kr-'+arguments[0])?.scrollIntoView({block:'center'}),80);return}DT={id,tab:DT.id===id?DT.tab:'menu',sort:DT.sort};drawDetail()}
+function openDetail(id){if(byId[arguments[0]]&&byId[arguments[0]].abroad){switchTab('mapView');abGo('마카오','마카오',byId[arguments[0]].dong);S.abSel=arguments[0];drawPanel();setTimeout(()=>panShow(document.getElementById('kr-'+arguments[0]),{block:'center'}),80);return}DT={id,tab:DT.id===id?DT.tab:'menu',sort:DT.sort};drawDetail()}
 function drawDetail(){
   const p=byId[DT.id], v=VIBE[p.id], st=status(p), tc=tempOf(p,todayStr())||(TEMP[p.id]&&TEMP[p.id].from>todayStr()?TEMP[p.id]:null), f=FRESH[p.id], sv=saved.has(p.id), inC=course.some(c=>c.id===p.id);
   const [lng,lat]=pinPos(p);
@@ -2557,7 +2557,7 @@ function nvSelect(id){NV.sel=id;
   const g=document.getElementById('nvp-'+id); if(g){g.parentNode.appendChild(g)}
   if(nvD(byId[id])>NV.r){const r=[.5,1,3,5].find(x=>x>=nvD(byId[id]))||5;return nvRadius(r)}
   nvApply(NV.vb); nvDrawList(); nvMini();
-  const row=document.getElementById('nvr-'+id); row&&row.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  panShow(document.getElementById('nvr-'+id),{behavior:'smooth',block:'nearest'})}
 function nvMini(){const el=document.getElementById('nvMini');if(!el)return;if(!NV.sel){el.classList.remove('on');return}
   const p=byId[NV.sel],d=nvD(p),st=status(p),[lng,lat]=pinPos(p);
   el.innerHTML=`<div class="thumb" style="background:${THUMB_BG[p.cat]}">${p.emoji}</div><div style="flex:1;min-width:0"><b style="font-size:15px">${esc(p.name)}</b>
@@ -2943,6 +2943,7 @@ async function curLoad(){try{const ac=new AbortController(),tm=setTimeout(()=>ac
   if(Array.isArray(j.places)){CURL=j.places;store.set('curated',CURL);curApply();if(S.level==='abroad'){drawMap();drawPanel()}return true}}catch(e){}return false}
 function curRec(id){return (CURL||[]).find(x=>x.id===id)||Object.values(PK).flatMap(k=>k.places||[]).find(x=>x.id===id)||null}
 function mvTop(){const v=document.getElementById('mapView');if(v&&v.scrollTop&&matchMedia('(max-width:860px)').matches)v.scrollTo({top:0,behavior:'smooth'})}
+function panShow(el,o){if(!el)return;if(matchMedia('(max-width:860px)').matches&&el.closest&&el.closest('#panel'))return;el.scrollIntoView(o)}
 function PANS(){return matchMedia('(max-width:860px)').matches?document.getElementById('mapView'):document.getElementById('panel')}
 function curSel(id){const p=byId[id];if(!p)return;S.abSel=p.name;drawMap();drawPanel();{const pe=PANS();if(pe)pe.scrollTo({top:0,behavior:'smooth'})}const r=curRec(id);if(r&&r.data.gid&&!PHC[r.data.gid])curPh(r.data.gid)}
 const PH_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/place-photos';const PHC={};
@@ -3638,7 +3639,7 @@ function ytSeek(e){if(!YTP||!YTM)return;const r=e.currentTarget.getBoundingClien
 function ytClose(){clearInterval(YTW);try{YTP&&YTP.destroy()}catch(e){}YTP=null;YTM=null;const el=document.getElementById('ytBox');if(el){el.classList.remove('on');el.innerHTML=''}}
 function spotOpen(id){const m=MO.find(x=>x.id===id);if(!m)return;S.abSel=id;
   svg.querySelectorAll('g.pin.sel').forEach(g=>g.classList.remove('sel'));svg.querySelector(`g.pin[data-id="${id}"]`)?.classList.add('sel');if(!m.hotel)pdBubbleDOM(id);
-  drawPanel();document.getElementById('kr-'+id)?.scrollIntoView({behavior:'smooth',block:'center'}); // 아래 정보 카드는 그대로
+  drawPanel();panShow(document.getElementById('kr-'+id),{behavior:'smooth',block:'center'}); // 아래 정보 카드는 그대로
   if(m.hotel){spotClose();return}
   SPOT={id,i:0,tm:0,sl:spotSlides(m)};const el=document.getElementById('spot'),inR=macRoute(m.dong).includes(id),core=MDAY[m.dong].includes(id),g=m.pos;
   el.innerHTML=`<div class="spStory" onclick="spotTap(event)"><div class="spBars">${SPOT.sl.map(()=>'<i><b></b></i>').join('')}</div><span class="spPlay">▶ ${SPOT.sl.length}</span><span class="spDemo">${GD[id]?'사진·영상':m.gid&&PHC[m.gid]&&PHC[m.gid].list.length?'📷 구글 사진':m.ph?'📷 가게 사진':'예시 영상'}</span>
