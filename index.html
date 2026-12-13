@@ -2946,7 +2946,7 @@ function abBBox(){
   const k=Math.cos(ctr[1]*Math.PI/180);return [ctr[0]-km/111/k,ctr[1]-km/111*.75,ctr[0]+km/111/k,ctr[1]+km/111*.75];
 }
 function abroadSVG(){
-  const bb=abBBox(),P=GMON?gmP:makeProj(bb,W,Hh,10); let out=GMON?'':`<rect x="-10" y="-10" width="${W+20}" height="${Hh+20}" fill="#dbe9f2"/>`;
+  const bb=abBBox(),P=GMON?gmP:makeProj(bb,W,Hh,10); let out=GMON?'':`<rect x="${-W*3}" y="${-Hh*3}" width="${W*7}" height="${Hh*7}" fill="#dbe9f2"/>`;
   if(!GMON)for(const [n,rs] of Object.entries(ASIA)){const has=!!ABR[n],me=n==='한국';
     out+=`<path d="${pathOf(rs,P)}" fill="${S.country===n?'#fff6ef':me?'#ffd9cc':has?'#ffe9df':'#f3ede6'}" stroke="#fff" stroke-width="1.2" style="cursor:${has&&!S.country?'pointer':'default'}" ${has&&!S.country?`onclick="abGo('${n}')"`:''}><title>${n}</title></path>`}
   if(!S.country){
@@ -3126,7 +3126,9 @@ function abLocate(){
 const Z={x:0,y:0,w:W,h:Hh,ptrs:new Map(),start:null,moved:false};
 function zoomApply(){if(GMON){svg.style.setProperty('--zs',1);svg.style.setProperty('--zr',1);svg.classList.add('z2','z4');return}
   const on=svg.classList.contains('osmOn'),rr=svg.getBoundingClientRect();let vx=Z.x,vy=Z.y,vw=Z.w,vh=Z.h;
-  if(on&&rr.width>0&&rr.height>0){const a=rr.width/rr.height;if(vw/vh<a){const n=vh*a;vx-=(n-vw)/2;vw=n}else{const n=vw/a;vy-=(n-vh)/2;vh=n}} // 상세 지도는 화면을 꽉 채워요
+  if(on&&rr.width>0&&rr.height>0){const a=rr.width/rr.height;if(vw/vh<a){const n=vh*a;vx-=(n-vw)/2;vw=n}else{const n=vw/a;vy-=(n-vh)/2;vh=n}}
+  else if(S.level==='abroad'&&rr.width>0&&rr.height>0){const a=rr.width/rr.height; // 해외 지도도 화면을 한 색으로 꽉 채워요
+    if(vw/vh<a){const n=vh*a;vx-=(n-vw)/2;vw=n}else{const n=vw/a;vy-=(n-vh)/2;vh=n}} // 상세 지도는 화면을 꽉 채워요
   if(on&&OSM_BOX){const B=OSM_BOX,f=Math.min(1,B[2]/vw,B[3]/vh); // 자세한 지도 밖(빈 곳)은 안 보이게
     if(f<1){const cx=vx+vw/2,cy=vy+vh/2;vw*=f;vh*=f;vx=cx-vw/2;vy=cy-vh/2;Z.w*=f;Z.h*=f;Z.x=cx-Z.w/2;Z.y=cy-Z.h/2}
     const nx=Math.max(B[0],Math.min(B[0]+B[2]-vw,vx)),ny=Math.max(B[1],Math.min(B[1]+B[3]-vh,vy));Z.x+=nx-vx;Z.y+=ny-vy;vx=nx;vy=ny}
@@ -3487,7 +3489,7 @@ const fT=m=>{m=Math.round(m/5)*5;return `${String(Math.floor(m/60)%24).padStart(
 function macStops(day){const pd=planFor(day);if(pd)return pd.stops;const r=macDay(day),s=r.o.map((id,i)=>({id,time:fT(r.times[i])}));return [{id:MOS.hotel,time:fT((day==='마카오 반도'?600:660))},...s,{id:MOS.hotel,time:fT(r.end)}]}
 function macGoogle(day){const pd=planFor(day);if(pd)return planGoogle(pd);const r=macDay(day),h=byId[MOS.hotel].pos,pts=r.o.map(id=>byId[id].pos);
   return `https://www.google.com/maps/dir/?api=1&origin=${h[1]},${h[0]}&destination=${h[1]},${h[0]}&waypoints=${encodeURIComponent(pts.map(p=>p[1]+','+p[0]).join('|'))}&travelmode=${day==='마카오 반도'?'walking':'transit'}`}
-function macauSVG(P){let out=GMON?'':`<rect x="-10" y="-10" width="${W+20}" height="${Hh+20}" fill="#cfe3f0"/>`;
+function macauSVG(P){let out=GMON?'':`<rect x="${-W*3}" y="${-Hh*3}" width="${W*7}" height="${Hh*7}" fill="#cfe3f0"/>`;
   const ring=r=>'M'+r.map(q=>P(q).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
   if(!GMON)MACOV.cn.forEach(r=>out+=`<path class="cnLand" d="${ring(r)}"/>`);
   const rk=areaReg(),det=rk&&setRegion(rk);
@@ -3513,10 +3515,11 @@ function macauSVG(P){let out=GMON?'':`<rect x="-10" y="-10" width="${W+20}" heig
   {const sm=S.abSel&&MO.find(m=>m.id===S.abSel&&m.dong===S.aarea&&!m.hotel);if(sm){const [x,y]=P(sm.pos);out+=pdBubble(x,y,sm.id)}}
   out+=stayPins(P)+ovPinSVG(P);return out}
 
-function packSVG(P){let out=GMON?'':`<rect x="-10" y="-10" width="${W+20}" height="${Hh+20}" fill="#cfe3f0"/>`;
+function packSVG(P){let out=GMON?'':`<rect x="${-W*3}" y="${-Hh*3}" width="${W*7}" height="${Hh*7}" fill="#cfe3f0"/>`;
   const c=S.country,O=ABR[c],K=PK[c],fm=GMON?1:Math.min(2.1,Math.max(1,W/((typeof svg!=='undefined'&&svg.clientWidth)||W)*.8)),fs=n=>`font-size:calc(${(n*fm).toFixed(1)}px / var(--zs,1))`,ring=r=>'M'+r.map(q=>P(q).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
   const land=K&&K.land&&(K.land[S.city||'']||K.land['']),rk=areaReg(),det=rk&&setRegion(rk);
   if(!K){out+=`<text class="lbl nick" x="${W/2}" y="${Hh/2}" style="font-size:14px">🗺 ${esc(c)} 지도 불러오는 중…</text>`;return out}
+  if(!GMON&&S.city&&K.land&&K.land[''])K.land[''].forEach(r=>out+=`<path class="macLand flat" d="${ring(r)}"/>`); // 도시 지도 밖도 땅이 이어지게 (잘린 가장자리 없이)
   if(!GMON)(land||[]).forEach(r=>out+=`<path class="macLand${S.aarea?' flat':''}" d="${ring(r)}"/>`);
   if(!S.aarea&&!GMON)((K.labels||{})[S.city||'']||[]).forEach(([l,q])=>{const [x,y]=P(q);out+=`<text class="lbl nick" x="${x}" y="${y}" style="${fs(12)}">${esc(l)}</text>`});
   const tap=(k,v)=>k==='city'?`abGo('${c}','${v}')`:`abGo('${c}','${S.city}','${v}')`;
