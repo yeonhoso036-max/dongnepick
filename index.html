@@ -823,6 +823,8 @@ svg#map g.evPin{cursor:pointer}svg#map g.evPin circle{fill:#7c3aed;stroke:#fff;s
 .bCard .add{margin-top:auto;width:100%;padding:9px;margin-top:10px}
 .cartBar{position:sticky;bottom:10px;z-index:4;margin:14px 64px 0 0;background:#1b2f6b;color:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px rgba(27,47,107,.35)}
 .cartBar .ch{display:flex;justify-content:space-between;cursor:pointer;font-size:14.5px}.cartBar .meta{color:#c9d7ff}
+.cartBar .cbR{display:flex;align-items:center;gap:10px}.cartBar .cbX{width:26px;height:26px;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;font-size:13px;line-height:26px;padding:0;cursor:pointer}.cartBar .cbX:hover{background:rgba(255,255,255,.32)}
+#toastAct{white-space:nowrap;position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:9500;background:#222;color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:14px;align-items:center;font-size:14px;transition:.2s;box-shadow:0 6px 20px rgba(0,0,0,.25)}#toastAct.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#toastAct button{white-space:nowrap;background:none;border:none;color:#7dd3fc;font-weight:800;font-size:14px;cursor:pointer}
 .cartBar .go{width:100%;margin-top:8px;padding:11px;background:#fff;color:#1b2f6b;border:none;font-weight:800}
 .cartBar .cl{margin-top:8px;background:#fff;color:#2b2420;border-radius:12px;padding:8px 10px;max-height:46vh;overflow:auto}.cartBar .cl .meta{color:var(--sub)}
 .cartBar .ci{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}.cartBar .ci span:first-child{flex:1}
@@ -4197,9 +4199,13 @@ function browseCards(){const cats=[['전체','전체'],['관광','🏛 관광지
     <div class="meta" style="margin-top:4px">🕘 ${m.h[0]==='00:00'&&m.h[1]==='24:00'?'언제든':m.h.join('–')}${m.brk?` (쉬는 시간 ${m.brk.join('–')})`:''} · 약 ${m.stay||40}분</div>
     <button class="btn ${inC?'':'pri'} add" onclick="cartToggle('${m.id}')">${inC?'✓ 코스에 담음':'＋ 코스에 넣기'}</button></div></div>`}).join('')}</div>
    <p class="meta">사진: 명소는 위키미디어 공용, 가게는 Google 지도 (찍은 사람 표시). 사진을 못 불러온 곳은 그림으로 보여요.</p>`}
+let CART_LAST=null;
+function cartClear(){CART_LAST=cart().slice();TRIP.cart=[];CART_OPEN=false;tSave();renderTripHome();toastAct(`코스 ${CART_LAST.length}곳을 비웠어요`,'되돌리기',()=>{TRIP.cart=CART_LAST||[];tSave();renderTripHome()})}
+function toastAct(msg,label,fn){let e=document.getElementById('toastAct');if(!e){e=document.createElement('div');e.id='toastAct';document.body.appendChild(e)}
+  e.innerHTML=`<span>${esc(msg)}</span><button>${esc(label)}</button>`;e.querySelector('button').onclick=()=>{fn();e.classList.remove('on')};e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),6000)}
 function cartBar(){const c=cart().filter(id=>byId[id]);if(!c.length)return '';
   const up=c.filter(id=>byId[id].dong==='마카오 반도').length,dn=c.length-up;
-  return `<div class="cartBar"><div class="ch" onclick="CART_OPEN=!CART_OPEN;renderTripHome()"><span>🧺 내 코스 <b>${c.length}곳</b> <span class="meta">위 땅 ${up} · 아래 땅 ${dn}</span></span><span>${CART_OPEN?'▼':'▲'}</span></div>
+  return `<div class="cartBar"><div class="ch" onclick="CART_OPEN=!CART_OPEN;renderTripHome()"><span>🧺 내 코스 <b>${c.length}곳</b> <span class="meta">위 땅 ${up} · 아래 땅 ${dn}</span></span><span class="cbR"><span>${CART_OPEN?'▼':'▲'}</span><button class="cbX" onclick="event.stopPropagation();cartClear()" aria-label="코스 비우기" title="코스 비우기">✕</button></span></div>
    ${CART_OPEN?`<div class="cl">${c.map(id=>`<div class="ci"><span>${byId[id].emoji} ${esc(byId[id].name.split(' (')[0])}</span><span class="meta">${byId[id].dong==='마카오 반도'?'위 땅':'아래 땅'}</span><button class="ib" onclick="cartToggle('${id}')" aria-label="빼기">✕</button></div>`).join('')}
      <div class="fRow"><span>🏨 숙소</span><select onchange="TRIP.hotel=this.value;tSave()">${MO_HOTELS.map(([id,n])=>`<option value="${id}"${id===TRIP.hotel?' selected':''}>${n}</option>`).join('')}</select></div>
      <div class="fRow"><span>📅 며칠</span>${[1,2,3].map(d=>`<button class="chip ${TRIP.days===d?'on':''}" onclick="TRIP.days=${d};while(TRIP.plan.length<${d})TRIP.plan.push([]);tSave();renderTripHome()">${d}일</button>`).join('')}<span>🕙 출발</span><input type="time" value="${TRIP.go||'10:00'}" onchange="TRIP.go=this.value;tSave()"><span>🏁 돌아올 시간</span><input type="time" value="${TRIP.back||'21:00'}" onchange="TRIP.back=this.value;tSave()"></div></div>`:''}
