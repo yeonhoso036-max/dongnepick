@@ -40,6 +40,10 @@ main{flex:1;min-height:0;display:flex}
 .crumbs span{color:#c5b8ad}
 .mapHint{padding:8px 20px 0;color:var(--sub);font-size:13px}
 svg#map{flex:1;width:100%;min-height:0;display:block}
+#gmap{flex:1;width:100%;min-height:0;position:relative}#gmap[hidden]{display:none}
+#gmap svg#map{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;touch-action:auto;cursor:default}
+#gmap svg#map g[onclick],#gmap svg#map .pin,#gmap svg#map .evPin,#gmap svg#map path[onclick],#gmap svg#map text[onclick]{pointer-events:auto;cursor:pointer}
+#gmap .gm-style-cc,#gmap a[href*="maps.google"]{z-index:1}
 svg#map .shape{fill:var(--land);stroke:#fff;stroke-width:1.4;transition:fill .15s;cursor:pointer;vector-effect:non-scaling-stroke}
 svg#map .shape.h1{fill:var(--hot1)} svg#map .shape.h2{fill:var(--hot2)} svg#map .shape.h3{fill:var(--hot3)}
 svg#map .shape:hover{fill:var(--accent)!important}
@@ -946,7 +950,7 @@ svg#map .stopN circle{fill:#ff5a36;stroke:#fff;stroke-width:3}svg#map .stopN tex
         <div class="crumbs" id="crumbs"></div>
         <div class="mapHint" id="mapHint"></div>
         <div class="seasonRec" id="seasonRec" hidden></div>
-        <svg id="map" preserveAspectRatio="xMidYMid meet"></svg>
+        <div id="gmap" hidden></div><svg id="map" preserveAspectRatio="xMidYMid meet"></svg>
         <div class="wxTint" id="wxTint"></div><canvas id="wxCanvas"></canvas>
         <button class="wxChip" id="wxChip" onclick="document.getElementById('wxMenu').classList.toggle('on')"></button>
         <div class="wxMenu" id="wxMenu"></div>
@@ -1385,9 +1389,11 @@ function drawCrumbs(){
 }
 
 function drawMap(){
+  if(GMON&&!gmWant())gmOff();
   let out='';
   if(S.level==='korea'||S.level==='region'){ svg.innerHTML=`<g class="fade">${koreaSVG()}</g>`; return; }
-  if(S.level==='abroad'){ svg.innerHTML=`<g class="fade">${abroadSVG()}</g>`; return; }
+  if(S.level==='abroad'){ if(gmWant()){if(gmReady()){gmShow();gmFit();svg.innerHTML=GMOV.getProjection()&&svg.closest('#gmap')?`<g>${abroadSVG()}</g>`:'';return}gmBoot()}else if(GMON)gmOff(); svg.innerHTML=`<g class="fade">${abroadSVG()}</g>`; return; }
+  if(GMON)gmOff();
   if(S.level==='near'){ svg.innerHTML=`<g class="fade">${nearMapSVG()}</g>`; return; }
   if(S.level==='seoul'){
     const all=Object.values(GEO.gu); const P=makeProj(bboxOf(all),W,Hh,20);
@@ -2857,8 +2863,8 @@ function abBBox(){
   const k=Math.cos(ctr[1]*Math.PI/180);return [ctr[0]-km/111/k,ctr[1]-km/111*.75,ctr[0]+km/111/k,ctr[1]+km/111*.75];
 }
 function abroadSVG(){
-  const bb=abBBox(),P=makeProj(bb,W,Hh,10); let out=`<rect x="-10" y="-10" width="${W+20}" height="${Hh+20}" fill="#dbe9f2"/>`;
-  for(const [n,rs] of Object.entries(ASIA)){const has=!!ABR[n],me=n==='한국';
+  const bb=abBBox(),P=GMON?gmP:makeProj(bb,W,Hh,10); let out=GMON?'':`<rect x="-10" y="-10" width="${W+20}" height="${Hh+20}" fill="#dbe9f2"/>`;
+  if(!GMON)for(const [n,rs] of Object.entries(ASIA)){const has=!!ABR[n],me=n==='한국';
     out+=`<path d="${pathOf(rs,P)}" fill="${S.country===n?'#fff6ef':me?'#ffd9cc':has?'#ffe9df':'#f3ede6'}" stroke="#fff" stroke-width="1.2" style="cursor:${has&&!S.country?'pointer':'default'}" ${has&&!S.country?`onclick="abGo('${n}')"`:''}><title>${n}</title></path>`}
   if(!S.country){
     const [kx,ky]=P([126.98,37.57]);
@@ -3036,7 +3042,7 @@ function abLocate(){
 
 /* ===================== 지도 확대·이동 (휠·핀치·드래그·더블탭) ===================== */
 const Z={x:0,y:0,w:W,h:Hh,ptrs:new Map(),start:null,moved:false};
-function zoomApply(){
+function zoomApply(){if(GMON){svg.style.setProperty('--zs',1);svg.style.setProperty('--zr',1);svg.classList.add('z2','z4');return}
   const on=svg.classList.contains('osmOn'),rr=svg.getBoundingClientRect();let vx=Z.x,vy=Z.y,vw=Z.w,vh=Z.h;
   if(on&&rr.width>0&&rr.height>0){const a=rr.width/rr.height;if(vw/vh<a){const n=vh*a;vx-=(n-vw)/2;vw=n}else{const n=vw/a;vy-=(n-vh)/2;vh=n}} // 상세 지도는 화면을 꽉 채워요
   if(on&&OSM_BOX){const B=OSM_BOX,f=Math.min(1,B[2]/vw,B[3]/vh); // 자세한 지도 밖(빈 곳)은 안 보이게
@@ -3048,20 +3054,49 @@ function zoomApply(){
   svg.querySelectorAll('g.pin').forEach(g=>{if(!g.dataset.t){const m=/translate\(([-\d.]+),\s*([-\d.]+)\)/.exec(g.getAttribute('transform')||'');if(!m)return;g.dataset.t=m[1]+','+m[2]}
     g.setAttribute('transform',`translate(${g.dataset.t}) scale(${(on?1/ppx:1/Math.sqrt(z)).toFixed(3)})`)});
 }
-function zoomReset(anim){Z.x=0;Z.y=0;Z.w=W;Z.h=Hh;zoomApply()}
+// ── 구글 지도 (해외만) ── 키는 서버 map-key가 우리 사이트에만 건네줘요. 못 받으면 지금 지도를 그대로 써요.
+var GM=null,GMOV=null,GMON=false,GMFAIL=false,GMBOOT=null,GMBB='',GMMARK=null;
+const GMKEY_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/map-key';
+function gmWant(){return S.level==='abroad'&&!!S.country&&!GMFAIL&&!!window.fetch}
+function gmReady(){return !!(GM&&GMOV)}
+function gmP(q){const pt=GMOV.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(q[1],q[0]));return [+pt.x.toFixed(1),+pt.y.toFixed(1)]}
+function gmFail(){GMFAIL=true;if(GMON)gmOff();if(S.level==='abroad')drawMap()}
+window.gm_authFailure=()=>{gmFail();toast('구글 지도를 못 불러와서 기본 지도로 보여드려요')};
+function gmBoot(){if(GMBOOT)return GMBOOT;
+  GMBOOT=fetch(GMKEY_URL).then(r=>r.ok?r.json():{}).then(j=>{if(!j.key)throw new Error('nokey');
+    return new Promise((ok,no)=>{window.__gmCb=ok;const sc=document.createElement('script');sc.async=true;sc.onerror=()=>no(new Error('load'));
+      sc.src=`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(j.key)}&loading=async&v=weekly&language=ko&region=KR&callback=__gmCb`;document.head.appendChild(sc)})})
+  .then(()=>{const el=document.getElementById('gmap');el.hidden=false;
+    GM=new google.maps.Map(el,{center:{lat:22.3,lng:114.1},zoom:10,disableDefaultUI:true,clickableIcons:false,keyboardShortcuts:false,
+      gestureHandling:matchMedia('(max-width:860px)').matches?'cooperative':'greedy',backgroundColor:'#f4efe8',
+      styles:[{featureType:'poi.business',stylers:[{visibility:'off'}]}]});
+    class Ov extends google.maps.OverlayView{onAdd(){if(GMON)gmAttach()}
+      draw(){if(GMON&&!svg.closest('#gmap'))gmAttach();if(GMON&&S.level==='abroad'&&S.country&&this.getProjection())svg.innerHTML=`<g>${abroadSVG()}</g>`;if(GMON&&typeof krLayerHTML==='function')krLayerHTML()}onRemove(){}}
+    GMOV=new Ov();el.hidden=true;GM.addListener('idle',()=>{if(GMON&&S.level==='abroad'&&S.country)GMOV.draw()});
+    GMOV.setMap(GM)})
+  .then(()=>{if(gmWant())drawMap();else if(GMON)gmOff()})
+  .catch(e=>{console.warn('gmap off:',e&&e.message);GMFAIL=true;if(GMON)gmOff();const el=document.getElementById('gmap');if(el)el.hidden=true});
+  return GMBOOT}
+function gmAttach(){const P=GMOV.getPanes();if(!P)return;const pane=P.overlayMouseTarget;if(svg.parentNode!==pane){GMMARK=GMMARK||document.createComment('svg');if(svg.parentNode)svg.parentNode.insertBefore(GMMARK,svg);pane.appendChild(svg)}svg.setAttribute('viewBox','0 0 1 1')}
+function gmShow(){if(GMON)return;GMON=true;const el=document.getElementById('gmap');el.hidden=false;svg.innerHTML='';
+  gmAttach();svg.classList.remove('osmOn');if(!svg.dataset.gmh){svg.dataset.gmh=1;google.maps.OverlayView.preventMapHitsAndGesturesFrom(svg)}GMBB='';requestAnimationFrame(()=>setTimeout(()=>{if(GMON)gmFit(true)},30));setTimeout(()=>{if(GMON)gmFit(true)},400)}
+function gmOff(){if(!GMON)return;GMON=false;document.getElementById('gmap').hidden=true;if(GMMARK&&GMMARK.parentNode){GMMARK.parentNode.insertBefore(svg,GMMARK)}svg.innerHTML='';zoomReset()}
+function gmFit(force){const b=abBBox(),k=b.map(v=>v.toFixed(4)).join(',');if(!force&&k===GMBB)return;GMBB=k;
+  GM.fitBounds({west:b[0],south:b[1],east:b[2],north:b[3]},16)}
+function zoomReset(anim){if(GMON){if(anim)gmFit(true);return}Z.x=0;Z.y=0;Z.w=W;Z.h=Hh;zoomApply()}
 function zoomAt(f,cx,cy){
   const nw=Math.max(W/(isMagok()?60:14),Math.min(W,Z.w/f)), nh=nw*Hh/W; const r=nw/Z.w;
   Z.x=cx-(cx-Z.x)*r; Z.y=cy-(cy-Z.y)*r; Z.w=nw; Z.h=nh; zoomClamp(); zoomApply(); hideZoomHint()}
-function zoomBy(f){zoomAt(f,Z.x+Z.w/2,Z.y+Z.h/2)}
+function zoomBy(f){if(GMON){GM.setZoom(GM.getZoom()+(f>1?1:-1));return}zoomAt(f,Z.x+Z.w/2,Z.y+Z.h/2)}
 function zoomClamp(){Z.x=Math.max(-W*.1,Math.min(W*1.1-Z.w,Z.x));Z.y=Math.max(-Hh*.1,Math.min(Hh*1.1-Z.h,Z.y))}
 function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.getScreenCTM();return m?p.matrixTransform(m.inverse()):{x:Z.x+Z.w/2,y:Z.y+Z.h/2}}
 function hideZoomHint(){const h=document.getElementById('zoomHint');if(h)h.style.opacity=0}
-svg.addEventListener('wheel',e=>{e.preventDefault();const p=svgPt(e);zoomAt(Math.exp(-e.deltaY*.0018),p.x,p.y)},{passive:false});
-svg.addEventListener('dblclick',e=>{const p=svgPt(e);zoomAt(1.8,p.x,p.y)});
-svg.addEventListener('pointerdown',e=>{Z.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});Z.moved=false;
+svg.addEventListener('wheel',e=>{if(GMON)return;e.preventDefault();const p=svgPt(e);zoomAt(Math.exp(-e.deltaY*.0018),p.x,p.y)},{passive:false});
+svg.addEventListener('dblclick',e=>{if(GMON)return;const p=svgPt(e);zoomAt(1.8,p.x,p.y)});
+svg.addEventListener('pointerdown',e=>{if(GMON)return;Z.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});Z.moved=false;
   if(Z.ptrs.size===1)Z.start={x:e.clientX,y:e.clientY,vx:Z.x,vy:Z.y};
   if(Z.ptrs.size===2){const [a,b]=[...Z.ptrs.values()];Z.pinch={d:Math.hypot(a.x-b.x,a.y-b.y),w:Z.w}}});
-svg.addEventListener('pointermove',e=>{if(!Z.ptrs.has(e.pointerId))return;Z.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+svg.addEventListener('pointermove',e=>{if(GMON)return;if(!Z.ptrs.has(e.pointerId))return;Z.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   const rect=svg.getBoundingClientRect(); const k=Math.max(Z.w/rect.width,Z.h/rect.height);
   if(Z.ptrs.size===1&&Z.start){const dx=e.clientX-Z.start.x,dy=e.clientY-Z.start.y;if(Math.abs(dx)+Math.abs(dy)>5)Z.moved=true;
     if(Z.moved){Z.x=Z.start.vx-dx*k;Z.y=Z.start.vy-dy*k;zoomClamp();zoomApply();hideZoomHint()}}
@@ -3070,7 +3105,7 @@ svg.addEventListener('pointermove',e=>{if(!Z.ptrs.has(e.pointerId))return;Z.ptrs
 const endPtr=e=>{Z.ptrs.delete(e.pointerId);if(Z.ptrs.size<2)Z.pinch=null;if(Z.ptrs.size===1){const [a]=[...Z.ptrs.values()];Z.start={x:a.x,y:a.y,vx:Z.x,vy:Z.y}}if(!Z.ptrs.size)Z.start=null};
 svg.addEventListener('pointerup',endPtr);svg.addEventListener('pointercancel',endPtr);svg.addEventListener('pointerleave',endPtr);
 svg.addEventListener('click',e=>{if(Z.moved){e.stopPropagation();e.preventDefault();Z.moved=false}},true);
-const _drawMapBase=drawMap; drawMap=function(){_drawMapBase();if(typeof krLayerHTML==='function'){krLayerHTML();if(SPOT.id&&!svg.querySelector(`g.pin[data-id="${SPOT.id}"]`))spotClose()}svg.classList.toggle('osmOn',isMagok());if(typeof wxChipHTML==='function'&&document.getElementById('wxChip').innerHTML)wxChipHTML();zoomReset();if(isMagok())zoomToBox(macFit()||OSM_BOX);updMineChip();
+const _drawMapBase=drawMap; drawMap=function(){_drawMapBase();if(typeof krLayerHTML==='function'){krLayerHTML();if(SPOT.id&&!svg.querySelector(`g.pin[data-id="${SPOT.id}"]`))spotClose()}svg.classList.toggle('osmOn',!GMON&&isMagok());if(typeof wxChipHTML==='function'&&document.getElementById('wxChip').innerHTML)wxChipHTML();zoomReset();if(isMagok())zoomToBox(macFit()||OSM_BOX);updMineChip();
   const rk=areaReg(),ml=document.getElementById('mapLoad');
   if(rk&&!REGDATA[rk]){ml.textContent=`🗺 ${MAPREG[rk].n} 자세한 지도 불러오는 중…`;ml.classList.add('on');
     loadRegion(rk).then(()=>{ml.classList.remove('on');if(areaReg()===rk)drawMap()}).catch(()=>{ml.classList.remove('on');toast('자세한 지도를 못 불러왔어요. 기본 지도로 보여드려요')})}
@@ -3275,7 +3310,7 @@ function osmRender(){const img=document.getElementById('osmImg');if(!img||!OSMV)
   const c=document.createElement('canvas');c.width=cw;c.height=ch;osmDraw(c.getContext('2d'),OSMV,vx,vy,vx2,vy2,k,cw,ch,ppu,DPR,PRE);
   c.toBlob(bl=>osmBlob(bl,R,key),'image/jpeg',.9)}
 function osmSchedule(){clearTimeout(OSM_T);OSM_T=setTimeout(()=>requestAnimationFrame(osmRender),160)}
-function zoomToBox(bx,pad=1.04){if(!bx)return;const cx=bx[0]+bx[2]/2,cy=bx[1]+bx[3]/2;let w=bx[2]*pad,h=bx[3]*pad;if(w/h>W/Hh)h=w*Hh/W;else w=h*W/Hh;Z.w=Math.min(W,w);Z.h=Z.w*Hh/W;Z.x=cx-Z.w/2;Z.y=cy-Z.h/2;zoomClamp();zoomApply()}
+function zoomToBox(bx,pad=1.04){if(!bx||GMON)return;const cx=bx[0]+bx[2]/2,cy=bx[1]+bx[3]/2;let w=bx[2]*pad,h=bx[3]*pad;if(w/h>W/Hh)h=w*Hh/W;else w=h*W/Hh;Z.w=Math.min(W,w);Z.h=Z.w*Hh/W;Z.x=cx-Z.w/2;Z.y=cy-Z.h/2;zoomClamp();zoomApply()}
 const isMagok=()=>{const k=areaReg();return !!(k&&REGDATA[k])};
 
 /* ===================== 실제 도로를 따라가는 길 (보행 도로망 최단 경로) ===================== */
@@ -3370,20 +3405,20 @@ const fT=m=>{m=Math.round(m/5)*5;return `${String(Math.floor(m/60)%24).padStart(
 function macStops(day){const pd=planFor(day);if(pd)return pd.stops;const r=macDay(day),s=r.o.map((id,i)=>({id,time:fT(r.times[i])}));return [{id:MOS.hotel,time:fT((day==='마카오 반도'?600:660))},...s,{id:MOS.hotel,time:fT(r.end)}]}
 function macGoogle(day){const pd=planFor(day);if(pd)return planGoogle(pd);const r=macDay(day),h=byId[MOS.hotel].pos,pts=r.o.map(id=>byId[id].pos);
   return `https://www.google.com/maps/dir/?api=1&origin=${h[1]},${h[0]}&destination=${h[1]},${h[0]}&waypoints=${encodeURIComponent(pts.map(p=>p[1]+','+p[0]).join('|'))}&travelmode=${day==='마카오 반도'?'walking':'transit'}`}
-function macauSVG(P){let out=`<rect x="-10" y="-10" width="${W+20}" height="${Hh+20}" fill="#cfe3f0"/>`;
+function macauSVG(P){let out=GMON?'':`<rect x="-10" y="-10" width="${W+20}" height="${Hh+20}" fill="#cfe3f0"/>`;
   const ring=r=>'M'+r.map(q=>P(q).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
-  MACOV.cn.forEach(r=>out+=`<path class="cnLand" d="${ring(r)}"/>`);
+  if(!GMON)MACOV.cn.forEach(r=>out+=`<path class="cnLand" d="${ring(r)}"/>`);
   const rk=areaReg(),det=rk&&setRegion(rk);
   if(!S.aarea){
-    MACOV.mac.forEach(r=>{const up=r.some(q=>q[1]>22.17),nm=up?'마카오 반도':'타이파·코타이';out+=`<path class="macLand${MOS.day===nm?' on':''}" d="${ring(r)}" style="cursor:pointer" onclick="abGo('마카오','마카오','${nm}')"/>`});
-    MBR.forEach(([n,a,b])=>{const A=P(a),B=P(b);out+=`<line class="bridge" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>`});
+    if(!GMON)MACOV.mac.forEach(r=>{const up=r.some(q=>q[1]>22.17),nm=up?'마카오 반도':'타이파·코타이';out+=`<path class="macLand${MOS.day===nm?' on':''}" d="${ring(r)}" style="cursor:pointer" onclick="abGo('마카오','마카오','${nm}')"/>`});
+    if(!GMON)MBR.forEach(([n,a,b])=>{const A=P(a),B=P(b);out+=`<line class="bridge" x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"/>`});
     const [bx,by]=P([113.5482,22.1755]);out+=`<text class="lbl nick" x="${bx+70}" y="${by}">🌉 대교 3개로 연결</text>`;
     [['마카오 반도','위 땅 · 마카오 반도','1일차',[113.546,22.205]],['타이파·코타이','아래 땅 · 타이파·코타이','2일차',[113.563,22.128]]].forEach(([k,l,d,c])=>{const [x,y]=P(c);
       out+=`<g style="cursor:pointer" onclick="abGo('마카오','마카오','${k}')"><text class="lbl big" x="${x}" y="${y}">${l}</text><text class="lbl nick" x="${x}" y="${y+18}">${d} 추천 · ${macAll(k).length}곳 ›</text></g>`});
     const mx=Math.max(...MO.map(krV));
     MO.filter(m=>!m.hotel||m.id===MOS.hotel).forEach(m=>{const [x,y]=P(m.pos);out+=`<g class="pin" transform="translate(${x},${y})" onclick="abGo('마카오','마카오','${m.dong}');spotOpen('${m.id}')">${MOS.kr!=='off'&&!m.hotel&&m.kt?`<circle class="krHalo" r="${(12+22*Math.sqrt(krV(m)/mx)).toFixed(1)}"/>`:''}<circle class="dot" r="11" fill="${m.hotel?'#2b2420':m.cat==='맛집'?'#ff6b4a':m.cat==='디저트'?'#e0a43a':'#7b6cf6'}"></circle><text y="4" style="font-size:11px">${m.emoji}</text>${m.yt?`<g class="ytTag sm"><rect x="${-(m.yt.who.length*6+38)}" y="-33" width="${m.yt.who.length*12+76}" height="18" rx="9"/><text y="-20">📺 ${esc(m.yt.who)} 다녀감</text></g>`:''}</g>`});
     out+=stayPins(P)+ovPinSVG(P);return out}
-  MACOV.mac.forEach(r=>out+=`<path class="macLand flat" d="${ring(r)}"/>`);if(det) out+=osmLayer(P);
+  if(!GMON){MACOV.mac.forEach(r=>out+=`<path class="macLand flat" d="${ring(r)}"/>`);if(det) out+=osmLayer(P);}
   // 그날 동선 (실제 길을 따라)
   const st=macStops(S.aarea);
   for(let i=1;i<st.length;i++){const A=byId[st[i-1].id],B=byId[st[i].id];let d='',x=0;
@@ -3396,18 +3431,18 @@ function macauSVG(P){let out=`<rect x="-10" y="-10" width="${W+20}" height="${Hh
   {const sm=S.abSel&&MO.find(m=>m.id===S.abSel&&m.dong===S.aarea&&!m.hotel);if(sm){const [x,y]=P(sm.pos);out+=pdBubble(x,y,sm.id)}}
   out+=stayPins(P)+ovPinSVG(P);return out}
 
-function packSVG(P){let out=`<rect x="-10" y="-10" width="${W+20}" height="${Hh+20}" fill="#cfe3f0"/>`;
-  const c=S.country,O=ABR[c],K=PK[c],fm=Math.min(2.1,Math.max(1,W/((typeof svg!=='undefined'&&svg.clientWidth)||W)*.8)),fs=n=>`font-size:calc(${(n*fm).toFixed(1)}px / var(--zs,1))`,ring=r=>'M'+r.map(q=>P(q).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
+function packSVG(P){let out=GMON?'':`<rect x="-10" y="-10" width="${W+20}" height="${Hh+20}" fill="#cfe3f0"/>`;
+  const c=S.country,O=ABR[c],K=PK[c],fm=GMON?1:Math.min(2.1,Math.max(1,W/((typeof svg!=='undefined'&&svg.clientWidth)||W)*.8)),fs=n=>`font-size:calc(${(n*fm).toFixed(1)}px / var(--zs,1))`,ring=r=>'M'+r.map(q=>P(q).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
   const land=K&&K.land&&(K.land[S.city||'']||K.land['']),rk=areaReg(),det=rk&&setRegion(rk);
   if(!K){out+=`<text class="lbl nick" x="${W/2}" y="${Hh/2}" style="font-size:14px">🗺 ${esc(c)} 지도 불러오는 중…</text>`;return out}
-  (land||[]).forEach(r=>out+=`<path class="macLand${S.aarea?' flat':''}" d="${ring(r)}"/>`);
-  if(!S.aarea)((K.labels||{})[S.city||'']||[]).forEach(([l,q])=>{const [x,y]=P(q);out+=`<text class="lbl nick" x="${x}" y="${y}" style="${fs(12)}">${esc(l)}</text>`});
+  if(!GMON)(land||[]).forEach(r=>out+=`<path class="macLand${S.aarea?' flat':''}" d="${ring(r)}"/>`);
+  if(!S.aarea&&!GMON)((K.labels||{})[S.city||'']||[]).forEach(([l,q])=>{const [x,y]=P(q);out+=`<text class="lbl nick" x="${x}" y="${y}" style="${fs(12)}">${esc(l)}</text>`});
   const tap=(k,v)=>k==='city'?`abGo('${c}','${v}')`:`abGo('${c}','${S.city}','${v}')`;
   if(!S.city){for(const [city,C] of Object.entries(O.cities)){const [x,y]=P(C.c),n=C.spots.length;
       out+=`<g style="cursor:pointer" onclick="${tap('city',city)}"><circle cx="${x}" cy="${y}" r="${(24*Math.min(fm,1.5)).toFixed(0)}" fill="rgba(255,138,104,.16)" stroke="#ff8a68" stroke-width="1.5" stroke-dasharray="4 3"/><text class="lbl big" x="${x}" y="${y-28*fm}" style="${fs(15)}">${esc(city)}</text><text class="lbl nick" x="${x}" y="${y+40*fm}" style="${fs(11)}">${n?`${n}곳 ›`:'둘러보기 ›'}</text></g>`}
     return out}
   const C=O.cities[S.city];
-  if(S.aarea){if(det)out+=osmLayer(P)}
+  if(S.aarea){if(det&&!GMON)out+=osmLayer(P)}
   else C.areas.forEach(a=>{const [x,y]=P(a.c),n=C.spots.filter(s=>s.area===a.n).length,b=a.bb?P([a.bb[2],a.bb[1]]):null,rr=b?Math.max(16,Math.min(46,(b[0]-x)*.9)):22;
       out+=`<g style="cursor:pointer" onclick="${tap('area',a.n)}"><circle cx="${x}" cy="${y}" r="${rr.toFixed(0)}" fill="rgba(255,138,104,.14)" stroke="#ff8a68" stroke-width="1.5" stroke-dasharray="4 3"/><text class="lbl big" x="${x}" y="${y-rr-5*fm}" style="${fs(12.5)}">${esc(a.n)}</text><text class="lbl nick" x="${x}" y="${y+rr+13*fm}" style="${fs(11)}">${n?`${n}곳 ›`:'›'}</text></g>`});
   const isSight=s=>s.sub==='구경거리'||(s.cur&&(s.cur.cat==='관광'||s.cur.cat==='쇼핑'));
