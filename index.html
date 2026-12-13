@@ -2911,14 +2911,14 @@ function regionPanel(){
   if(S.country==='마카오') return macauPanel();
   const O=ABR[S.country],K=O.pk&&PK[S.country];
   if(O.pk&&!K)return h+`<h2>${O.flag} ${S.country}</h2><div class="empty">🗺 ${esc(S.country)} 정보를 불러오는 중이에요…</div>`;
-  if(!S.city){h+=`<h2>${O.flag} ${S.country}</h2><p class="desc">${K?`한국인이 많이 가는 맛집·명소 ${(K.places||[]).length}곳을 동네별로 모았어요. 도시를 고르세요.`:'도시를 고르세요.'}</p>${K?evCarousel(S.country):''}`;
+  if(!S.city){h+=`<h2>${O.flag} ${S.country}</h2><p class="desc">${K?`한국인이 많이 가는 맛집·명소 ${(K.places||[]).length}곳을 동네별로 모았어요. 도시를 고르세요.`:'도시를 고르세요.'}</p>${K?evCarousel(S.country):''}${OV_FILE[S.country]&&S.country!=='마카오'?ovBox(S.country):''}`;
     for(const [city,C] of Object.entries(O.cities)) h+=`<button class="cityBtn" onclick="abGo('${S.country}','${city}')"><span><b>${city}</b><small class="meta" style="display:block">${C.areas.map(a=>a.n).join(' · ')}</small></span><span style="color:var(--accent);font-weight:800">${C.spots.length}곳 ›</span></button>`;
     if(K)h+=abInfoHTML(K);return h}
   const C=O.cities[S.city]; let L=C.spots.filter(s=>(!S.aarea||s.area===S.aarea)&&(S.mode==='전체'||s.mode===S.mode||s.mode==='현지 한국인 추천')&&abCatOK(s));
   if(K&&!S.abLoc)L=L.sort((a,b)=>(a.cur&&a.cur.sight?1:0)-(b.cur&&b.cur.sight?1:0));
   const SEL=K&&S.abSel?C.spots.find(s=>s.n===S.abSel):null;if(SEL)L=L.filter(s=>s!==SEL);
   if(S.abLoc) L=L.sort((a,b)=>hav(S.abLoc.pos,a.pos)-hav(S.abLoc.pos,b.pos));
-  h+=`<h2>${O.flag} ${S.city}${S.aarea?' · '+S.aarea:''}</h2>${K&&!SEL?evCarousel(S.country,S.city,S.aarea):''}${SEL?`<div class="selBox"><div class="selHd"><b>📍 고른 곳</b><span><button class="pdMore" onclick="pdOpen('${SEL.cur.id}')">📄 자세히 보기 ›</button><button onclick="S.abSel=null;drawMap();drawPanel()" aria-label="닫기">✕ 닫기</button></span></div>${abSpotRow(SEL,O)}</div>`:''}
+  h+=`<h2>${O.flag} ${S.city}${S.aarea?' · '+S.aarea:''}</h2>${K&&!SEL?evCarousel(S.country,S.city,S.aarea):''}${!SEL&&!S.aarea&&OV_FILE[S.country]&&S.country!=='마카오'?ovBox(S.country):''}${SEL?`<div class="selBox"><div class="selHd"><b>📍 고른 곳</b><span><button class="pdMore" onclick="pdOpen('${SEL.cur.id}')">📄 자세히 보기 ›</button><button onclick="S.abSel=null;drawMap();drawPanel()" aria-label="닫기">✕ 닫기</button></span></div>${abSpotRow(SEL,O)}</div>`:''}
     <div class="locBar" style="margin:8px 0 10px">📍 <b>${S.abLoc&&!S.abLoc.demo?'현재 위치':K?'내 위치':'데모 위치'}</b><span class="meta">${S.abLoc&&!S.abLoc.demo?'가까운 순으로 보여줘요':K?'현지에서 누르면 가까운 순으로 보여줘요':'실제 앱에서는 GPS로 계속 따라가요'}</span><button onclick="abLocate()">현재 위치</button></div>
     <div class="moodRow">${C.areas.map(a=>`<button class="chip ${S.aarea===a.n?'on':''}" onclick="abGo('${S.country}','${S.city}',${S.aarea===a.n?'null':`'${a.n}'`})">${a.n}</button>`).join('')}</div>${K?`<div class="moodRow">${ABCATS.map(([k,l])=>`<button class="chip ${(S.abCat||'전체')===k?'on':''}" onclick="S.abCat='${k}';S.abMore=20;drawMap();drawPanel()">${l}</button>`).join('')}</div>`:modeChips()}
     ${SEL?`<div class="sec" style="margin-top:12px">${S.aarea?esc(S.aarea):esc(S.city)}의 다른 곳</div>`:''}${(K?L.slice(0,S.abMore||20):L).map(s=>abSpotRow(s,O)).join('')||'<div class="empty">이 조건의 장소가 아직 없어요.</div>'}${K&&L.length>(S.abMore||20)?`<button class="btn" style="width:100%;margin-top:6px" onclick="S.abMore=(S.abMore||20)+20;drawPanel()">더 보기 (${L.length-(S.abMore||20)}곳 더)</button>`:''}
@@ -3410,7 +3410,7 @@ function packSVG(P){let out=`<rect x="-10" y="-10" width="${W+20}" height="${Hh+
   if(S.abLoc&&!S.abLoc.demo){const [x,y]=P(S.abLoc.pos);out+=`<circle class="meHalo" cx="${x}" cy="${y}" r="22"></circle><circle class="me" cx="${x}" cy="${y}" r="9"></circle>`}
   evList(c,S.city,S.aarea).forEach(e=>{if(!e.pos)return;const [x,y]=P(e.pos);out+=`<g class="evPin" transform="translate(${x},${y})" onclick="event.stopPropagation();evOpen('${e.id}')"><circle r="${S.aarea?16:12}"/><text y="${S.aarea?6:5}" style="font-size:${S.aarea?16:12}px">🎉</text>${S.aarea?`<text class="pl" y="31">${esc(e.title)}</text>`:''}</g>`});
   {const ss=S.abSel&&C.spots.find(s=>s.n===S.abSel&&s.cur);if(ss&&(!S.aarea||ss.area===S.aarea)){const [x,y]=P(ss.pos);out+=pdBubble(x,y,ss.cur.id)}}
-  return out+stayPins(P)}
+  return out+stayPins(P)+ovPinSVG(P)}
 function abInfoHTML(K){if(!K.info||!K.info.length)return '';const k='abInfo-'+S.country;
   return `<details class="abInfo"${fOpen(k)} ontoggle="foldSet('${k}',this.open)" style="margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff"><summary style="font-weight:800;cursor:pointer">🚇 ${esc(S.country)} 교통·꿀팁</summary>${K.info.map(x=>`<div style="display:flex;gap:8px;margin-top:8px"><span style="font-size:18px">${x.i}</span><div><b style="font-size:14px">${esc(x.t)}</b><div class="meta" style="color:#3b332d;line-height:1.5">${esc(x.d)}${x.h?' <span style="color:#b45309;font-weight:700">· 방문 전 확인</span>':''}</div></div></div>`).join('')}</details>`}
 const ABCATS=[['전체','전체'],['맛집','🍽 맛집'],['카페','☕ 카페·디저트'],['관광','🏛 관광'],['쇼핑','🛍 쇼핑']];
@@ -3787,41 +3787,45 @@ function vCards(d,L,EST){const t=dIso(d),out=[];
     if(f.depDate===t&&f.depTime){const a=apPlan(f,L,EST);out.push({t:hm2m(f.depTime),late:a.late,h:apLineHTML(f,a)+`<div class="vCard fl" style="margin-top:4px"><span>✈</span><div style="flex:1"><b>${esc(f.depTime)}</b> 출발 · ${nm}${f.arrTime?` <span class="meta">${f.arrDate&&f.arrDate!==t?ymd(new Date(f.arrDate+'T00:00:00'))+' ':''}${esc(f.arrTime)} 도착</span>`:''}${f.memo?`<div class="meta">${esc(f.memo)}</div>`:''}</div></div>`})}});
   return out.sort((a,b)=>a.t-b.t)}
 /* Overture Maps 장소 (무료 공개 데이터 · ov-macau.json) — 검색할 때만 불러와요 */
-let OV=null,OVL=null;
-function ovLoad(){if(OV||OVL)return OVL;OVL=fetch('ov-macau.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{OV=j;const t=navTab();if(t==='tripPlan')renderTripPlan()}).catch(()=>{OV={p:[],fail:1}});return OVL}
+let OV=null,OVL=null,OVCUR='마카오';const OVD={},OVLD={},OV_FILE={'마카오':'ov-macau.json','홍콩':'ov-hk.json'};
+function ovUse(c){if(!OV_FILE[c]||c===OVCUR)return;OVCUR=c;OV=OVD[c]||null;OVL=OVLD[c]||null;OVS={q:'',res:[]}}
+function ovLoad(){if(OV||OVL)return OVL;const c=OVCUR;OVL=OVLD[c]=fetch(OV_FILE[c]).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{j.p.forEach(x=>{x[5]=ovNorm(x[0]);x[6]=ovNorm(x[2])});OVD[c]=j;if(OVCUR===c)OV=j;const t=navTab();if(t==='tripPlan'&&c==='마카오')renderTripPlan()}).catch(()=>{const f={p:[],fail:1};if(OVCUR===c)OV=f;delete OVLD[c]});return OVL}
 const ovNorm=s=>String(s||'').toLowerCase().replace(/[\s'’·\-.]/g,'');
 function ovFind(q,cat,n){if(!OV||!OV.p)return [];const k=ovNorm(q);if(k.length<2)return [];const r=[];
   for(const x of OV.p){if(cat&&x[1]!==cat)continue;if(ovNorm(x[0]).includes(k)||ovNorm(x[2]).includes(k)){r.push(x);if(r.length>=(n||6))break}}return r}
-const OV_KO={'세나도':'senado','세나도광장':'senado','성바울':'paul','성바울성당':'são paulo','바울':'paul','베네시안':'venetian','갤럭시':'galaxy','리스보아':'lisboa','그랜드리스보아':'grand lisboa','런더너':'londoner','파리지앵':'parisian','파리지엥':'parisian','윈':'wynn','윈팰리스':'wynn palace','스튜디오시티':'studio city','쉐라톤':'sheraton','콘래드':'conrad','리츠칼튼':'ritz','반얀트리':'banyan','엠지엠':'mgm','시티오브드림':'city of dreams','모르페우스':'morpheus','리오':'rio','마카오타워':'macau tower','타워':'tower','아마':'a-ma','아마사원':'a-ma','펠리시다데':'felicidade','쿤하':'cunha','관야가':'cunha','몬테':'monte','기아':'guia','에그타르트':'egg tart|蛋撻|café e nata|pastel de nata|lord stow','에그타르트집':'egg tart|蛋撻|café e nata|pastel de nata|lord stow','타르트':'tart|蛋撻|café e nata','로드스토우':'stow','마가렛':'margaret','육포':'jerky|肉乾|肉脯','젤라또':'gelato','아이스크림':'ice cream|gelato|雪糕','딤섬':'dim sum|dimsum|點心','국수':'noodle|麵','완탕':'wonton|雲吞','죽':'congee|粥','커피':'coffee|咖啡','스타벅스':'starbucks','맥도날드':'mcdonald','박물관':'museum|博物館','성당':'church|igreja|教堂','교회':'church|教堂','사원':'temple|廟','공원':'park|公園','시장':'market|街市','카지노':'casino','광장':'square','쇼핑몰':'mall','호텔':'hotel','공항':'airport','페리':'ferry','터미널':'terminal','희성':'hee sung','로드':'road'};
+const OV_KO={'세나도':'senado','세나도광장':'senado','성바울':'paul','성바울성당':'são paulo','바울':'paul','베네시안':'venetian','갤럭시':'galaxy','리스보아':'lisboa','그랜드리스보아':'grand lisboa','런더너':'londoner','파리지앵':'parisian','파리지엥':'parisian','윈':'wynn','윈팰리스':'wynn palace','스튜디오시티':'studio city','쉐라톤':'sheraton','콘래드':'conrad','리츠칼튼':'ritz','반얀트리':'banyan','엠지엠':'mgm','시티오브드림':'city of dreams','모르페우스':'morpheus','리오':'rio','마카오타워':'macau tower','타워':'tower','아마':'a-ma','아마사원':'a-ma','펠리시다데':'felicidade','쿤하':'cunha','관야가':'cunha','몬테':'monte','기아':'guia','에그타르트':'egg tart|蛋撻|café e nata|pastel de nata|lord stow','에그타르트집':'egg tart|蛋撻|café e nata|pastel de nata|lord stow','타르트':'tart|蛋撻|café e nata','로드스토우':'stow','마가렛':'margaret','육포':'jerky|肉乾|肉脯','젤라또':'gelato','아이스크림':'ice cream|gelato|雪糕','딤섬':'dim sum|dimsum|點心','국수':'noodle|麵','완탕':'wonton|雲吞','죽':'congee|粥','커피':'coffee|咖啡','스타벅스':'starbucks','맥도날드':'mcdonald','박물관':'museum|博物館','성당':'church|igreja|教堂','교회':'church|教堂','사원':'temple|廟','공원':'park|公園','시장':'market|街市','카지노':'casino','광장':'square','쇼핑몰':'mall','호텔':'hotel','공항':'airport','페리':'ferry','터미널':'terminal','희성':'hee sung','로드':'road','침사추이':'tsim sha tsui|尖沙咀','센트럴':'central|中環','몽콕':'mong kok|旺角','완차이':'wan chai|灣仔','코즈웨이베이':'causeway bay|銅鑼灣','성완':'sheung wan|上環','삼수이포':'sham shui po|深水埗','피크':'peak','빅토리아피크':'peak','스타페리':'star ferry','완탕면':'wonton|雲吞','밀크티':'milk tea|奶茶','차찬텡':'cafe|茶餐廳','거위구이':'goose|燒鵝','홍콩':'hong kong','디즈니':'disney','오션파크':'ocean park','란타우':'lantau','스탠리':'stanley','템플':'temple street','야시장':'night market|夜市','루프탑':'rooftop','바':'bar'};
 const OV_CATW={'맛집':'맛집','식당':'맛집','밥집':'맛집','음식점':'맛집','카페':'카페','디저트':'디저트','빵집':'디저트','술집':'술집','바':'술집','펍':'술집','관광':'관광','관광지':'관광','명소':'관광','쇼핑':'쇼핑','숙소':'숙소','호텔':'숙소','약국':'편의','병원':'편의'};
 const OV_AREA={'타이파':[22.145,22.17],'코타이':[22.125,22.15],'콜로안':[22.0,22.128],'아래땅':[22.0,22.17],'반도':[22.17,22.3],'위땅':[22.17,22.3],'마카오반도':[22.17,22.3]};
 const OV_CAT_KO={'맛집':'맛집','카페':'카페','디저트':'디저트·간식','술집':'술집','관광':'관광','쇼핑':'쇼핑','숙소':'숙소','편의':'약국·병원'};
 function ovQuery(q){const tok=q.trim().split(/\s+/).filter(Boolean);let cat=null,area=null;const terms=[];
-  tok.forEach(t=>{const k=t.replace(/\s/g,'');if(OV_CATW[k]&&!OV_KO[k]){cat=OV_CATW[k];return}if(OV_AREA[k]){area=OV_AREA[k];return}
+  tok.forEach(t=>{const k=t.replace(/\s/g,'');if(OV_CATW[k]&&!OV_KO[k]){cat=OV_CATW[k];return}if(OVCUR==='마카오'&&OV_AREA[k]){area=OV_AREA[k];return}if(OVCUR!=='마카오'&&tok.length>1){const A=ovAreas().find(a=>a.n.replace(/[\s·]/g,'').includes(k)&&k.length>=2);if(A){area=A.bb;return}}
     if(OV_KO[k]){if(k==='호텔'){cat='숙소';return}terms.push(OV_KO[k]);return}
     const hit=Object.keys(OV_KO).find(a=>a.length>=2&&k.startsWith(a));terms.push(hit?OV_KO[hit]:t)});
   return {cat,area,terms}}
 function ovSearch(q,n){if(!OV||!OV.p)return [];const Q=ovQuery(q);const T=Q.terms.map(t=>t.split('|').map(ovNorm).filter(a=>a.length>=1).join('|')).filter(t=>t.replace(/\|/g,'').length>=2);
   if(!T.length&&!Q.cat)return [];const out=[];
-  for(const x of OV.p){if(Q.cat&&x[1]!==Q.cat)continue;if(Q.area&&(x[4]<Q.area[0]||x[4]>Q.area[1]))continue;
-    const nm=ovNorm(x[0]),ad=ovNorm(x[2]);let sc=0,ok=true;for(const t of T){const A=t.split('|');if(A.some(a=>nm.includes(a)))sc+=A.some(a=>nm.startsWith(a))?3:2;else if(A.some(a=>ad.includes(a)))sc+=1;else{ok=false;break}}
+  for(const x of OV.p){if(Q.cat&&x[1]!==Q.cat)continue;if(Q.area&&(Q.area.length===4?(x[3]<Q.area[0]||x[3]>Q.area[2]||x[4]<Q.area[1]||x[4]>Q.area[3]):(x[4]<Q.area[0]||x[4]>Q.area[1])))continue;
+    const nm=x[5]!=null?x[5]:ovNorm(x[0]),ad=x[6]!=null?x[6]:ovNorm(x[2]);let sc=0,ok=true;for(const t of T){const A=t.split('|');if(A.some(a=>nm.includes(a)))sc+=A.some(a=>nm.startsWith(a))?3:2;else if(A.some(a=>ad.includes(a)))sc+=1;else{ok=false;break}}
     if(ok)out.push([sc,x])}
   return out.sort((a,b)=>b[0]-a[0]).slice(0,n||8).map(o=>o[1])}
 let OVS={q:'',res:[]};
-function ovBox(){return `<div class="ovBox"><b>🔍 마카오 장소 찾기</b> <span class="meta">${OV&&OV.p?OV.p.length.toLocaleString():'5천여'}곳 · 한글로 찾아도 돼요</span>
-  <div class="in" style="margin-top:6px"><input class="ovQ" value="${esc(OVS.q)}" placeholder="예: 에그타르트, 타이파 카페, 세나도, 쉐라톤" oninput="ovType(this)" onfocus="ovLoad()" aria-label="마카오 장소 검색"></div>
-  <div class="ovHint">${['에그타르트','타이파 카페','딤섬','박물관','성당','쇼핑몰','약국'].map(w=>`<button onclick="ovSet(this,'${w}')">${w}</button>`).join('')}</div>
+const OV_UI={'마카오':{n:'5천여',ph:'예: 에그타르트, 타이파 카페, 세나도, 쉐라톤',hint:['에그타르트','타이파 카페','딤섬','박물관','성당','쇼핑몰','약국'],eg:'Senado, Galaxy, Nata'},'홍콩':{n:'4만 6천여',ph:'예: 완탕면, 침사추이 카페, 딤섬, 피크',hint:['딤섬','완탕면','밀크티','침사추이 카페','몽콕 맛집','루프탑 바','약국'],eg:'Wonton, Dim Sum, Peak'}};
+function ovAreas(){const O=ABR[OVCUR];if(!O||!O.cities)return [];return Object.values(O.cities).flatMap(C=>C.areas||[]).filter(a=>a.bb)}
+function ovWhere(x){if(OVCUR==='마카오')return x[4]>22.17?'위 땅':'아래 땅';const A=ovAreas().find(a=>x[3]>=a.bb[0]&&x[3]<=a.bb[2]&&x[4]>=a.bb[1]&&x[4]<=a.bb[3]);return A?A.n:OVCUR}
+function ovBox(c){if(c)ovUse(c);const U=OV_UI[OVCUR];return `<div class="ovBox" data-c="${OVCUR}"><b>🔍 ${OVCUR} 장소 찾기</b> <span class="meta">${OV&&OV.p?OV.p.length.toLocaleString():U.n}곳 · 한글로 찾아도 돼요</span>
+  <div class="in" style="margin-top:6px"><input class="ovQ" value="${esc(OVS.q)}" placeholder="${U.ph}" oninput="ovUse(this.closest('.ovBox').dataset.c);ovType(this)" onfocus="ovUse(this.closest('.ovBox').dataset.c);ovLoad()" aria-label="${OVCUR} 장소 검색"></div>
+  <div class="ovHint">${U.hint.map(w=>`<button onclick="ovSet(this,'${w}')">${w}</button>`).join('')}</div>
   <div class="ovRes">${ovResHTML()}</div></div>`}
 function ovResHTML(){const q=OVS.q.trim();if(q.length<2)return '';if(!OV)return '<div class="meta">장소 불러오는 중…</div>';if(OV.fail)return '<div class="meta">장소 목록을 못 불러왔어요. 잠시 뒤 다시 해 보세요.</div>';
-  const R=OVS.res=ovSearch(q,8);if(!R.length)return `<div class="meta" style="padding:6px 0">"${esc(q)}"(으)로는 못 찾았어요. 영어 이름으로도 찾아보세요 (예: Senado, Galaxy, Nata)</div>`;
-  return R.map((x,i)=>`<div class="ovIt"><span class="ic">${OV_IC[x[1]]||'📍'}</span><div style="flex:1;min-width:0"><b>${esc(x[0])}</b><div class="meta">${OV_CAT_KO[x[1]]||x[1]} · ${x[4]>22.17?'위 땅':'아래 땅'}${x[2]?' · '+esc(x[2]):''}</div></div>
-    <div style="display:flex;flex-direction:column;gap:4px"><button class="btn" onclick="ovMap(${i})">🗺 지도</button><button class="btn pri" onclick="ovCart(${i})">＋ 코스</button></div></div>`).join('')+`<div class="meta" style="text-align:right;margin-top:4px">장소 데이터: Overture Maps Foundation · 영업시간은 가기 전에 확인하세요</div>`}
+  const R=OVS.res=ovSearch(q,8);if(!R.length)return `<div class="meta" style="padding:6px 0">"${esc(q)}"(으)로는 못 찾았어요. 영어 이름으로도 찾아보세요 (예: ${OV_UI[OVCUR].eg})</div>`;
+  return R.map((x,i)=>`<div class="ovIt"><span class="ic">${OV_IC[x[1]]||'📍'}</span><div style="flex:1;min-width:0"><b>${esc(x[0])}</b><div class="meta">${OV_CAT_KO[x[1]]||x[1]} · ${esc(ovWhere(x))}${x[2]?' · '+esc(x[2]):''}</div></div>
+    <div style="display:flex;flex-direction:column;gap:4px"><button class="btn" onclick="ovMap(${i})">🗺 지도</button>${OVCUR==='마카오'?`<button class="btn pri" onclick="ovCart(${i})">＋ 코스</button>`:''}</div></div>`).join('')+`<div class="meta" style="text-align:right;margin-top:4px">장소 데이터: Overture Maps Foundation · 영업시간은 가기 전에 확인하세요</div>`}
 function ovType(inp){OVS.q=inp.value;const box=inp.closest('.ovBox').querySelector('.ovRes');if(!OV){ovLoad().then(()=>{box.innerHTML=ovResHTML()})}clearTimeout(window._ovt);window._ovt=setTimeout(()=>{box.innerHTML=ovResHTML()},150)}
 function ovSet(btn,w){const inp=btn.closest('.ovBox').querySelector('.ovQ');inp.value=w;ovType(inp);inp.focus()}
 function ovReg(x){const ex=TRIP.custom.find(c=>c.ov&&c.name===x[0].slice(0,40));if(ex)return ex.id;const c={id:'ov-'+Date.now().toString(36),name:x[0].slice(0,40),addr:x[2],note:'Overture 장소',pos:[x[3],x[4]],ov:1};
   TRIP.custom.push(c);regCustom(c);byId[c.id].emoji=OV_IC[x[1]]||'📍';byId[c.id].cat=x[1];tSave();return c.id}
 function ovCart(i){const x=OVS.res[i];if(!x)return;const id=ovReg(x);if(!cart().includes(id)){cart().push(id);tSave()}toast(`코스에 담았어요 (${cart().length}곳) · 일정 만들기는 둘러보기 아래 🧺에서`);if(navTab()==='tripHome')renderTripHome()}
-function ovMap(i){const x=OVS.res[i];if(!x)return;MOS.ovPin={pos:[x[3],x[4]],name:x[0],ic:OV_IC[x[1]]||'📍'};switchTab('mapView');abGo('마카오','마카오',x[4]>22.17?'마카오 반도':'타이파·코타이');
+function ovMap(i){const x=OVS.res[i];if(!x)return;MOS.ovPin={pos:[x[3],x[4]],name:x[0],ic:OV_IC[x[1]]||'📍'};switchTab('mapView');if(OVCUR==='마카오')abGo('마카오','마카오',x[4]>22.17?'마카오 반도':'타이파·코타이');else{const w=ovWhere(x);abGo(OVCUR,null,w!==OVCUR?w:null)}
   setTimeout(()=>{if(typeof zoomTo==='function')try{zoomTo(x[3],x[4])}catch(e){}},200);toast(x[0].slice(0,30)+' 위치예요')}
 function ovPinSVG(P){const o=MOS.ovPin;if(!o)return '';const [px,py]=P(o.pos);return `<g class="pin ovPin" transform="translate(${px},${py})"><circle r="15" fill="#e11d48" stroke="#fff" stroke-width="3"/><text y="5" style="font-size:13px">${o.ic}</text><text class="pl" y="33">${esc(o.name.slice(0,22))}</text></g>`}
 const OV_IC={'맛집':'🍽','카페':'☕','디저트':'🍦','술집':'🍸','관광':'🏛','쇼핑':'🛍','숙소':'🏨','편의':'💊'};
@@ -3945,7 +3949,7 @@ function renderTripHome(){setTimeout(()=>thWatch(document.getElementById('tripHo
   if(S.country!=='마카오'){el.innerHTML=`<h2>✈ 어디로 떠나세요?</h2><p class="desc">일정을 만들지 않아도 도시 정보를 바로 볼 수 있어요.</p><div class="cityGrid">${Object.keys(ABR).map(c=>`<button onclick="abGo('${c}');${c==='마카오'?"renderTripHome()":"switchTab('mapView')"}">${ABR[c].flag} ${c}<small>${Object.keys(ABR[c].cities).join(' · ')}${c==='마카오'?' · 일정·가계부 준비됨':''}</small></button>`).join('')}</div>`;return}
   const dd=dday();
   el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">🇲🇴 마카오</h2><button class="btn pri" onclick="switchTab('tripPlan')">📅 내 일정 (${TRIP.plan.flat().filter(x=>byId[x.id]&&!byId[x.id].hotel).length}곳)</button></div>
-  ${ovBox()}
+  ${ovBox('마카오')}
   ${tripStrip()}
   <details class="study"${fOpen('study')} ontoggle="foldSet('study',this.open)"><summary>📚 마카오 3분 공부 <span class="meta" style="font-weight:500">땅 · 돈 · 교통 · 말 · 시간</span></summary><ul>
    <li><b>땅:</b> 위 땅(마카오 반도)은 옛 시가지·성당, 아래 땅(타이파·코타이)은 리조트·먹자골목. 대교로 이어져 있어서 하루씩 나눠 다니면 편해요.</li>
@@ -4392,7 +4396,7 @@ function krCard(m){const p=byId[m.id],rc=reelsFor({type:'place',id:m.id}).length
    ${GD[m.id]?`<div class="gdOne" onclick="gdOpen('${m.id}')">📖 <b>3분 가이드</b> · ${esc(GD[m.id].one)} <span>읽기 ›</span></div>`:''}
    <div class="acts" style="margin-top:10px"><button class="btn pri" onclick="${rc?`openReels({type:'place',id:'${m.id}',name:'${esc(m.name)}'})`:`toast('아직 릴스가 없어요')`}">▶ 릴스 ${rc}</button><a class="btn" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${g[1]},${g[0]}&travelmode=walking">🧭 구글 길찾기</a><button class="btn" onclick="abGo('마카오','마카오','${m.dong}');S.abSel='${m.id}';drawPanel()">📍 지도</button><button class="btn" onclick="toggleSave('${m.id}');drawPanel()">${saved.has(m.id)?'♥':'♡'}</button></div></div>`}
 function macauPanel(){if(!S.aarea)return macHome();const day=S.aarea;MOS.day=day;const pd=planFor(day);
-  let h=`<h2>🇲🇴 마카오</h2><p class="desc">위 땅(마카오 반도)과 아래 땅(타이파·코타이)은 대교로 이어져 있어요. 하루씩 나눠 다니면 왔다 갔다 할 일이 없어요.</p>${ovBox()}
+  let h=`<h2>🇲🇴 마카오</h2><p class="desc">위 땅(마카오 반도)과 아래 땅(타이파·코타이)은 대교로 이어져 있어요. 하루씩 나눠 다니면 왔다 갔다 할 일이 없어요.</p>${ovBox('마카오')}
   <div class="meetIn" style="margin:8px 0"><span class="meta">🏨 숙소</span><select onchange="MOS.hotel=this.value;for(const k in LEGC)delete LEGC[k];drawMap();drawPanel()">${MO_HOTELS.map(([id,n])=>`<option value="${id}"${id===MOS.hotel?' selected':''}>${n}</option>`).join('')}</select></div>
   <div class="dayTabs">${[['마카오 반도','1일차 · 위 땅','마카오 반도 · 걸어서'],['타이파·코타이','2일차 · 아래 땅','타이파·코타이 · 대교 건너']].map(([k,a,b])=>`<button class="${day===k?'on':''}" onclick="abGo('마카오','마카오','${k}')"><b>${a}</b><small>${b} · ${macAll(k).length}곳</small></button>`).join('')}</div>`;
   const r=macDay(day),st=macStops(day),hasH=byId[MOS.hotel].dong===day;
