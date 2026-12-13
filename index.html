@@ -787,6 +787,7 @@ nav.tabs .homeBtn{color:#3b6cff;border:1px solid #c9d7ff;background:#fff}
 .bGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:10px}
 .ytBand{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(90deg,#fff1c2,#ffe08a);border:1px solid #f2c94c;cursor:pointer}.ytBand .ytL{flex:1;min-width:0;display:flex;flex-direction:column}.ytBand .ytL b{font-size:13.5px}.ytBand .ytL span{font-size:12.5px;color:#5b4a1d;margin-top:2px}.ytBand .ytGo{background:#e11d2a;color:#fff;font-weight:800;font-size:13px;border-radius:10px;padding:7px 10px;text-align:center;white-space:nowrap}.ytBand .ytGo small{display:block;font-size:10.5px;font-weight:600;opacity:.85}.ytBand.sm{margin:6px 0 2px;padding:8px 10px}
 #ytBox{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}#ytBox.on{display:flex}.ytSheet{width:min(640px,100%);background:#fff;border-radius:18px 18px 0 0;padding:14px 14px 18px;animation:selIn .2s ease-out}@media(min-width:700px){#ytBox{align-items:center}.ytSheet{border-radius:18px}}.ytHd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}.ytHd .spX{position:static}.ytFrame{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.ytFrame>div,.ytFrame iframe{position:absolute;inset:0;width:100%;height:100%}.ytWait{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px}.ytCtl{display:flex;align-items:center;gap:10px;margin-top:10px}.ytCtl .btn{min-width:48px}.ytBar{flex:1;height:8px;border-radius:4px;background:#eee;cursor:pointer;position:relative;overflow:hidden}.ytBar i{position:absolute;left:0;top:0;bottom:0;width:0;background:#e11d2a;border-radius:4px}
+svg#map g.srcT,svg#map g.srcB,svg#map g.srcP{cursor:pointer;filter:drop-shadow(0 2px 3px rgba(0,0,0,.2))}
 svg#map g.ytTag rect{fill:#e11d2a;stroke:#fff;stroke-width:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}svg#map g.ytTag text{fill:#fff;font-size:12.5px;font-weight:800;text-anchor:middle}svg#map g.ytTag.sm text{font-size:10.5px}svg#map g.ytTag{animation:ytPop 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}@keyframes ytPop{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 #pdBox{position:fixed;inset:0;z-index:8500;background:rgba(0,0,0,.35);display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}#pdBox.on{display:block}
 .pdPage{max-width:560px;margin:0 auto;background:#fff;min-height:100%;position:relative;animation:pdIn .22s ease-out}@keyframes pdIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
@@ -803,6 +804,11 @@ svg#map g.ytTag rect{fill:#e11d2a;stroke:#fff;stroke-width:2;filter:drop-shadow(
 .pdBar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #eee;z-index:8600}.pdSq{width:58px;border:1px solid #e5e0da;border-radius:14px;background:#fff;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:inherit}.pdSq small{font-size:10.5px;color:#666}.pdMain{flex:1;font-size:16px;border-radius:14px;padding:14px;background:#14b8a6!important;border-color:#14b8a6!important}
 svg#map g.pdBub{cursor:pointer;animation:pdPop .25s ease-out;transform-box:fill-box}@keyframes pdPop{from{opacity:0}to{opacity:1}}
 .selHd .pdMore{color:var(--accent);margin-right:10px}
+.evWrap{margin:6px 0 10px}.evHd{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.evHd b{font-size:16px}.evCar{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.evCard{flex:none;width:250px;border:none;padding:0;background:#1f1a17;border-radius:18px;overflow:hidden;text-align:left;cursor:pointer;scroll-snap-align:start}.evPic{position:relative;height:180px}.evPic::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.7))}
+.evKind{position:absolute;left:10px;top:10px;z-index:1;background:rgba(40,40,40,.8);color:#fff;font-size:12px;font-weight:700;border-radius:8px;padding:4px 9px}.evSt{position:absolute;right:10px;top:10px;z-index:1;font-size:11.5px;font-weight:800;border-radius:8px;padding:4px 8px;color:#fff;background:#16a34a}.evSt.soon{background:#2563eb}.evSt.plan{background:#b45309}
+.evT{position:absolute;left:12px;right:12px;bottom:10px;z-index:1;color:#fff;font-size:17px;line-height:1.3}.evPic .pcr{display:none}.evBox{background:#fff;margin:0 8px 8px;border-radius:12px;padding:8px 12px;display:flex;flex-direction:column}.evBox span{font-size:12.5px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.evBox b{font-size:17px;margin-top:2px}
+svg#map g.evPin{cursor:pointer}svg#map g.evPin circle{fill:#7c3aed;stroke:#fff;stroke-width:2.5}svg#map g.evPin text{text-anchor:middle}
 .selBox{background:#fff4ef;border:2px solid var(--accent);border-radius:16px;padding:8px 8px 2px;margin-bottom:4px;animation:selIn .22s ease-out}.selBox .regRow{border:none!important;margin:0;background:transparent}.selHd{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 6px}.selHd button{font-size:13px;color:var(--sub);font-weight:700}@keyframes selIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .bCard{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;display:flex;flex-direction:column}.bCard.in{border:2px solid #3b6cff}
 .bCard .pic.ph span{display:none}.bCard .pic .pcr{position:absolute;right:6px;bottom:30px;font-size:9.5px;font-weight:600;color:#fff;background:rgba(0,0,0,.45);border-radius:5px;padding:1px 5px;max-width:85%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:1}
@@ -2900,14 +2906,14 @@ function regionPanel(){
   if(S.country==='마카오') return macauPanel();
   const O=ABR[S.country],K=O.pk&&PK[S.country];
   if(O.pk&&!K)return h+`<h2>${O.flag} ${S.country}</h2><div class="empty">🗺 ${esc(S.country)} 정보를 불러오는 중이에요…</div>`;
-  if(!S.city){h+=`<h2>${O.flag} ${S.country}</h2><p class="desc">${K?`한국인이 많이 가는 맛집·명소 ${(K.places||[]).length}곳을 동네별로 모았어요. 도시를 고르세요.`:'도시를 고르세요.'}</p>`;
+  if(!S.city){h+=`<h2>${O.flag} ${S.country}</h2><p class="desc">${K?`한국인이 많이 가는 맛집·명소 ${(K.places||[]).length}곳을 동네별로 모았어요. 도시를 고르세요.`:'도시를 고르세요.'}</p>${K?evCarousel(S.country):''}`;
     for(const [city,C] of Object.entries(O.cities)) h+=`<button class="cityBtn" onclick="abGo('${S.country}','${city}')"><span><b>${city}</b><small class="meta" style="display:block">${C.areas.map(a=>a.n).join(' · ')}</small></span><span style="color:var(--accent);font-weight:800">${C.spots.length}곳 ›</span></button>`;
     if(K)h+=abInfoHTML(K);return h}
   const C=O.cities[S.city]; let L=C.spots.filter(s=>(!S.aarea||s.area===S.aarea)&&(S.mode==='전체'||s.mode===S.mode||s.mode==='현지 한국인 추천')&&abCatOK(s));
   if(K&&!S.abLoc)L=L.sort((a,b)=>(a.cur&&a.cur.sight?1:0)-(b.cur&&b.cur.sight?1:0));
   const SEL=K&&S.abSel?C.spots.find(s=>s.n===S.abSel):null;if(SEL)L=L.filter(s=>s!==SEL);
   if(S.abLoc) L=L.sort((a,b)=>hav(S.abLoc.pos,a.pos)-hav(S.abLoc.pos,b.pos));
-  h+=`<h2>${O.flag} ${S.city}${S.aarea?' · '+S.aarea:''}</h2>${SEL?`<div class="selBox"><div class="selHd"><b>📍 고른 곳</b><span><button class="pdMore" onclick="pdOpen('${SEL.cur.id}')">📄 자세히 보기 ›</button><button onclick="S.abSel=null;drawMap();drawPanel()" aria-label="닫기">✕ 닫기</button></span></div>${abSpotRow(SEL,O)}</div>`:''}
+  h+=`<h2>${O.flag} ${S.city}${S.aarea?' · '+S.aarea:''}</h2>${K&&!SEL?evCarousel(S.country,S.city,S.aarea):''}${SEL?`<div class="selBox"><div class="selHd"><b>📍 고른 곳</b><span><button class="pdMore" onclick="pdOpen('${SEL.cur.id}')">📄 자세히 보기 ›</button><button onclick="S.abSel=null;drawMap();drawPanel()" aria-label="닫기">✕ 닫기</button></span></div>${abSpotRow(SEL,O)}</div>`:''}
     <div class="locBar" style="margin:8px 0 10px">📍 <b>${S.abLoc&&!S.abLoc.demo?'현재 위치':K?'내 위치':'데모 위치'}</b><span class="meta">${S.abLoc&&!S.abLoc.demo?'가까운 순으로 보여줘요':K?'현지에서 누르면 가까운 순으로 보여줘요':'실제 앱에서는 GPS로 계속 따라가요'}</span><button onclick="abLocate()">현재 위치</button></div>
     <div class="moodRow">${C.areas.map(a=>`<button class="chip ${S.aarea===a.n?'on':''}" onclick="abGo('${S.country}','${S.city}',${S.aarea===a.n?'null':`'${a.n}'`})">${a.n}</button>`).join('')}</div>${K?`<div class="moodRow">${ABCATS.map(([k,l])=>`<button class="chip ${(S.abCat||'전체')===k?'on':''}" onclick="S.abCat='${k}';S.abMore=20;drawMap();drawPanel()">${l}</button>`).join('')}</div>`:modeChips()}
     ${SEL?`<div class="sec" style="margin-top:12px">${S.aarea?esc(S.aarea):esc(S.city)}의 다른 곳</div>`:''}${(K?L.slice(0,S.abMore||20):L).map(s=>abSpotRow(s,O)).join('')||'<div class="empty">이 조건의 장소가 아직 없어요.</div>'}${K&&L.length>(S.abMore||20)?`<button class="btn" style="width:100%;margin-top:6px" onclick="S.abMore=(S.abMore||20)+20;drawPanel()">더 보기 (${L.length-(S.abMore||20)}곳 더)</button>`:''}
@@ -3376,7 +3382,7 @@ function macauSVG(P){let out=`<rect x="-10" y="-10" width="${W+20}" height="${Hh
     out+=`<path class="dayRoute${x?' x':''}" d="${d}"/>`}
   const mx=Math.max(...MO.filter(m=>m.dong===S.aarea).map(krV),1);
   MO.filter(m=>m.dong===S.aarea||m.id===MOS.hotel).forEach(m=>{const [x,y]=P(m.pos),k=st.findIndex(s=>s.id===m.id),sel=S.abSel===m.id,v=krV(m),on=MOS.kr!=='off'&&!m.hotel&&m.dong===S.aarea&&!!m.kt;
-    out+=`<g class="pin ${sel?'sel':''}${k<0&&!m.hotel?' offR':''}" data-id="${m.id}" transform="translate(${x},${y})" onclick="spotOpen('${m.id}')">${on?`<circle class="krHalo" r="${(16+18*Math.sqrt(v/mx)).toFixed(1)}"/><g class="krN"><rect x="-24" y="-40" width="48" height="17" rx="8.5"/><text y="-27.5">🇰🇷 ${v>=1000?(v/1000).toFixed(1)+'천':v}</text></g>`:''}<circle class="dot" r="${sel?17:14}" fill="${m.hotel?'#2b2420':m.cat==='맛집'?'#ff6b4a':m.cat==='디저트'?'#e0a43a':'#7b6cf6'}"></circle><text y="5">${m.emoji}</text>${m.yt&&!sel?`<g class="ytTag"><rect x="${-(m.yt.who.length*7+48)}" y="${sel?-50:-46}" width="${m.yt.who.length*14+96}" height="24" rx="12"/><text y="${sel?-33:-29}">📺 ${esc(m.yt.who)} 다녀간 곳</text></g>`:''}${k>=0&&!m.hotel?`<g class="stopN"><circle cx="13" cy="-13" r="9"/><text x="13" y="-9" style="font-size:11px">${k}</text></g>`:''}<text class="pl" y="31">${esc(m.name.split(' (')[0])}</text></g>`});
+    out+=`<g class="pin ${sel?'sel':''}${k<0&&!m.hotel?' offR':''}" data-id="${m.id}" transform="translate(${x},${y})" onclick="spotOpen('${m.id}')">${on?`<circle class="krHalo" r="${(16+18*Math.sqrt(v/mx)).toFixed(1)}"/><g class="krN"><rect x="-24" y="-40" width="48" height="17" rx="8.5"/><text y="-27.5">🇰🇷 ${v>=1000?(v/1000).toFixed(1)+'천':v}</text></g>`:''}<circle class="dot" r="${sel?17:14}" fill="${m.hotel?'#2b2420':m.cat==='맛집'?'#ff6b4a':m.cat==='디저트'?'#e0a43a':'#7b6cf6'}"></circle><text y="5">${m.emoji}</text>${(m.yt||m.ig)&&!sel?srcTag(m,sel):''}${k>=0&&!m.hotel?`<g class="stopN"><circle cx="13" cy="-13" r="9"/><text x="13" y="-9" style="font-size:11px">${k}</text></g>`:''}<text class="pl" y="31">${esc(m.name.split(' (')[0])}</text></g>`});
   {const sm=S.abSel&&MO.find(m=>m.id===S.abSel&&m.dong===S.aarea&&!m.hotel);if(sm){const [x,y]=P(sm.pos);out+=pdBubble(x,y,sm.id)}}
   out+=stayPins(P)+ovPinSVG(P);return out}
 
@@ -3397,6 +3403,7 @@ function packSVG(P){let out=`<rect x="-10" y="-10" width="${W+20}" height="${Hh+
   const SP=C.spots.filter(s=>(!S.aarea||s.area===S.aarea)&&abCatOK(s));(S.aarea||SP.length<=24?SP:SP.filter(s=>S.abSel===s.n)).forEach(s=>{const [x,y]=P(s.pos),sel=S.abSel===s.n,id=s.cur?s.cur.id:'';
     out+=`<g class="pin ${sel?'sel':''}${s.cur?' curPin':''}" ${id?`data-id="${id}"`:''} transform="translate(${x},${y})" onclick="${id?`curSel('${id}')`:`S.abSel='${esc(s.n)}';drawMap();drawPanel()`}"><circle class="dot" r="${sel?17:S.aarea?14:11}" fill="${s.sub==='카페'?'#c58b5a':s.sub==='술집'?'#d64f7a':s.sub==='구경거리'?'#7b6cf6':'#ff6b4a'}"></circle><text y="5" style="${S.aarea||sel?'':'font-size:11px'}">${s.e}</text>${S.aarea||sel?`<text class="pl" y="${sel?32:29}">${esc(s.n)}</text>`:''}</g>`});
   if(S.abLoc&&!S.abLoc.demo){const [x,y]=P(S.abLoc.pos);out+=`<circle class="meHalo" cx="${x}" cy="${y}" r="22"></circle><circle class="me" cx="${x}" cy="${y}" r="9"></circle>`}
+  evList(c,S.city,S.aarea).forEach(e=>{if(!e.pos)return;const [x,y]=P(e.pos);out+=`<g class="evPin" transform="translate(${x},${y})" onclick="event.stopPropagation();evOpen('${e.id}')"><circle r="${S.aarea?16:12}"/><text y="${S.aarea?6:5}" style="font-size:${S.aarea?16:12}px">🎉</text>${S.aarea?`<text class="pl" y="31">${esc(e.title)}</text>`:''}</g>`});
   {const ss=S.abSel&&C.spots.find(s=>s.n===S.abSel&&s.cur);if(ss&&(!S.aarea||ss.area===S.aarea)){const [x,y]=P(ss.pos);out+=pdBubble(x,y,ss.cur.id)}}
   return out+stayPins(P)}
 function abInfoHTML(K){if(!K.info||!K.info.length)return '';const k='abInfo-'+S.country;
@@ -3436,6 +3443,33 @@ function spotSlides(m){const sl=reelsFor({type:'place',id:m.id}).map(r=>({bg:r.b
   if(m.mn)sl.push({bg,em:'🍽️',who:m.yt?`📺 ${m.yt.who} 영상에 나온 메뉴`:'🇰🇷 한국인이 많이 시키는 메뉴',cap:m.mn.join(' · ')});
   m.tips.slice(0,2).forEach(tp=>sl.push({bg,em:m.emoji,who:m.yt?'💡 알아두면 좋아요':'💡 한국인 꿀팁',cap:tp}));
   return sl}
+/* 🎉 지금 열리는 행사 — 나라 묶음(pk)의 events. 끝난 행사는 자동으로 빠지고, 발표 전 일정은 '예정'으로 */
+function evToday(c){try{return new Intl.DateTimeFormat('sv-SE',{timeZone:CTZ[c]||'Asia/Seoul'}).format(new Date())}catch(e){return todayStr()}}
+function evList(c,city,area){const K=PK[c];if(!K||!K.events)return [];const td=evToday(c);
+  return K.events.filter(e=>e.end>=td&&(!city||!e.city||e.city===city)&&(!area||!e.area||e.area===area)).sort((a,b)=>a.start.localeCompare(b.start))}
+const evMD=s=>{const [,m,d]=s.split('-');return (+m)+'.'+(+d)};
+function evState(e,c){const td=evToday(c);if(e.start<=td)return {t:'진행 중',k:'on'};const n=Math.round((new Date(e.start)-new Date(td))/864e5);return {t:e.status==='예정'?`예정 · D-${n}`:`D-${n}`,k:e.status==='예정'?'plan':'soon'}}
+function evImg(e){if(e.img&&GD[e.img])return {uri:GD[e.img].img,by:'위키미디어 공용'};const c=e.gid&&PHC[e.gid];if(c&&c.list&&c.list.length)return {uri:c.list[0].uri,by:'Google 지도'};const th=e.gid&&TH[e.gid];if(th&&th.uri)return {uri:th.uri,by:'Google 지도'};return null}
+function evCarousel(c,city,area){const L=evList(c,city,area);if(!L.length)return '';
+  return `<div class="evWrap"><div class="evHd"><b>🎉 지금 열리는 ${esc(c)} 행사</b><span class="meta">진행 중이거나 곧 시작해요</span></div><div class="evCar">${L.map(e=>{const im=evImg(e),st=evState(e,c);
+    return `<button class="evCard" onclick="evOpen('${e.id}')"><div class="evPic" ${!im&&e.gid?`data-gid="${e.gid}"`:''} style="background:${im?`#2b2420 url('${esc(im.uri)}') center/cover no-repeat`:'linear-gradient(160deg,#1e3a8a,#7c3aed)'}"><span class="evKind">${esc(e.kind)}</span><span class="evSt ${st.k}">${st.t}</span><b class="evT">${esc(e.title)}</b></div><div class="evBox"><span>${esc(e.where.split(' (')[0])}${e.free?' · 무료':''}</span><b>${evMD(e.start)}${e.end!==e.start?' ~ '+evMD(e.end):''}</b></div></button>`}).join('')}</div></div>`}
+function evFind(id){for(const [c,K] of Object.entries(PK))for(const e of (K.events||[]))if(e.id===id)return [c,e];return [null,null]}
+function evOpen(id){const [c,e]=evFind(id);if(!e)return;PD={id:null,ev:id};let el=document.getElementById('pdBox');if(!el){el=document.createElement('div');el.id='pdBox';document.body.appendChild(el)}
+  el.classList.add('on');el.scrollTop=0;evRender();if(e.gid&&!evImg(e)&&typeof curPhAll==='function'&&!PHC[e.gid])curPhAll(e.gid).then(()=>{if(PD.ev===id)evRender()})}
+function evRender(){const el=document.getElementById('pdBox');if(!el||!PD.ev)return;const [c,e]=evFind(PD.ev);if(!e)return;const im=evImg(e),st=evState(e,c),g=e.pos;
+  const P={id:e.id,pos:e.pos,country:c};
+  el.innerHTML=`<div class="pdPage"><div class="pdHero" style="background:${im?`#2b2420 url('${esc(im.uri)}') center/cover no-repeat`:'linear-gradient(160deg,#1e3a8a,#7c3aed)'}"><button class="pdBack" onclick="pdClose()" aria-label="뒤로">‹</button>${im?`<span class="pdBy">📷 ${esc(im.by)}</span>`:''}
+     <div class="pdTitle"><span class="pdYt" style="background:#7c3aed">🎉 ${esc(e.kind)}</span> <span class="pdYt evSt ${st.k}" style="position:static">${st.t}</span><h2>${esc(e.title)}</h2><div>${esc(e.local||'')}</div></div></div>
+   <div class="pdRows"><div class="pdRow"><span class="pdI">📅</span><span class="pdT"><b>${e.start.replace(/-/g,'.')}${e.end!==e.start?' ~ '+e.end.replace(/-/g,'.'):''}</b>${e.status==='예정'?'<div class="meta" style="color:#b45309">올해 일정은 공식 발표 전이에요 · 방문 전 확인</div>':''}</span></div>
+     <div class="pdRow"><span class="pdI">📍</span><span class="pdT">${esc(e.where)}</span>${g?`<button class="pdA" onclick="evMap('${e.id}')">지도 보기</button>`:''}</div>
+     ${e.free?'<div class="pdRow"><span class="pdI">🎟</span><span class="pdT">무료</span></div>':''}</div>
+   <div class="pdSec"><div class="pdSh"><b>📝 행사 소개</b></div><div style="font-size:14.5px;line-height:1.65">${e.desc.map(x=>`<p style="margin:0 0 6px">${esc(x)}</p>`).join('')}</div>
+     ${e.tips&&e.tips.length?`<ul class="pdTips">${e.tips.map(x=>`<li>${esc(x.t)}${x.heard?' <span style="color:#b45309;font-weight:700">· 방문 전 확인</span>':''}</li>`).join('')}</ul>`:''}</div>
+   <div class="pdSec"><div class="pdSh"><b>🔗 공식 정보</b></div>${e.src.map(s=>`<div style="margin:4px 0"><a href="${esc(s.u)}" target="_blank" rel="noopener" style="color:#2563eb">${esc(s.n)} ›</a></div>`).join('')}<div class="meta" style="margin-top:6px">동네픽이 공식 발표를 보고 정리했어요. 일정은 바뀔 수 있어요.</div></div>
+   ${g?pdNear(P):''}<div style="height:90px"></div></div>
+   <div class="pdBar">${g?`<a class="pdSq" href="https://www.google.com/maps/dir/?api=1&destination=${g[1]},${g[0]}&travelmode=transit" target="_blank" rel="noopener">🧭<small>길찾기</small></a>`:''}<a class="btn pri pdMain" style="text-align:center;text-decoration:none" href="${esc(e.src[0].u)}" target="_blank" rel="noopener">공식 페이지 보기</a></div>`;
+  if(typeof thWatch==='function')thWatch(el)}
+function evMap(id){const [c,e]=evFind(id);pdClose();if(!e)return;switchTab('mapView');abGo(c,e.city,e.area)}
 /* 📄 장소 상세 화면 — 사진 → 영업시간·주소·전화·웹사이트(구글) → 동네픽 정보(사장님이 넣은 그대로) → 주변 관광·식당/카페·쇼핑 */
 let PD={id:null};
 function pdGet(id){const m=MO.find(x=>x.id===id);if(m)return {id,name:m.name.split(' (')[0],full:m.name,emoji:m.emoji,cat:m.cat,sub:m.sub,pos:m.pos,gid:m.gid,address:m.where||'',country:'마카오',area:m.dong,src:'mo',m};
@@ -3490,7 +3524,7 @@ function pdRender(){const el=document.getElementById('pdBox');if(!el||!PD.id)ret
    <div class="pdBar"><a class="pdSq" href="https://www.google.com/maps/dir/?api=1&destination=${g[1]},${g[0]}&travelmode=transit" target="_blank" rel="noopener" title="길찾기">🧭<small>길찾기</small></a><button class="pdSq" onclick="toggleSave('${P.id}');pdRender()">${sv?'♥':'♡'}<small>저장</small></button>
      ${P.src==='mo'?`<button class="btn pri pdMain" onclick="cartToggle('${P.id}');pdRender()">${inC?'✓ 코스에 담았어요':'＋ 내 코스에 넣기'}</button>`:`<button class="btn pri pdMain" onclick="rvOpen('${P.id}')">📸 방문 후기 보기·쓰기</button>`}</div>`;
   el.scrollTop=top;if(typeof thWatch==='function')thWatch(el)}
-function pdClose(){PD={id:null};const el=document.getElementById('pdBox');if(el){el.classList.remove('on');el.innerHTML=''}}
+function pdClose(){PD={id:null,ev:null};const el=document.getElementById('pdBox');if(el){el.classList.remove('on');el.innerHTML=''}}
 function pdCopy(s){try{navigator.clipboard.writeText(s);toast('주소를 복사했어요')}catch(e){toast('복사하지 못했어요')}}
 function pdMap(id){const P=pdGet(id);pdClose();if(!P)return;switchTab('mapView');if(P.src==='mo'){abGo('마카오','마카오',P.area);setTimeout(()=>spotOpen(id),160)}else{abGo(P.country,P.city,P.area);curSel(id)}}
 /* 지도에서 고른 곳: 동그란 사진 말풍선 + "사진 보기" */
@@ -3499,6 +3533,17 @@ function pdBubble(x,y,id){const P=pdGet(id);if(!P)return '';const ph=pdPhoto(P),
    <g transform="translate(0,${R+60})"><rect x="-48" y="-15" width="96" height="30" rx="8" fill="#14b8a6"/><text y="5" style="fill:#fff;font-size:13px;font-weight:800;text-anchor:middle">사진 보기 ›</text></g></g>`}
 function pdBubbleDOM(id){svg.querySelector('g.pdBub')?.remove();const pin=svg.querySelector(`g.pin[data-id="${id}"]`);if(!pin)return;const m=/translate\(([-\d.]+),\s*([-\d.]+)\)/.exec(pin.getAttribute('transform')||'');if(!m)return;
   pin.parentNode.insertAdjacentHTML('beforeend',pdBubble(+m[1],+m[2],id))}
+/* 출처 표시(유튜브·인스타 공식 아이콘). PINSTYLE: A 꼬리표형 · B 핀 자체형 · C 배지형.
+   유튜브 아이콘은 누르면 그 장면(유튜브 플레이어)이 열려야 하고, 색·모양을 바꾸지 않고 화면 높이 24px 이상 */
+let PINSTYLE='A';
+const ICON={yt:{src:'ic/yt.png',w:1255,h:1075,box:[214,248,1041,827]},ig:{src:'ic/ig.png',w:96,h:96,box:[0,0,96,96]}};
+function icImg(k,hVis,x,y){const I=ICON[k],bw=I.box[2]-I.box[0],bh=I.box[3]-I.box[1],s=hVis/bh,W=I.w*s,H=I.h*s,ox=x-(I.box[0]+bw/2)*s,oy=y-(I.box[1]+bh/2)*s;
+  return `<image href="${I.src}" x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${W.toFixed(1)}" height="${H.toFixed(1)}"/>`}
+function srcInfo(m){if(m.yt)return {k:'yt',t:`${m.yt.who} 다녀감`,go:`ytOpen('${m.id}')`};if(m.ig)return {k:'ig',t:`${m.ig.acc} 소개`,go:`window.open('${esc(m.ig.url)}','_blank','noopener')`};return null}
+function srcTag(m,sel){const s=srcInfo(m);if(!s)return '';const tw=s.t.length*12.5+44;
+  if(PINSTYLE==='C')return `<g class="srcB" onclick="event.stopPropagation();${s.go}"><circle cx="15" cy="-15" r="15" fill="#fff" stroke="#ddd" stroke-width="1"/>${icImg(s.k,s.k==='yt'?14:20,15,-15)}</g>`;
+  if(PINSTYLE==='B')return `<g class="srcP" onclick="event.stopPropagation();${s.go}"><circle r="21" fill="#fff" stroke="${s.k==='yt'?'#FF0033':'#d62976'}" stroke-width="2.5"/>${icImg(s.k,s.k==='yt'?16:24,0,0)}<g transform="translate(0,40)"><rect x="${-tw/2+10}" y="-11" width="${tw-20}" height="20" rx="10" fill="#fff" stroke="#e5e5e5"/><text y="4" style="font-size:11.5px;font-weight:800;text-anchor:middle;fill:#222">${esc(s.t)}</text></g></g>`;
+  return `<g class="srcT" onclick="event.stopPropagation();${s.go}" transform="translate(0,-44)"><rect x="${-tw/2}" y="-15" width="${tw}" height="30" rx="15" fill="#fff" stroke="#e5e5e5" stroke-width="1"/>${icImg(s.k,s.k==='yt'?14:20,-tw/2+20,0)}<text x="${-tw/2+36}" y="5" style="font-size:13px;font-weight:800;fill:#222;text-anchor:start">${esc(s.t)}</text></g>`}
 /* 📺 유튜브에 나온 곳 — 남의 영상은 공식 플레이어로, 그 가게 장면(s~e초)만 틀어요. 내려받거나 잘라 올리지 않아요 */
 const ytT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function ytBand(m,sm){const y=m.yt;return `<div class="ytBand${sm?' sm':''}" onclick="event.stopPropagation();ytOpen('${m.id}')"><div class="ytL"><b>📺 유튜브에 나온 곳</b><span>${esc(y.who)} 채널 「${esc(y.ch)}」 ${esc(y.ep||'')}에서 다녀갔어요</span></div><div class="ytGo">▶ 그 장면 보기<small>${ytT(y.e-y.s)}</small></div></div>`}
