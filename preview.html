@@ -1006,6 +1006,13 @@ svg#map.rgFocus .shape{transition:opacity .4s;opacity:.25}svg#map.rgFocus .shape
 .rgHero:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.62))}.rgHero>div{position:relative}.rgHero h2{color:#fff;margin:0;font-size:22px}
 .tCr{font-size:10.5px;color:var(--muted,#889);margin:0 0 8px}.tCr a{color:inherit}
 @media (prefers-reduced-motion: reduce){.rgIntro{display:none}}
+.goBox{border-top:1px dashed #cfdde6;padding-top:8px}.goSw{display:flex;gap:6px;margin:6px 0}.goSw button{flex:1;display:flex;flex-direction:column;align-items:flex-start;border:1px solid #d6e2ea;background:#fff;border-radius:10px;padding:7px 9px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;text-align:left}.goSw button small{font-weight:500;color:#778;font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.goSw button.on{border-color:#0f766e;background:#ecfdf5}
+.goHome input{flex:1;min-width:0;border:1px solid #d6e2ea;border-radius:8px;padding:7px 9px;font:inherit}.goHome label{font-size:12px;color:#556}.goPick{display:flex;flex-direction:column;width:100%;text-align:left;border:0;border-top:1px solid #eef2f5;background:none;padding:7px 2px;font:inherit;cursor:pointer}.goPick small{color:#889;font-size:11px}
+.goSum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0;background:#fff;border-radius:10px;padding:8px}.goSum small{display:block;font-size:11px;color:#778}.goSum b{font-size:20px}.goSum b.lv{color:#2f6b2f}
+.goAlt{display:flex;gap:6px;overflow-x:auto;margin:6px 0}.goAlt button{flex:none;display:flex;flex-direction:column;border:1px solid #d6e2ea;background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}.goAlt button small{font-weight:500;font-size:10.5px;color:#778}.goAlt button.on{border-color:#0f766e;background:#ecfdf5}
+.goTl{list-style:none;margin:6px 0;padding:0 0 0 12px;border-left:2px solid #cfe3ea;display:flex;flex-direction:column;gap:7px;font-size:13px}.goTl li{position:relative}.goTl li:before{content:'';position:absolute;left:-18px;top:6px;width:9px;height:9px;border-radius:50%;background:#0e7490}.goTl li.w{color:#667;font-size:12px}.goTl li.w:before{background:#cbd5e1}
+.goLn{display:inline-block;background:#e0f2fe;color:#075985;border-radius:6px;padding:0 6px;font-weight:800;font-size:12px}
+
 .aaRow{border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px;margin:6px 0;background:#fff}.aaH{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.aaH b{font-size:13px}
 .aaSt{flex:none;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px}.aaSt.ok{background:#dcfce7;color:#166534}.aaSt.no{background:#fee2e2;color:#991b1b}.aaRow code{font-size:11px}
 
@@ -3640,6 +3647,7 @@ function airHTML(id){const A=AIR[id];if(!A)return `<button class="btn airBtn" on
        <div class="meta">지금 기준이에요(1분마다 갱신). 출국하는 날 공항 가기 전에 다시 눌러 보세요.</div></div>`}}
   if(D.imm&&!D.imm.error){const x=(D.imm.arrivals||[])[0];if(x)h+=`<div class="airRow"><b>🛂 입국장 ${esc(x.term)} ${esc(x.hall)}게이트 쪽 대기</b> 내국인 ${x.kor}명 · 외국인 ${x.fgn}명</div>`}
   if(D.kac&&!D.kac.error){const x=(D.kac.airports||[]).find(a=>a.ap===A.from);if(x)h+=`<div class="airRow"><b>🚶 ${esc(A.from)} 국내선 지금 혼잡도</b> <span class="airLv l${x.n}">${esc(x.all||'-')}</span><div class="meta">체크인→신분확인 ${esc(x.checkin||'-')} · 신분확인→보안검색 ${esc(x.id||'-')} · 보안검색→탑승 ${esc(x.sec||'-')} (${esc(x.time)} 기준)</div></div>`}
+  h+=goHTML(id);
   h+=`<div class="meta" style="font-size:11px">출처: ${[...new Set(Object.values(D).map(v=>v&&v.src).filter(Boolean))].map(esc).join('·')} 공공데이터 · 공항 사정으로 바뀔 수 있어요 <button class="linkBtn" onclick="airLoad('${id}')">새로고침</button></div></div>`;return h}
 
 /* ===================== 관리자: 항공편·공항 API (연결 상태·신청 링크·호출량·오류) ===================== */
@@ -3664,6 +3672,56 @@ function aadmHTML(){const S=AADM.st;let h=`<div style="margin-top:14px"><b>✈ �
     <div class="meta">${s?`마지막 테스트 ${t(s.tested_at)}: ${esc(s.msg||'')}${s.ok_at?` · 마지막 성공 ${t(s.ok_at)}`:''}`:''} · <a href="${esc(a.link)}" target="_blank" rel="noopener">공공데이터포털 명세·활용신청 ↗</a></div></div>`}).join('');
   h+=`<div style="margin-top:10px"><b>최근 오류</b></div>${(S.errors||[]).length?S.errors.map(e=>`<div class="meta">${t(e.at)} · ${esc(e.src)} · ${esc(e.msg)}</div>`).join(''):'<div class="meta">없어요</div>'}<div class="meta">같은 조회 저장분 ${S.cached}개 (같은 항공편은 1~2분 안에 다시 부르지 않아요)</div>`;
   h+=`<div style="margin-top:10px"><b>다음에 필요한 것</b></div>${AADM_NEXT.map(([a,b])=>`<div class="meta">• <b>${a}</b> — ${b}</div>`).join('')}`;return h}
+
+/* ===================== 출국 당일: 집(또는 지금 위치) → 공항, 한 번에 가는 길 우선 ===================== */
+const AP_TERM={ICN_T1:[126.4510,37.4492,'인천공항 제1여객터미널'],ICN_T2:[126.4334,37.4689,'인천공항 제2여객터미널'],GMP:[126.8034,37.5596,'김포공항']};
+const GO={};// 항공편 id → {from:'home'|'here', busy, data, err, pick}
+function homeGet(){return store.get('homePlace',null)}
+const kHM=iso=>{if(!iso)return '';const d=new Date(iso);return d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Seoul'})};
+function goDest(id){const A=AIR[id],f=FL().find(x=>x.id===id);const from=airAp(f.from);
+  if(from==='ICN'){const t=A&&A.data&&A.data.dep&&A.data.dep.flights&&A.data.dep.flights[0]&&A.data.dep.flights[0].term||'';return t.startsWith('T2')?AP_TERM.ICN_T2:AP_TERM.ICN_T1}
+  if(AP_TERM[from])return AP_TERM[from];const a=AP[from];return a?[a[1][0],a[1][1],a[0]]:null}
+function goTarget(f){const P=PR(),before=f.type==='dom'?P.domBefore:P.intlBefore;if(!f.depDate||!f.depTime)return null;const dep=new Date(`${f.depDate}T${f.depTime}:00+09:00`);return {dep,before,by:new Date(+dep-before*60e3)}}
+async function goRun(id,from){const f=FL().find(x=>x.id===id),G=GO[id]=Object.assign(GO[id]||{},{from,busy:1,err:'',data:null,pick:0});airPaint(id);
+  const T=goTarget(f),dest=goDest(id);if(!T||!dest){G.busy=0;G.err='항공편 출발 날짜·시간과 출발 공항이 있어야 계산할 수 있어요';airPaint(id);return}
+  if(+T.by<Date.now()){G.busy=0;G.err='이미 지난 시간이라 길찾기를 할 수 없어요';airPaint(id);return}
+  if(+T.by-Date.now()>95*864e5){G.busy=0;G.err='출발 95일 안쪽부터 실제 시간표로 길을 찾을 수 있어요';airPaint(id);return}
+  let pos=null;
+  if(from==='home'){const h=homeGet();if(!h){G.busy=0;G.setHome=1;airPaint(id);return}pos=h.pos}
+  else{try{pos=await new Promise((ok,no)=>{if(!navigator.geolocation)return no();navigator.geolocation.getCurrentPosition(p=>ok([p.coords.longitude,p.coords.latitude]),no,{timeout:8000,maximumAge:120000})})}catch(e){G.busy=0;G.err='지금 위치를 쓸 수 없어요. 우리집으로 계산해 보세요';airPaint(id);return}}
+  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);const r=await fetch(ROUTE_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({from:pos,to:[dest[0],dest[1]],arriveBy:T.by.toISOString()}),signal:ac.signal});clearTimeout(tm);
+    const j=await r.json().catch(()=>({}));if(!r.ok)G.err=j.error==='rate_limited'?'오늘 길찾기 한도가 찼어요. 내일 다시 해 주세요':'길을 찾지 못했어요';else if(j.none)G.err='도착 목표 시간까지 대중교통으로 가는 길이 없어요(첫차 전일 수 있어요). 택시·공항버스 첫차를 확인해 주세요';else{G.data=j;G.dest=dest;G.T=T}}catch(e){G.err='길찾기 서버에 닿지 않아요'}
+  G.busy=0;airPaint(id)}
+let GOHQ={q:'',res:null,busy:0};
+async function goHomeFind(id){const q=GOHQ.q.trim();if(q.length<2)return;GOHQ.busy=1;airPaint(id);
+  try{const r=await fetch(PLACE_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q,lat:37.5665,lng:126.978})});const j=await r.json();GOHQ.res=(j.places||[]).slice(0,5)}catch(e){GOHQ.res=[]}GOHQ.busy=0;airPaint(id)}
+function goHomePick(id,i){const p=GOHQ.res[i];if(!p)return;store.set('homePlace',{name:p.name,pos:p.pos});GOHQ={q:'',res:null,busy:0};const G=GO[id];if(G)G.setHome=0;toast('우리집을 저장했어요 (이 기기에만)');goRun(id,'home')}
+function goHomeClear(id){store.set('homePlace',null);if(GO[id])GO[id].setHome=1;airPaint(id)}
+const goVeh=v=>/SUBWAY|RAIL|TRAIN|TRAM/.test(v)?'🚇':/BUS/.test(v)?'🚌':'🚆';
+function goHTML(id){const f=FL().find(x=>x.id===id);if(!f)return '';const from=airAp(f.from);if(!(from==='ICN'||AIR_KAC.includes(from)))return '';
+  const G=GO[id]||{},h0=homeGet(),T=goTarget(f);
+  let h=`<div class="airRow goBox"><b>🏠 공항까지 가는 길</b>${T?`<div class="meta">${f.type==='dom'?'국내선':'국제선'} 출발 ${kHM(T.dep)} · 공항 도착 목표 <b>${kHM(T.by)}</b> (출발 ${T.before}분 전 · ⚙️ 공항 시간 설정에서 바꿀 수 있어요)</div>`:''}
+   <div class="goSw"><button class="${G.from==='home'?'on':''}" onclick="goRun('${id}','home')">🏠 우리집${h0?`<small>${esc(h0.name)}</small>`:'<small>처음 한 번 설정</small>'}</button><button class="${G.from==='here'?'on':''}" onclick="goRun('${id}','here')">📍 지금 위치<small>위치 허용 필요</small></button></div>`;
+  if(G.setHome)h+=`<div class="goHome"><label>우리집 주소나 가까운 건물·역 이름</label><div style="display:flex;gap:6px"><input value="${esc(GOHQ.q)}" placeholder="예: 마곡나루역, ○○아파트" oninput="GOHQ.q=this.value" onkeydown="if(event.key==='Enter')goHomeFind('${id}')"><button class="btn pri" onclick="goHomeFind('${id}')">${GOHQ.busy?'찾는 중…':'찾기'}</button></div>
+     ${GOHQ.res?GOHQ.res.map((p,i)=>`<button class="goPick" onclick="goHomePick('${id}',${i})"><b>${esc(p.name)}</b><small>${esc(p.address||'')}</small></button>`).join('')||'<div class="meta">못 찾았어요. 다른 이름으로 해 보세요</div>':''}
+     <div class="meta">이 기기에만 저장돼요(서버에 안 보냄). 정확한 동·호수는 넣지 마세요.</div></div>`;
+  if(G.busy)h+='<div class="meta">가장 편한 길을 찾는 중…</div>';
+  if(G.err)h+=`<div class="meta" style="color:#b4410e">${esc(G.err)}</div>`;
+  const D=G.data;if(D){const O=(D.options||[D]),o=O[G.pick||0]||O[0];
+    h+=`<div class="goSum"><div><small>집에서 나갈 시간</small><b class="lv">${kHM(o.leave)||'-'}</b></div><div><small>공항 도착 예상</small><b>${kHM(o.arrive)||'-'}</b></div><div><small>걸리는 시간</small><b>${o.min}분</b></div></div>
+     <div class="meta">${o.transfers?`갈아타기 ${o.transfers}번`:'<b style="color:#0f766e">한 번에 가요 (갈아타기 없음)</b>'} · 걷기 ${o.walk}분</div>
+     ${O.length>1?`<div class="goAlt">${O.map((x,i)=>`<button class="${i===(G.pick||0)?'on':''}" onclick="GO['${id}'].pick=${i};airPaint('${id}')">${i===0?'⭐ 추천':'다른 길'} ${x.min}분<small>${x.transfers?'갈아타기 '+x.transfers+'번':'한 번에'} · ${kHM(x.leave)} 출발</small></button>`).join('')}</div>`:''}
+     <ol class="goTl"><li><b>${kHM(o.leave)}</b> ${G.from==='home'?'집':'지금 위치'}에서 출발</li>
+      ${o.steps.map(s=>s.mode==='WALK'?`<li class="w">🚶 걷기 ${s.min}분${s.m?` (${s.m>=1000?(s.m/1000).toFixed(1)+'km':s.m+'m'})`:''}</li>`:`<li>${goVeh(s.vehicle)} <b>${kHM(s.dep)}</b> ${esc(s.from)}에서 <span class="goLn">${esc(s.line)}</span> 타기${s.headsign?` <small>(${esc(s.headsign)} 방면)</small>`:''}<div class="meta">${s.stops?s.stops+'개 정거장 · ':''}${s.min}분 → <b>${kHM(s.arr)}</b> ${esc(s.to)} 내리기</div></li>`).join('')}
+      <li><b>${kHM(o.arrive)}</b> ${esc(G.dest[2])} 도착</li>${goAirportSteps(id,f,G.T)}</ol>
+     <div class="meta" style="font-size:11px">길·시간표: Google 지도(대중교통) · 요금은 Google이 한국 요금을 주지 않아 표시하지 않아요 · 공항 도착 목표는 동네픽 계산(항공사 권장: 국제선 최소 2시간, 국내선 최소 1시간 전)</div>`}
+  return h+'</div>'}
+function goAirportSteps(id,f,T){const A=AIR[id],x=A&&A.data&&A.data.dep&&A.data.dep.flights&&A.data.dep.flights[0];let h='';
+  h+=`<li>🧳 체크인·짐 맡기기${x&&x.chkin?` <span class="goLn">카운터 ${esc(x.chkin)}</span>`:''}<div class="meta">체크인 마감은 항공사마다 달라요(보통 ${f.type==='dom'?'국내선 출발 30분 전':'국제선 출발 50~60분 전'}). 내 항공사 안내를 꼭 확인하세요</div></li>`;
+  const hall=A&&A.data&&A.data.hall&&!A.data.hall.error&&A.data.hall.halls;
+  if(hall&&x&&x.term){const L=hall.filter(z=>z.term===x.term.slice(0,2)&&(z.people>0||z.hours)).sort((a,b)=>a.people-b.people);if(L[0])h+=`<li>🛂 보안검색·출국심사 <span class="goLn">지금 가장 한산: ${esc(airHall(L[0].gate))} ${L[0].people}명</span><div class="meta">당일 공항에서 다시 확인하세요(1분마다 바뀌어요)</div></li>`}
+  else h+=`<li>🛂 보안검색${f.type==='dom'?'':'·출국심사'}</li>`;
+  h+=`<li>🚪 탑승구로 이동${x&&x.gate?` <span class="goLn">게이트 ${esc(x.gate)}</span>`:''}</li><li><b>${kHM(T.dep)}</b> ✈ ${esc(f.no)} 출발</li>`;return h}
 
 function gmWant(){return (MS.solo||S.level==='abroad'&&!!S.country)&&!GMFAIL&&!!window.fetch}
 function gmReady(){return !!(GM&&GMOV)}
