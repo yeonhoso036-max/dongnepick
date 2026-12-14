@@ -1006,6 +1006,20 @@ svg#map.rgFocus .shape{transition:opacity .4s;opacity:.25}svg#map.rgFocus .shape
 .rgHero:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.62))}.rgHero>div{position:relative}.rgHero h2{color:#fff;margin:0;font-size:22px}
 .tCr{font-size:10.5px;color:var(--muted,#889);margin:0 0 8px}.tCr a{color:inherit}
 @media (prefers-reduced-motion: reduce){.rgIntro{display:none}}
+svg#map text.np{pointer-events:none}svg#map .shape.sgg.ctx{fill:#efe6db;opacity:.7}svg#map .shape.sgg.ctx:hover{fill:#f3cdb9!important}svg#map .shape.sgg.me{fill:#fff6ec;stroke:#e39a7b;stroke-width:2;cursor:default}svg#map .shape.sgg.me:hover{fill:#fff6ec!important}
+svg#map .tp{cursor:pointer}svg#map .tpg{transform:scale(calc(1 / var(--zs,1)))}
+svg#map .tp circle{r:4.2px;stroke:#fff;stroke-width:1.4px;transition:r .15s}
+svg#map .tp use{display:none;pointer-events:none}
+svg#map.z2 .tp circle{r:9px;stroke-width:1.8px}svg#map.z2 .tp use{display:block}
+svg#map .tp.k0 circle{fill:#7c5cff}svg#map .tp.k1 circle{fill:#a35bd6}svg#map .tp.k2 circle{fill:#12a594}svg#map .tp.k3 circle{fill:#ff6b4a}svg#map .tp.k4 circle{fill:#2f6fde}svg#map .tp.k5 circle{fill:#0e9fb8}svg#map .tp.k6 circle{fill:#e5a000}
+svg#map .tp:hover circle,svg#map .tp.sel circle{r:7px;stroke:#2b2420;stroke-width:2px}svg#map.z2 .tp:hover circle,svg#map.z2 .tp.sel circle{r:12px}
+svg#map .tp:hover use,svg#map .tp.sel use{display:block}
+svg#map .tpl{display:none;font-size:calc(10.5px / var(--zs,1));text-anchor:middle;fill:#3a312b;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:calc(3px / var(--zs,1));pointer-events:none}
+
+#sggLeg{position:absolute;left:12px;right:12px;top:128px;display:flex;gap:6px;overflow-x:auto;z-index:5;scrollbar-width:none}
+#sggLeg button{flex:none;display:flex;align-items:center;gap:5px;font:inherit;font-size:12.5px;font-weight:800;padding:6px 11px;border-radius:999px;border:1px solid #e6dccf;background:rgba(255,255,255,.95);color:#3a312b;box-shadow:0 2px 6px rgba(0,0,0,.08);cursor:pointer}
+#sggLeg button.on{background:#2b2420;color:#fff;border-color:#2b2420}#sggLeg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+
 </style>
 </head>
 <body>
@@ -1447,7 +1461,7 @@ const W=800,Hh=640;
 const svg=document.getElementById('map');
 svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
 
-function go(level,gu=null,area=null){mvTop();msSoloEnd();if(typeof TOUR!=='undefined')TOUR.view=null;
+function go(level,gu=null,area=null){mvTop();msSoloEnd();if(typeof TOUR!=='undefined')TOUR.view=null;S.sgg=null;
   if(level!=='near') S.near=null;
   S.level=level;S.gu=gu;S.area=area;S.sel=null;S.cat='전체';S.openOnly=false;
   drawMap();drawPanel();drawCrumbs();srRender();
@@ -1457,11 +1471,11 @@ function drawCrumbs(){
   const c=document.getElementById('crumbs'), hint=document.getElementById('mapHint');
   if(S.level==='korea'||S.level==='region'||S.level==='abroad'){
     let h=`<button class="${S.level==='korea'?'cur':''}" onclick="go('korea')">🏠 전국</button><button onclick="goAbroad()" class="${S.level==='abroad'?'cur':''}">🌏 해외</button>`;
-    if(S.level==='region') h+=`<span>›</span><button class="cur">${S.region.replace(/특별자치도|특별자치시|광역시|특별시/,'')}</button>`;
+    if(S.level==='region') h+=`<span>›</span><button class="${S.sgg?'':'cur'}" onclick="sggExit()">${S.region.replace(/특별자치도|특별자치시|광역시|특별시/,'')}</button>`+(S.sgg?`<span>›</span><button class="cur">${S.sgg.name}</button>`:'');
     if(S.level==='abroad'&&S.country) h+=`<span>›</span><button class="${S.city?'':'cur'}" onclick="abGo('${S.country}')">${cfl(S.country)}${S.country}</button>`;
     if(S.level==='abroad'&&S.city&&S.country!=='마카오'&&S.city!==S.country) h+=`<span>›</span><button class="${S.aarea?'':'cur'}" onclick="abGo('${S.country}','${S.city}')">${S.city}</button>`;
     if(S.level==='abroad'&&S.aarea) h+=`<span>›</span><button class="cur">${S.aarea}</button>`;
-    c.innerHTML=h; hint.textContent=S.level==='abroad'?'해외는 현지에 사는 한국인과 다녀온 사람들이 올린 곳이에요.':(S.level==='region'?'시·군·구를 누르면 그곳 관광정보가 나와요. 색이 진할수록 많아요.':'지역을 눌러보세요. 시·군·구까지 들어갈 수 있어요.');
+    c.innerHTML=h; hint.textContent=S.level==='abroad'?'해외는 현지에 사는 한국인과 다녀온 사람들이 올린 곳이에요.':(S.level==='region'?(S.sgg?'점을 누르면 그곳 정보가 나와요. 두 손가락·휠로 확대하면 이름이 보여요.':'시·군·구를 누르면 확대해서 그곳 장소를 지도에 보여줘요.'):'지역을 눌러보세요. 시·군·구까지 들어갈 수 있어요.');
     document.getElementById('legend').style.display='none'; return;
   }
   let h=`<button onclick="go('korea')">🏠 전국</button><span>›</span><button class="${S.level==='seoul'?'cur':''}" onclick="go('seoul')">서울</button>`;
@@ -1477,10 +1491,11 @@ function drawCrumbs(){
 }
 
 function drawMap(){
+  if(!(S.level==='region'&&S.sgg)){svg.classList.remove('sggOn');const lg=document.getElementById('sggLeg');if(lg)lg.remove()}
   if(MS.solo&&GMON){svg.innerHTML='';msDraw();return}
   if(GMON&&!gmWant())gmOff();setTimeout(msDraw,0);
   let out='';
-  if(S.level==='region'&&RGN[S.region]){ if(SGG[S.region]){svg.innerHTML=`<g class="fade">${regionSggSVG(S.region)}</g>`;return} const rn=S.region;sggLoad(rn).then(L=>{if(L&&S.level==='region'&&S.region===rn)drawMap()}); }
+  if(S.level==='region'&&RGN[S.region]){ if(SGG[S.region]){svg.innerHTML=`<g class="fade">${S.sgg?sggDetailSVG():regionSggSVG(S.region)}</g>`;svg.classList.toggle('sggOn',!!S.sgg);sggLegend();return} const rn=S.region;sggLoad(rn).then(L=>{if(L&&S.level==='region'&&S.region===rn)drawMap()}); }
   if(S.level==='korea'||S.level==='region'){ svg.innerHTML=`<g class="fade">${koreaSVG()}</g>`; return; }
   if(S.level==='abroad'){ if(gmWant()){if(gmReady()){gmShow();gmFit();svg.innerHTML=GMOV.getProjection()&&svg.closest('#gmap')?`<g>${abroadSVG()}</g>`:'';return}gmBoot()}else if(GMON)gmOff(); svg.innerHTML=`<g class="fade">${abroadSVG()}</g>`; return; }
   if(GMON)gmOff();
@@ -2690,7 +2705,7 @@ const ABROAD={
  '🇹🇭 태국':{'방콕':{pos:[100.5,13.75],spots:[RS('골목 팟타이 노점','🍝','음식점','출장 혼밥','현지 직장인 점심 맛집.','약 80바트',1),RS('강변 루프탑 바','🍸','술집','퇴근 후 구경','야경 명당, 드레스코드 있음.','약 400바트',0)]}},
 };
 function goAbroad(){S.level='abroad';S.city=null;S.gu=null;S.area=null;drawMap();drawPanel();drawCrumbs()}
-function goRegion(n){if(n==='서울특별시')return go('seoul');const enter=()=>{mvTop();msSoloEnd();if(typeof TOUR!=='undefined')TOUR.view=null;S.level='region';S.region=n;drawMap();drawPanel();drawCrumbs()};if(S.level==='korea'&&typeof rgnIntro==='function')rgnIntro(n,enter);else enter()}
+function goRegion(n){if(n==='서울특별시')return go('seoul');const enter=()=>{mvTop();msSoloEnd();if(typeof TOUR!=='undefined')TOUR.view=null;S.level='region';S.region=n;S.sgg=null;zoomReset();drawMap();drawPanel();drawCrumbs()};if(S.level==='korea'&&typeof rgnIntro==='function')rgnIntro(n,enter);else enter()}
 S.mode='전체';
 function koreaSVG(){
   const P=makeProj(bboxOf(Object.values(KR)),W,Hh,16); let out='';
@@ -3205,6 +3220,7 @@ function zoomApply(){if(GMON){svg.style.setProperty('--zs',1);svg.style.setPrope
   const z=W/Z.w; svg.style.setProperty('--zs',Math.sqrt(z));svg.style.setProperty('--zr',on?ppx:z);svg.classList.toggle('z2',z>=2.2);svg.classList.toggle('z4',z>=4);if(OSMV&&document.getElementById('osmImg'))osmSchedule();
   svg.querySelectorAll('g.pin').forEach(g=>{if(!g.dataset.t){const m=/translate\(([-\d.]+),\s*([-\d.]+)\)/.exec(g.getAttribute('transform')||'');if(!m)return;g.dataset.t=m[1]+','+m[2]}
     g.setAttribute('transform',`translate(${g.dataset.t}) scale(${(on?1/ppx:1/Math.sqrt(z)).toFixed(3)})`)});
+  if(svg.classList.contains('sggOn')&&!TPLR&&typeof tplLayout==='function'){TPLR=requestAnimationFrame(tplLayout)}
 }
 // ── 구글 지도 (해외만) ── 키는 서버 map-key가 우리 사이트에만 건네줘요. 못 받으면 지금 지도를 그대로 써요.
 var GMMAPID=null,GM=null,GMOV=null,GMON=false,GMFAIL=false,GMBOOT=null,GMBB='',GMMARK=null;
@@ -3297,7 +3313,7 @@ function tVid(v){return `<button class="tVid" onclick="tourVideo('${v.content_id
 function tourBox(){const s=tSaved().length;
   return `<div class="tBox"><div class="tBoxH"><b>🇰🇷 전국 여행 정보</b><span class="meta">한국관광공사 실제 데이터 · 매일 갱신</span></div>
    <div class="tBtns"><button class="btn pri" onclick="tourNear()">📍 내 주변 보기</button><button class="btn" onclick="tourRegions()">🗺 지역별로 찾기</button><button class="btn" onclick="tourVideos()">🎬 여행 영상</button>${s?`<button class="btn" onclick="tourSavedView()">♡ 저장 ${s}</button>`:''}</div></div>`}
-function tourBack(){if(S.level==='region'&&TOUR.view==='list'&&!TOUR.signgu){TOUR.view=null;tourShow();return}if(TOUR.view==='list'&&TOUR.signgu){TOUR.signgu=null;TOUR.signguNm='';tourLoadList();return}if(TOUR.view==='list'){TOUR.view='regions';drawPanel();return}TOUR.view=null;drawPanel()}
+function tourBack(){if(S.level==='region'&&S.sgg&&TOUR.view==='list'){sggExit();return}if(S.level==='region'&&TOUR.view==='list'&&!TOUR.signgu){TOUR.view=null;tourShow();return}if(TOUR.view==='list'&&TOUR.signgu){TOUR.signgu=null;TOUR.signguNm='';tourLoadList();return}if(TOUR.view==='list'){TOUR.view='regions';drawPanel();return}TOUR.view=null;drawPanel()}
 function tourHead(t,sub){return `<button class="btn" style="margin-bottom:8px" onclick="tourBack()">‹ 뒤로</button><h2 style="margin-top:0">${t}</h2>${sub?`<p class="desc">${sub}</p>`:''}`}
 function tourPanel(){const T=TOUR;let h='';
   if(T.err)h+=`<div class="tErr">${esc(T.err)}</div>`;
@@ -3328,7 +3344,7 @@ function tourShow(){mvTop();const P=PANS();drawPanel();if(P)P.scrollTop=0}
 async function tourRegions(){TOUR.view='regions';TOUR.err='';tourShow();if(TOUR.regions)return;try{const j=await tdGet({op:'regions'});TOUR.regions=(j.regions||[]).filter(r=>r.name)}catch(e){TOUR.err='지역 목록을 불러오지 못했어요. 인터넷이 되는 실제 사이트에서 해 주세요'}drawPanel()}
 async function tourRegion(code,nm){Object.assign(TOUR,{view:'list',regn:code,regnNm:nm,signgu:null,signguNm:'',sub:null,page:1,err:''});tourLoadList();try{const j=await tdGet({op:'regions',regn:code});TOUR.sub=(j.regions||[]).filter(r=>r.name);drawPanel()}catch(e){}}
 function tourSigngu(code,nm){TOUR.signgu=code;TOUR.signguNm=nm;TOUR.page=1;tourLoadList()}
-function tourKind(k){TOUR.kind=k;TOUR.page=1;tourLoadList()}
+function tourKind(k){TOUR.kind=k;if(S.level==='region'&&S.sgg){const g=TPG.findIndex(x=>x[1].some(i=>TPK[i]===k));S.sggF=g<0?null:g;drawMap()}TOUR.page=1;tourLoadList()}
 async function tourLoadList(more){const T=TOUR;if(!more){T.busy=1;T.data=null;tourShow()}
   const q={op:T.kind==='video'?'videos':'list',page:T.page};if(T.regn)q.regn=T.regn;if(T.signgu)q.signgu=T.signgu;if(T.kind!=='video')q.kind=T.kind;
   try{const j=await tdGet(q);if(more&&T.data){T.data.items=T.data.items.concat(j.items);T.data.page=j.page}else T.data=j;T.err=''}catch(e){T.err='불러오지 못했어요. 잠시 뒤 다시 해 주세요'}T.busy=0;const P=PANS(),sc=P?P.scrollTop:0;drawPanel();if(more&&P)P.scrollTop=sc}
@@ -3419,10 +3435,68 @@ function regionSggSVG(n){const L=SGG[n],main=L.filter(s=>!SGG_INSET[s.n]),ins=L.
   L.forEach(s=>{const t=sggTour(n,s.n),v=t?t.n/mx:0,cl=v>.6?'h3':v>.3?'h2':v>0?'h1':'',c=sggCity(s.n);(G[c]=G[c]||[]).push(...s.p);
     out+=`<path class="shape sgg ${cl}" d="${pathOf(s.p,PP(s))}" onclick="rgnSgg('${n}','${s.n}')"><title>${c}${t?' · 관광정보 '+t.n.toLocaleString()+'곳':''}</title></path>`});
   for(const [c,rs] of Object.entries(G)){const [x,y]=(PI[c]||P)(centroid(rs));const t=sggTour(n,c);
-    out+=`<text class="lbl" x="${x}" y="${y}">${c}</text>${t?`<text class="lbl nick" x="${x}" y="${y+13}">${t.n.toLocaleString()}곳</text>`:''}`}
+    out+=`<text class="lbl np" x="${x}" y="${y}">${c}</text>${t?`<text class="lbl nick np" x="${x}" y="${y+13}">${t.n.toLocaleString()}곳</text>`:''}`}
   return out}
 function rgnSgg(n,name){const t=sggTour(n,name),R=RGN[n];if(!t){rgnKind(n,'attraction');return}
-  Object.assign(TOUR,{view:'list',regn:R.ld,regnNm:n,signgu:t.code,signguNm:name,sub:null,page:1,err:'',kind:TOUR.kind==='video'?'attraction':TOUR.kind});tourLoadList()}
+  const el=[...svg.querySelectorAll('path.sgg')].find(p=>(p.querySelector('title')||{}).textContent.split(' · ')[0]===sggCity(name));
+  const enter=()=>{S.sgg={n,name:sggCity(name),code:t.code};S.sggF=null;S.sggSel=null;zoomReset();drawMap();drawCrumbs();sggPins(n,t.code);
+    Object.assign(TOUR,{view:'list',regn:R.ld,regnNm:n,signgu:t.code,signguNm:sggCity(name),sub:null,page:1,err:'',kind:TOUR.kind==='video'?'attraction':TOUR.kind});tourLoadList()};
+  const mr=svg.getBoundingClientRect();if(!el||!mr.width||matchMedia('(prefers-reduced-motion: reduce)').matches){enter();return}
+  const rr=el.getBoundingClientRect(),cx=(rr.left+rr.width/2-mr.left)/mr.width*100,cy=(rr.top+rr.height/2-mr.top)/mr.height*100,sc=Math.min(5,Math.max(1.4,.85*Math.min(mr.width/rr.width,mr.height/rr.height)));
+  svg.classList.add('rgFocus');el.classList.add('rgOn');
+  const a=svg.animate([{transform:'scale(1)',transformOrigin:`${cx}% ${cy}%`},{transform:`scale(${sc})`,transformOrigin:`${cx}% ${cy}%`}],{duration:520,easing:'cubic-bezier(.5,0,.3,1)',fill:'forwards'});
+  a.onfinish=()=>{svg.classList.remove('rgFocus');a.cancel();enter();svg.animate([{opacity:.3,transform:'scale(.92)'},{opacity:1,transform:'none'}],{duration:380,easing:'ease-out'})}}
+/* 시·군·구 안: 관광공사 장소를 지도 위 점으로 (마곡처럼 확대해서 보기) */
+const SPIN={},SPINL={};
+const TPK=['attraction','culture','leisure','food','stay','shop','festival'];
+const TPC=['#7c5cff','#a35bd6','#12a594','#ff6b4a','#2f6fde','#0e9fb8','#e5a000'];
+const TPG=[['관광',[0,1,2],'📷'],['맛집',[3],'🍴'],['숙박',[4],'🛏'],['쇼핑',[5],'🛍'],['축제',[6],'🎉']];
+function sggPins(n,code){const k=RGN[n].ld+'/'+code;if(SPIN[k]||SPINL[k])return;
+  SPINL[k]=tdGet({op:'pins',regn:RGN[n].ld,signgu:code}).then(j=>{SPIN[k]=j.pins||[];if(S.sgg&&S.sgg.code===code&&S.level==='region')drawMap()}).catch(()=>{SPIN[k]=[];toast('지도 위 장소를 불러오지 못했어요')}).finally(()=>{delete SPINL[k]})}
+function sggF(i){S.sggF=S.sggF===i?null:i;drawMap()}
+function tpGo(i){const k=RGN[S.sgg.n].ld+'/'+S.sgg.code,p=(SPIN[k]||[])[i];if(!p)return;S.sggSel=p[0];
+  svg.querySelectorAll('.tp.sel').forEach(e=>e.classList.remove('sel'));const e=svg.querySelector(`.tp[data-i="${i}"]`);if(e){e.classList.add('sel');e.parentNode.appendChild(e)}tourOpen('kor:'+p[0])}
+function sggDetailSVG(){const {n,name}=S.sgg,L=SGG[n],me=L.filter(s=>sggCity(s.n)===name);if(!me.length)return regionSggSVG(n);
+  const pins=SPIN[RGN[n].ld+'/'+S.sgg.code];
+  // 맞춤: 본섬(가장 큰 땅) + 장소가 몰린 곳(양 끝 2%는 뺌). 멀리 떨어진 섬 때문에 지도가 작아지지 않게
+  let big=null,ba=-1;me.forEach(s=>s.p.forEach(r=>{let a=0;for(let i=0;i<r.length-1;i++)a+=r[i][0]*r[i+1][1]-r[i+1][0]*r[i][1];a=Math.abs(a);if(a>ba){ba=a;big=r}}));
+  let bb=bboxOf([[big]]);if(pins&&pins.length>8){const xs=pins.map(p=>p[4]).sort((a,b)=>a-b),ys=pins.map(p=>p[3]).sort((a,b)=>a-b),q=f=>Math.floor((xs.length-1)*f);
+    bb=[Math.min(bb[0],xs[q(.02)]),Math.min(bb[1],ys[q(.02)]),Math.max(bb[2],xs[q(.98)]),Math.max(bb[3],ys[q(.98)])]}
+  const P=makeProj(bb,W,Hh,30);let out='';
+  L.forEach(s=>{if(sggCity(s.n)===name||SGG_INSET[s.n])return;out+=`<path class="shape sgg ctx" d="${pathOf(s.p,P)}" onclick="rgnSgg('${n}','${s.n}')"><title>${sggCity(s.n)}</title></path>`});
+  me.forEach(s=>{out+=`<path class="shape sgg me" d="${pathOf(s.p,P)}"/>`});
+  if(!pins){out+=`<text class="lbl big" x="${W/2}" y="${Hh/2}">장소 불러오는 중…</text>`;return out}
+  const G=S.sggF!=null?TPG[S.sggF][1]:null;let dots='',lbls='';
+  pins.forEach((p,i)=>{if(G&&!G.includes(p[1]))return;const [x,y]=P([p[4],p[3]]);if(x<-50||x>W+50||y<-50||y>Hh+50)return;
+    dots+=`<g class="tp k${p[1]}${S.sggSel===p[0]?' sel':''}" data-i="${i}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})" onclick="tpGo(${i})"><g class="tpg"><circle r="4.2"/><use href="#tpi${p[1]}" x="-6" y="-6" width="12" height="12"/></g><title>${esc(p[2])}</title></g>`;
+    lbls+=`<text class="tpl" data-p="${(p[5]?2:0)+(p[1]<=2||p[1]===6?1:0)}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" dy="-1.15em">${esc(p[2])}</text>`});
+  requestAnimationFrame(tplLayout);return TPI_DEFS+out+dots+`<g class="tpls">${lbls}</g>`}
+/* 점 안 아이콘(확대하면 보임): 관광 카메라 · 문화 기둥 건물 · 레포츠 물결 · 맛집 숟가락·포크 · 숙박 침대 · 쇼핑 가방 · 축제 별 */
+const TPI_DEFS='<defs>'+[
+ '<path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>',
+ '<path d="M3 9l9-5 9 5M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18"/>',
+ '<path d="M2 15c2.5-2 4.5 2 7 0s4.5 2 7 0 4.5 2 6 0M2 19c2.5-2 4.5 2 7 0s4.5 2 7 0 4.5 2 6 0M13 4l3 7"/><circle cx="12" cy="4.5" r="1.2"/>',
+ '<path d="M8 3v18M5 3v5a3 3 0 0 0 6 0V3M16.5 21V13M16.5 13c-2.2 0-3-2.5-3-5s1-5 3-5 3 2.5 3 5-.8 5-3 5z"/>',
+ '<path d="M3 6v13M3 15h18v4M3 12h18a0 0 0 0 1 0 0v3M6.5 9.5a1.8 1.8 0 1 0 .01 0M10 12V9.5h8a3 3 0 0 1 3 3"/>',
+ '<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
+ '<path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6-5.4-3.1-5.4 3.1 1.3-6-4.5-4 6-.6z"/>'
+].map((d,i)=>`<symbol id="tpi${i}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</symbol>`).join('')+'</defs>';
+/* 이름 겹치지 않게: 중요한 것(사진 있는 관광지)부터 자리 잡고, 겹치면 숨김. 확대할수록 더 많이 보임 */
+var TPLR=0;function tplLayout(){TPLR=0;if(!svg.classList.contains('sggOn'))return;const T=[...svg.querySelectorAll('text.tpl')];if(!T.length)return;
+  const zs=Math.sqrt(W/Z.w),fs=10.5/zs,vx=Z.vx??0,vy=Z.vy??0,vw=Z.vw??W,vh=Z.vh??Hh,cell=fs*4,grid=new Map(),kept=[];
+  const order=T.map(t=>[t,+t.dataset.p,+t.getAttribute('x'),+t.getAttribute('y')]).sort((a,b)=>b[1]-a[1]);
+  const maxN=Math.round(18*W/Z.w);
+  for(const [t,pr,x,y] of order){let ok=kept.length<maxN&&x>vx&&x<vx+vw&&y>vy&&y<vy+vh;
+    if(ok){const w=t.textContent.length*fs*.52+fs*.4,h=fs*.95,gx=Math.floor(x/cell),gy=Math.floor(y/cell);
+      for(let i=-3;i<=3&&ok;i++)for(let j=-1;j<=1&&ok;j++){const L=grid.get((gx+i)+','+(gy+j));if(L)for(const b of L)if(Math.abs(b[0]-x)<b[2]+w&&Math.abs(b[1]-y)<b[3]+h){ok=false;break}}
+      if(ok){const k=gx+','+gy;(grid.get(k)||grid.set(k,[]).get(k)).push([x,y,w,h]);kept.push(t)}}
+    t.style.display=ok?'block':'none'}}
+function sggLegend(){const el=document.getElementById('sggLeg');const on=S.level==='region'&&S.sgg&&!MS.solo;
+  if(!on){if(el)el.remove();return}
+  const k=RGN[S.sgg.n].ld+'/'+S.sgg.code,pins=SPIN[k]||[],c=TPG.map(g=>pins.filter(p=>g[1].includes(p[1])).length);
+  const h=`<button class="${S.sggF==null?'on':''}" onclick="S.sggF=null;drawMap()">전체 ${pins.length.toLocaleString()}</button>`+TPG.map((g,i)=>c[i]?`<button class="${S.sggF===i?'on':''}" onclick="sggF(${i})"><i style="background:${TPC[g[1][0]]}"></i>${g[2]} ${g[0]} ${c[i]}</button>`:'').join('');
+  let d=el;if(!d){d=document.createElement('div');d.id='sggLeg';document.querySelector('#mapView .mapWrap').appendChild(d)}d.innerHTML=h}
+function sggExit(){S.sgg=null;S.sggF=null;S.sggSel=null;if(typeof TOUR!=='undefined')TOUR.view=null;zoomReset();drawMap();drawPanel();drawCrumbs()}
 function rgnKind(n,k){const R=RGN[n];Object.assign(TOUR,{view:'list',regn:R.ld,regnNm:n,signgu:null,signguNm:'',sub:(RCNT[n]||[]).filter(r=>r.name),page:1,err:'',kind:k});tourLoadList()}
 function rgnHero(n){const R=RGN[n];if(!R)return '';const cr=R.cr.map(c=>`<a href="${c[2]}" target="_blank" rel="noopener">${esc(c[0])}</a> (${esc(c[1])})`).join(' · ');
   return `<div class="rgHero" style="background-image:url('gd/r-${R.c}.jpg')"><div><h2>${esc(n)}</h2><div class="rgTags">${R.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div></div>
