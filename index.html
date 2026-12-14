@@ -1006,6 +1006,14 @@ svg#map.rgFocus .shape{transition:opacity .4s;opacity:.25}svg#map.rgFocus .shape
 .rgHero:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.62))}.rgHero>div{position:relative}.rgHero h2{color:#fff;margin:0;font-size:22px}
 .tCr{font-size:10.5px;color:var(--muted,#889);margin:0 0 8px}.tCr a{color:inherit}
 @media (prefers-reduced-motion: reduce){.rgIntro{display:none}}
+.tCardW{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line,#eef0f2)}.tCardW .tCard{border-bottom:0;flex:1;min-width:0}
+.xcB.sm{flex:none;font-size:12px;padding:6px 9px;white-space:nowrap}.xcB.on{background:#fff1ea;border-color:var(--accent);color:var(--accent);font-weight:800}
+.xcBox{border:1px solid var(--line,#e8e0d6);border-radius:14px;padding:12px;margin:0 0 14px;background:#fff}.xcH{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.xcRow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #f2ece4}.xcRow .num{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.xcRow img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex:none}.xcT{flex:1;min-width:0}.xcT b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.xcT small{color:var(--muted,#887);font-size:11.5px}
+.xcRow .btn{padding:5px 8px;flex:none}.xcAct{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+@media(max-width:860px){.xcB.sm{padding:6px 7px;font-size:11.5px}}
+
 svg#map text.np{pointer-events:none}svg#map .shape.sgg.ctx{fill:#efe6db;opacity:.7}svg#map .shape.sgg.ctx:hover{fill:#f3cdb9!important}svg#map .shape.sgg.me{fill:#fff6ec;stroke:#e39a7b;stroke-width:2;cursor:default}svg#map .shape.sgg.me:hover{fill:#fff6ec!important}
 svg#map .tp{cursor:pointer}svg#map .tpg{transform:scale(calc(1 / var(--zs,1)))}
 svg#map .tp circle{r:4.2px;stroke:#fff;stroke-width:1.4px;transition:r .15s}
@@ -1806,7 +1814,7 @@ function toggleCourse(id){
 }
 function refresh(){
   document.getElementById('savedBadge').textContent=saved.size; if(typeof updBell==='function')updBell();
-  document.getElementById('courseBadge').textContent=course.length;
+  document.getElementById('courseBadge').textContent=course.length+(typeof XC!=='undefined'?XC.length:0);
   if(document.getElementById('mapView').classList.contains('on')){drawPanel();}
   drawSaved();drawCourse();drawStories();drawUs();
 }
@@ -1831,7 +1839,7 @@ function drawSaved(){
 
 /* ---------- 약속 코스 ---------- */
 function drawCourse(){
-  let h=`<h1>약속 코스</h1><p class="lead">약속 전에 동선을 짜두세요. 방문 시간이 영업 시간 밖이면 미리 알려드려요.</p>`;
+  let h=`<h1>내 코스</h1><p class="lead">국내·해외 어디서든 담은 곳이 지역별로 모여요. 순서는 직접 바꾸고, 저절로 바뀌지 않아요.</p>`+xcHTML()+`<h2 style="margin-top:22px">약속 코스</h2><p class="lead">약속 전에 동선을 짜두세요. 방문 시간이 영업 시간 밖이면 미리 알려드려요.</p>`;
   h+=`<div class="row" style="display:flex;gap:8px;align-items:center;margin-bottom:14px"><span class="meta">약속 날짜</span><input type="date" id="cDate" value="${store.get('date',todayStr())}" onchange="store.set('date',this.value);drawCourse()" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff"></div>`;
   h+=meetHTML();
   h+=aiPlannerHTML();
@@ -3057,7 +3065,7 @@ function abSpotRow(s,O){if(s.cur)return curRow(s.cur,s,false);const d=S.abLoc?ha
   <div class="cname">${esc(s.n)}${s.local?'<span class="local">현지 거주 한국인</span>':''}</div>
   <div class="meta">${s.area} · ${d!=null?`<span class="dist">${fmtDist(d)}</span> · `:''}💰 ${s.price}${/\d/.test(s.price)&&O.krw?` <span style="opacity:.7">(≈ ${Math.round(parseInt(s.price.replace(/[^0-9]/g,''))*O.krw/100)*100}원)</span>`:''}</div>
   <div class="ctext">${esc(s.text)}</div>
-  <div class="acts"><a class="btn pri" style="text-decoration:none" target="_blank" rel="noopener" href="${gmapDir(s,'walking')}" onclick="event.stopPropagation()">🚶 걸어서 길찾기</a><a class="btn" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${gmapDir(s,'transit')}" onclick="event.stopPropagation()">🚇 대중교통</a></div></div></div>`}
+  <div class="acts"><a class="btn pri" style="text-decoration:none" target="_blank" rel="noopener" href="${gmapDir(s,'walking')}" onclick="event.stopPropagation()">🚶 걸어서 길찾기</a><a class="btn" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${gmapDir(s,'transit')}" onclick="event.stopPropagation()">🚇 대중교통</a>${(xcReg('ab:'+s.n,{k:'ab:'+s.n,name:s.n,pos:s.pos,kind:s.sub||'',area:(S.city&&S.city.includes(S.country)?S.city:[S.country,S.city&&S.city!==S.country?S.city:''].filter(Boolean).join(' ')),img:''}),xcBtn('ab:'+s.n))}</div></div></div>`}
 function regionPanel(){
   let h='';
   if(S.level==='korea'){
@@ -3158,7 +3166,7 @@ function curRow(d,s,preview){const sel=!preview&&S.abSel===d.name,dist=!preview&
   ${d.address?`<div class="meta" style="margin-top:6px">📍 ${esc(d.address)}</div>`:''}${d.chk?`<div class="meta" style="color:#15803d">✅ ${esc(d.chk)} 구글 지도에서 영업 중인 걸 확인했어요</div>`:''}
   ${!preview&&d.gid?curPhHTML(d):''}
   <div class="meta">${d.sight&&GD[d.id]?'사진: 위키미디어 공용':d.sight?'동네픽 정리':esc(d.who||'동네픽 사장님')+' 소개'} · 위치: Google${d.tips&&d.tips.some(x=>x.heard)?' · <span style="color:#b4410e">"방문 전 확인"은 들은 정보예요</span>':''}</div>
-  ${preview?'':`<div class="acts"><a class="btn pri" style="text-decoration:none" target="_blank" rel="noopener" href="${curDir(d,'walking')}" onclick="event.stopPropagation()">🚶 걸어서 길찾기</a><a class="btn" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${curDir(d,'transit')}" onclick="event.stopPropagation()">🚇 대중교통</a><button class="btn" onclick="event.stopPropagation();rvOpen('${d.id}')">📸 후기</button>${GD[d.id]?`<button class="btn" onclick="event.stopPropagation();gdOpen('${d.id}')">📖 가이드</button>`:''}</div>`}</div></div>`}
+  ${preview?'':`<div class="acts"><a class="btn pri" style="text-decoration:none" target="_blank" rel="noopener" href="${curDir(d,'walking')}" onclick="event.stopPropagation()">🚶 걸어서 길찾기</a><a class="btn" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${curDir(d,'transit')}" onclick="event.stopPropagation()">🚇 대중교통</a>${(xcReg('cur:'+d.id,xcCur(d)),xcBtn('cur:'+d.id))}<button class="btn" onclick="event.stopPropagation();rvOpen('${d.id}')">📸 후기</button>${GD[d.id]?`<button class="btn" onclick="event.stopPropagation();gdOpen('${d.id}')">📖 가이드</button>`:''}</div>`}</div></div>`}
 async function curPost(body){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);try{const r=await fetch(CUR_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pass:ADM.pass,...body}),signal:ac.signal});clearTimeout(tm);let j={};try{j=await r.json()}catch(e){}return{st:r.status,j}}catch(e){clearTimeout(tm);return{st:0,j:{}}}}
 const curErr=r=>r.st===0?'서버에 닿지 않아요. 실제 사이트에서 해주세요':r.j.error==='wrong_pass'?'비밀번호가 달라요':r.j.error==='not_configured'?'ADMIN_PASSCODE가 아직 없어요':r.j.error==='short'?'글이 너무 짧아요':/^ai_/.test(r.j.error||'')?'AI가 글을 정리하지 못했어요. 다시 해볼까요?':r.j.error==='need_name_pos_country'?'이름·나라·위치가 있어야 저장돼요':'잠시 뒤 다시 해주세요';
 async function curParse(){const v=(document.getElementById('curTxt')?.value||'').trim();CURD.txt=v;if(v.length<5){CURD.msg='가게 소개 글을 붙여넣어 주세요';drawSaved();return}
@@ -3307,7 +3315,8 @@ function tourSave(it){const L=tSaved();const i=L.findIndex(x=>x.id===it.id);if(i
 function tLicTxt(l){return l==='Type3'?'공공누리 제3유형(출처표시·변경금지)':l==='Type1'?'공공누리 제1유형(출처표시)':'출처표시'}
 function tImg(src,lic,cls){if(!src)return `<span class="${cls} noimg">📷</span>`;return `<img class="${cls}${lic==='Type3'?' t3':''}" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">`}
 function tCard(x){const ev=x.ev?`<span class="tBadge">${x.ev[0].slice(5).replace('-','.')}~${(x.ev[1]||'').slice(5).replace('-','.')}</span>`:'';
-  return `<button class="tCard" onclick="tourOpen('${x.id}')">${tImg(x.img,x.lic,'tTh')}<span class="tTx"><b>${esc(x.title)}</b><small>${TK_IC[x.kind]||'📍'} ${TK_NM[x.kind]||''}${x.dist!=null?' · '+(x.dist>=1000?(x.dist/1000).toFixed(1)+'km':x.dist+'m'):''}</small><small class="tAd">${esc((x.addr||'').replace(/\s*\(.*\)$/,''))}</small>${ev}${x.access?'<span class="tBadge acc">♿ 무장애 정보</span>':''}</span></button>`}
+  xcReg('tour:'+x.id,xcTour(x));
+  return `<div class="tCardW"><button class="tCard" onclick="tourOpen('${x.id}')">${tImg(x.img,x.lic,'tTh')}<span class="tTx"><b>${esc(x.title)}</b><small>${TK_IC[x.kind]||'📍'} ${TK_NM[x.kind]||''}${x.dist!=null?' · '+(x.dist>=1000?(x.dist/1000).toFixed(1)+'km':x.dist+'m'):''}</small><small class="tAd">${esc((x.addr||'').replace(/\s*\(.*\)$/,''))}</small>${ev}${x.access?'<span class="tBadge acc">♿ 무장애 정보</span>':''}</span></button>${xcBtn('tour:'+x.id,'sm')}</div>`}
 function tVid(v){return `<button class="tVid" onclick="tourVideo('${v.content_id||v.id}')"><span class="tVth" style="background-image:url('${esc(v.thumb_url||v.thumb||'')}')"><i>▶</i></span><small>${esc(v.title)}</small></button>`}
 /* 국내 첫 화면 위 상자 */
 function tourBox(){const s=tSaved().length;
@@ -3375,7 +3384,7 @@ async function tourOpen(id){tSheet('<div class="meta" style="padding:30px 0;text
   const vids=(j.videos||[]).length?`<div class="sec">🎬 이곳 영상</div><div class="tVids">${j.videos.map(tVid).join('')}</div>`:'';
   tSheet(`${x.image?`<div class="tHero${x.lic==='Type3'?' t3':''}"><img src="${esc(x.image)}" alt="${esc(x.title)}" referrerpolicy="no-referrer"></div><div class="tCr">사진: 한국관광공사 · ${tLicTxt(x.lic)}</div>`:''}
    <div class="tK">${TK_IC[x.kind]||'📍'} ${TK_NM[x.kind]||''}${x.ev?` · ${x.ev[0]} ~ ${x.ev[1]||''}`:''}</div><h2 class="tT">${esc(x.title)}</h2><div class="meta">${esc(x.addr||'')}</div>
-   <div class="tAct"><button class="btn pri" onclick="tourToMap()">🗺 지도에서 보기</button><button class="btn" id="tSaveB" onclick="tourSave(TDET);this.textContent=tIsSaved(TDET.id)?'♥ 저장됨':'♡ 관심 저장'">${tIsSaved(x.id)?'♥ 저장됨':'♡ 관심 저장'}</button><button class="btn" onclick="toast('일정에 담기는 다음 단계(3단계)에서 열려요')">📅 일정에 추가 <small>준비 중</small></button></div>
+   <div class="tAct"><button class="btn pri" onclick="tourToMap()">🗺 지도에서 보기</button><button class="btn" id="tSaveB" onclick="tourSave(TDET);this.textContent=tIsSaved(TDET.id)?'♥ 저장됨':'♡ 관심 저장'">${tIsSaved(x.id)?'♥ 저장됨':'♡ 관심 저장'}</button>${(xcReg('tour:'+x.id,xcTour(x)),xcBtn('tour:'+x.id))}</div>
    ${facts?`<div class="tFs">${facts}</div>`:''}
    ${x.overview?`<details class="tOv"${fOpen('tOv')} ontoggle="foldSet('tOv',this.open)"><summary><b>소개</b></summary><p>${esc(tClean(x.overview)).replace(/\n/g,'<br>')}</p></details>`:j.note?`<div class="meta">${esc(j.note)}</div>`:''}
    ${x.homepage?`<div class="meta">🔗 ${tClean(x.homepage).match(/https?:\/\/[^\s"<]+/)?`<a href="${esc(tClean(x.homepage).match(/https?:\/\/[^\s"<]+/)[0])}" target="_blank" rel="noopener">홈페이지</a>`:esc(tClean(x.homepage))}</div>`:''}
@@ -3523,6 +3532,33 @@ function rgnIntro(n,done){const R=RGN[n];const reduce=matchMedia('(prefers-reduc
     {transform:'perspective(900px) translate(0,0) scale(1) rotateX(0deg)',opacity:1,borderRadius:'18px'}],{duration:900,delay:300,easing:'cubic-bezier(.2,.75,.25,1)',fill:'both'});
   card.querySelector('.rgTxt').animate([{transform:'translateY(24px)',opacity:0},{transform:'none',opacity:1}],{duration:500,delay:950,easing:'ease-out',fill:'both'});
   ov.onclick=fin;setTimeout(fin,2300);sggLoad(n)}
+
+/* ===================== 여행 코스(국내·해외 어디든): 카드마다 "＋ 코스에 넣기" ===================== */
+var XC=store.get('xCourse',[]);
+const xcHas=k=>XC.some(x=>x.k===k);
+function xcSave(){store.set('xCourse',XC);const b=document.getElementById('courseBadge');if(b)b.textContent=course.length+XC.length}
+const XCR={};// 화면에 그린 카드의 장소 정보(키 → 장소)
+function xcReg(k,o){XCR[k]=o;return k}
+function xcTour(x){return {k:'tour:'+x.id,name:x.title,pos:x.lng?[x.lng,x.lat]:null,kind:TK_NM[x.kind]||'',area:(x.addr||'').split(' ').slice(0,2).join(' ')||'국내',img:x.img||''}}
+function xcCur(d){const r=curRec(d.id)||{};return {k:'cur:'+d.id,name:d.name,pos:d.pos,kind:d.sub||'',area:(r.city&&r.city.includes(r.country||'@')?r.city:[r.country,r.city&&r.city!==r.country?r.city:''].filter(Boolean).join(' '))||'해외',img:''}}
+function xcBtn(k,cls){const on=xcHas(k);return `<button class="btn xcB${on?' on':''}${cls?' '+cls:''}" data-xc="${esc(k)}" onclick="event.stopPropagation();xcToggleK(this.dataset.xc)">${on?'✓ 코스에 담음':'＋ 코스에 넣기'}</button>`}
+function xcToggleK(k){const o=XCR[k]||XC.find(x=>x.k===k);if(o)xcToggle(o)}
+function xcToggle(o){const i=XC.findIndex(x=>x.k===o.k);
+  if(i>=0){const old=XC.splice(i,1)[0];xcSave();xcSync();toastAct(`코스에서 뺐어요 · ${o.name}`,'되돌리기',()=>{XC.splice(Math.min(i,XC.length),0,old);xcSave();xcSync()})}
+  else{XC.push({k:o.k,name:o.name,pos:o.pos,kind:o.kind||'',area:o.area||'',img:o.img||'',at:Date.now()});xcSave();xcSync();
+    const n=XC.filter(x=>x.area===o.area).length;toastAct(`코스에 담았어요 · ${o.area||'여행'} ${n}곳`,'코스 보기',()=>switchTab('courseView'))}}
+function xcSync(){document.querySelectorAll('.xcB').forEach(b=>{const on=xcHas(b.dataset.xc);b.classList.toggle('on',on);b.textContent=on?'✓ 코스에 담음':'＋ 코스에 넣기'});
+  if(document.getElementById('courseView').classList.contains('on'))drawCourse()}
+function xcMove(k,d){const i=XC.findIndex(x=>x.k===k);if(i<0)return;const a=XC[i].area;let j=i+d;while(j>=0&&j<XC.length&&XC[j].area!==a)j+=d;if(j<0||j>=XC.length)return;[XC[i],XC[j]]=[XC[j],XC[i]];xcSave();drawCourse()}
+function xcGroups(){const G=[];XC.forEach(x=>{let g=G.find(y=>y.area===x.area);if(!g)G.push(g={area:x.area,items:[]});g.items.push(x)});return G}
+function xcDirURL(L){const p=L.filter(x=>x.pos);if(!p.length)return '#';const f=x=>`${x.pos[1]},${x.pos[0]}`;const last=p[p.length-1],mid=p.slice(0,-1).slice(0,9);
+  return `https://www.google.com/maps/dir/?api=1&destination=${f(last)}${mid.length?'&waypoints='+encodeURIComponent(mid.map(f).join('|')):''}`}
+function xcMap(area){const L=XC.filter(x=>x.area===area&&x.pos);if(!L.length){toast('위치가 있는 곳이 없어요');return}tourPinsOnMap(L.map(x=>({id:x.k,title:x.name,lat:x.pos[1],lng:x.pos[0],addr:x.area,kind:''})),area+' 코스')}
+function xcHTML(){if(!XC.length)return `<div class="xcBox"><b>🧳 여행 코스</b><div class="meta">국내·해외 어디서든 장소 카드의 <b>＋ 코스에 넣기</b>를 누르면 여기에 지역별로 모여요.</div></div>`;
+  return xcGroups().map(g=>`<div class="xcBox"><div class="xcH"><b>🧳 ${esc(g.area||'여행')}</b><span class="meta">${g.items.length}곳 · 위에서부터 순서대로</span></div>
+   ${g.items.map((x,i)=>`<div class="xcRow"><span class="num">${i+1}</span>${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<div class="xcT"><b>${esc(x.name)}</b><small>${esc(x.kind||'')}</small></div>
+     <button class="btn" data-xc="${esc(x.k)}" onclick="xcMove(this.dataset.xc,-1)" aria-label="위로">↑</button><button class="btn" data-xc="${esc(x.k)}" onclick="xcMove(this.dataset.xc,1)" aria-label="아래로">↓</button><button class="btn" data-xc="${esc(x.k)}" onclick="xcToggleK(this.dataset.xc)" aria-label="빼기">✕</button></div>`).join('')}
+   <div class="xcAct"><button class="btn pri" data-a="${esc(g.area)}" onclick="xcMap(this.dataset.a)">🗺 지도에서 보기</button><a class="btn" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${xcDirURL(g.items)}">🧭 이 순서로 구글 길찾기</a></div></div>`).join('')}
 
 function gmWant(){return (MS.solo||S.level==='abroad'&&!!S.country)&&!GMFAIL&&!!window.fetch}
 function gmReady(){return !!(GM&&GMOV)}
@@ -5410,6 +5446,7 @@ function switchTab(id){
   document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
   if(id==='mapView'){drawMap();drawPanel()}
+  if(id==='courseView')drawCourse();
   if(id==='storyView') renderReels();
   if(id==='nearView') renderNearPage();
   if(id==='nowView') renderNow();
