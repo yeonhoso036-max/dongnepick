@@ -994,6 +994,18 @@ body.msSolo .legend{display:none}
 .tOv summary,.tAcc summary{cursor:pointer;margin:8px 0}.tOv p,.tAcc p{font-size:13.5px;line-height:1.7;margin:4px 0}.tAcc{background:#f3f8ff;border-radius:12px;padding:4px 12px;margin:8px 0}
 .tVwrap{margin:0 -18px;background:#000}.tVwrap video{width:100%;display:block;max-height:56vh}
 .tAdmT{border:1px solid var(--line,#eef0f2);border-radius:10px;overflow:hidden}.tAdmT>div{display:flex;gap:8px;align-items:center;padding:7px 10px;border-top:1px solid var(--line,#f1f2f4);font-size:12.5px}.tAdmT>div:first-child{border-top:0}.tAdmT b{flex:none;width:120px}.tAdmT span{flex:1;color:var(--muted,#667);line-height:1.45}.tAdmT .btn{font-size:12px;padding:4px 8px}
+
+.rgIntro{position:fixed;z-index:60;pointer-events:auto;display:flex;align-items:center;justify-content:center;perspective:900px;cursor:pointer}
+.rgCard{position:relative;width:min(88%,640px);aspect-ratio:16/9;background:#ccd center/cover;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.35);will-change:transform,opacity;transform-origin:50% 50%}
+.rgShade{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.65))}
+.rgTxt{position:absolute;left:18px;bottom:16px;color:#fff}.rgTxt b{font-size:clamp(22px,4vw,34px);font-weight:900;letter-spacing:-.5px;display:block;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.rgCard small{position:absolute;right:10px;top:8px;font-size:10.5px;color:#fff;background:rgba(0,0,0,.38);padding:2px 8px;border-radius:9px}
+.rgTags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.rgTags span{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.22);backdrop-filter:blur(4px);color:#fff;border:1px solid rgba(255,255,255,.35)}
+svg#map.rgFocus .shape{transition:opacity .4s;opacity:.25}svg#map.rgFocus .shape.rgOn{opacity:1;fill:var(--accent)}svg#map.rgFocus text,svg#map.rgFocus line{opacity:0;transition:opacity .3s}
+.rgHero{position:relative;height:170px;border-radius:14px;background:#ccd center/cover;display:flex;align-items:flex-end;padding:12px;overflow:hidden;margin-bottom:4px}
+.rgHero:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.62))}.rgHero>div{position:relative}.rgHero h2{color:#fff;margin:0;font-size:22px}
+.tCr{font-size:10.5px;color:var(--muted,#889);margin:0 0 8px}.tCr a{color:inherit}
+@media (prefers-reduced-motion: reduce){.rgIntro{display:none}}
 </style>
 </head>
 <body>
@@ -1449,7 +1461,7 @@ function drawCrumbs(){
     if(S.level==='abroad'&&S.country) h+=`<span>›</span><button class="${S.city?'':'cur'}" onclick="abGo('${S.country}')">${cfl(S.country)}${S.country}</button>`;
     if(S.level==='abroad'&&S.city&&S.country!=='마카오'&&S.city!==S.country) h+=`<span>›</span><button class="${S.aarea?'':'cur'}" onclick="abGo('${S.country}','${S.city}')">${S.city}</button>`;
     if(S.level==='abroad'&&S.aarea) h+=`<span>›</span><button class="cur">${S.aarea}</button>`;
-    c.innerHTML=h; hint.textContent=S.level==='abroad'?'해외는 현지에 사는 한국인과 다녀온 사람들이 올린 곳이에요.':'지역을 눌러보세요. 서울은 동네까지 들어갈 수 있어요.';
+    c.innerHTML=h; hint.textContent=S.level==='abroad'?'해외는 현지에 사는 한국인과 다녀온 사람들이 올린 곳이에요.':(S.level==='region'?'시·군·구를 누르면 그곳 관광정보가 나와요. 색이 진할수록 많아요.':'지역을 눌러보세요. 시·군·구까지 들어갈 수 있어요.');
     document.getElementById('legend').style.display='none'; return;
   }
   let h=`<button onclick="go('korea')">🏠 전국</button><span>›</span><button class="${S.level==='seoul'?'cur':''}" onclick="go('seoul')">서울</button>`;
@@ -1468,6 +1480,7 @@ function drawMap(){
   if(MS.solo&&GMON){svg.innerHTML='';msDraw();return}
   if(GMON&&!gmWant())gmOff();setTimeout(msDraw,0);
   let out='';
+  if(S.level==='region'&&RGN[S.region]){ if(SGG[S.region]){svg.innerHTML=`<g class="fade">${regionSggSVG(S.region)}</g>`;return} const rn=S.region;sggLoad(rn).then(L=>{if(L&&S.level==='region'&&S.region===rn)drawMap()}); }
   if(S.level==='korea'||S.level==='region'){ svg.innerHTML=`<g class="fade">${koreaSVG()}</g>`; return; }
   if(S.level==='abroad'){ if(gmWant()){if(gmReady()){gmShow();gmFit();svg.innerHTML=GMOV.getProjection()&&svg.closest('#gmap')?`<g>${abroadSVG()}</g>`:'';return}gmBoot()}else if(GMON)gmOff(); svg.innerHTML=`<g class="fade">${abroadSVG()}</g>`; return; }
   if(GMON)gmOff();
@@ -2677,7 +2690,7 @@ const ABROAD={
  '🇹🇭 태국':{'방콕':{pos:[100.5,13.75],spots:[RS('골목 팟타이 노점','🍝','음식점','출장 혼밥','현지 직장인 점심 맛집.','약 80바트',1),RS('강변 루프탑 바','🍸','술집','퇴근 후 구경','야경 명당, 드레스코드 있음.','약 400바트',0)]}},
 };
 function goAbroad(){S.level='abroad';S.city=null;S.gu=null;S.area=null;drawMap();drawPanel();drawCrumbs()}
-function goRegion(n){if(n==='서울특별시')return go('seoul');S.level='region';S.region=n;drawMap();drawPanel();drawCrumbs()}
+function goRegion(n){if(n==='서울특별시')return go('seoul');const enter=()=>{mvTop();msSoloEnd();if(typeof TOUR!=='undefined')TOUR.view=null;S.level='region';S.region=n;drawMap();drawPanel();drawCrumbs()};if(S.level==='korea'&&typeof rgnIntro==='function')rgnIntro(n,enter);else enter()}
 S.mode='전체';
 function koreaSVG(){
   const P=makeProj(bboxOf(Object.values(KR)),W,Hh,16); let out='';
@@ -3043,8 +3056,9 @@ function regionPanel(){
     return h;
   }
   if(S.level==='region'){
+    if(TOUR.view)return tourPanel();
     const L=(REGION_SPOTS[S.region]||[]).filter(s=>S.mode==='전체'||s.mode===S.mode);
-    h+=`<h2>${S.region}</h2><p class="desc">처음 가는 곳이어도 현지인 추천으로 바로 찾아요. 기록이 쌓이면 서울처럼 동네 지도가 열려요.</p>${KR_PRE[S.region]?krfCarousel(S.region):''}${modeChips()}`;
+    h+=rgnHero(S.region)+`<div class="sec">현지인 추천</div><p class="desc">처음 가는 곳이어도 현지인 추천으로 바로 찾아요.</p>${KR_PRE[S.region]?krfCarousel(S.region):''}${modeChips()}`;
     h+=L.length?L.map(s=>spotRow(s)).join(''):`<div class="empty">${REGION_SPOTS[S.region]?'이 조건의 장소가 아직 없어요.':'아직 이 지역 기록이 없어요.'}<br>이 지역에 살거나 다녀왔다면 첫 기록을 남겨주세요!<br><button class="btn pri" style="margin-top:8px" onclick="openUpload()">＋ 기록 올리기</button></div>`;
     return h;
   }
@@ -3283,7 +3297,7 @@ function tVid(v){return `<button class="tVid" onclick="tourVideo('${v.content_id
 function tourBox(){const s=tSaved().length;
   return `<div class="tBox"><div class="tBoxH"><b>🇰🇷 전국 여행 정보</b><span class="meta">한국관광공사 실제 데이터 · 매일 갱신</span></div>
    <div class="tBtns"><button class="btn pri" onclick="tourNear()">📍 내 주변 보기</button><button class="btn" onclick="tourRegions()">🗺 지역별로 찾기</button><button class="btn" onclick="tourVideos()">🎬 여행 영상</button>${s?`<button class="btn" onclick="tourSavedView()">♡ 저장 ${s}</button>`:''}</div></div>`}
-function tourBack(){if(TOUR.view==='list'&&TOUR.signgu){TOUR.signgu=null;TOUR.signguNm='';tourLoadList();return}if(TOUR.view==='list'){TOUR.view='regions';drawPanel();return}TOUR.view=null;drawPanel()}
+function tourBack(){if(S.level==='region'&&TOUR.view==='list'&&!TOUR.signgu){TOUR.view=null;tourShow();return}if(TOUR.view==='list'&&TOUR.signgu){TOUR.signgu=null;TOUR.signguNm='';tourLoadList();return}if(TOUR.view==='list'){TOUR.view='regions';drawPanel();return}TOUR.view=null;drawPanel()}
 function tourHead(t,sub){return `<button class="btn" style="margin-bottom:8px" onclick="tourBack()">‹ 뒤로</button><h2 style="margin-top:0">${t}</h2>${sub?`<p class="desc">${sub}</p>`:''}`}
 function tourPanel(){const T=TOUR;let h='';
   if(T.err)h+=`<div class="tErr">${esc(T.err)}</div>`;
@@ -3387,6 +3401,55 @@ function tadmHTML(){const S=TADM.st,src=['kor','well','video','food'],nm={kor:'�
   h+=`<div style="margin-top:8px"><b>장소 숨기기·보이기</b></div><div style="display:flex;gap:6px;margin:6px 0"><input id="tadmQ" value="${esc(TADM.q)}" placeholder="장소 이름" style="flex:1"><button class="btn" onclick="TADM.q=document.getElementById('tadmQ').value;tadmDo('find',{q:TADM.q})">찾기</button></div>`;
   if(TADM.find)h+=TADM.find.map(x=>`<div class="admRow"><span>${TK_IC[x.kind]||'📍'}</span><div style="flex:1;min-width:0"><b>${esc(x.title)}</b><div class="meta">${esc(x.addr||'')} · ${x.visible?'':'관광공사 숨김 · '}${x.admin_hidden?'관리자 숨김':''}</div></div><button class="btn" onclick="tadmDo('${x.admin_hidden?'unhide':'hide'}',{id:'${x.content_id}',source:'${x.source}'})">${x.admin_hidden?'보이기':'숨기기'}</button></div>`).join('')||'<div class="meta">찾은 곳이 없어요</div>';
   return h}
+/* ===================== 지역(시·도) 들어가기: 명물 사진 + 시·군·구 지도 ===================== */
+const RGN={"서울특별시": {"c": "11", "ld": "11", "tags": ["경복궁", "한강", "N서울타워"], "ph": "경복궁 근정전", "cr": [["Brady Bellini", "CC0", "https://commons.wikimedia.org/wiki/File:Gyeongbokgung(palace)_Geunjeongjeon(hall).jpg"]]}, "부산광역시": {"c": "21", "ld": "26", "tags": ["해운대", "광안대교", "돼지국밥"], "ph": "해운대 해변", "cr": [["Haeundae District Municipality", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Haeundae_Beach_NightView.jpg"]]}, "대구광역시": {"c": "22", "ld": "27", "tags": ["83타워", "팔공산", "막창"], "ph": "83타워", "cr": [["대구광역시", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:11%EA%B2%BD_83%ED%83%80%EC%9B%8C.jpg"]]}, "인천광역시": {"c": "23", "ld": "28", "tags": ["송도 센트럴파크", "차이나타운", "월미도"], "ph": "송도 센트럴파크", "cr": [["José Carioca", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Songdo_Central_Park_in_2021.jpg"]]}, "광주광역시": {"c": "24", "ld": "12", "tags": ["무등산", "국립아시아문화전당", "떡갈비"], "ph": "무등산", "cr": [["Kgw1226", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Gwangju_Mudeungsan.jpg"]]}, "대전광역시": {"c": "25", "ld": "30", "tags": ["엑스포 한빛탑", "성심당", "대청호"], "ph": "엑스포과학공원 한빛탑", "cr": [["Yoo Chung", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Expo_Science_Park_in_Daejeon.jpg"]]}, "울산광역시": {"c": "26", "ld": "31", "tags": ["대왕암공원", "간절곶", "태화강 국가정원"], "ph": "대왕암공원", "cr": [["Shinfull", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Daewangam_Park.jpg"]]}, "세종특별자치시": {"c": "29", "ld": "36110", "tags": ["세종호수공원", "국립세종도서관"], "ph": "세종호수공원", "cr": [["*Youngjin", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Sejong_lake_park_190609_11.jpg"]]}, "경기도": {"c": "31", "ld": "41", "tags": ["수원화성", "가평", "DMZ"], "ph": "수원화성", "cr": [["Bernard Gagnon", "CC0", "https://commons.wikimedia.org/wiki/File:Hwaseong_Fortress_01.jpg"]]}, "강원도": {"c": "32", "ld": "51", "tags": ["설악산", "경포대", "닭갈비"], "ph": "설악산 울산바위 일대", "cr": [["Steve46814", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Korea-Seoraksan-Ulsanbawi-02.jpg"]]}, "충청북도": {"c": "33", "ld": "43", "tags": ["도담삼봉", "청남대", "충주호"], "ph": "단양 도담삼봉", "cr": [["Ken Eckert", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Dodamsambong_Rocks,_near_Danyang,_Korea.jpg"]]}, "충청남도": {"c": "34", "ld": "44", "tags": ["공산성", "백제 유적", "태안 해변"], "ph": "공주 공산성", "cr": [["Bernard Gagnon", "CC0", "https://commons.wikimedia.org/wiki/File:Pavilion_in_Gongsanseong_Fortress.jpg"]]}, "전라북도": {"c": "35", "ld": "52", "tags": ["전주 한옥마을", "비빔밥", "내장산"], "ph": "전주 한옥마을", "cr": [["Bernard Gagnon", "CC0", "https://commons.wikimedia.org/wiki/File:Jeonju_Hanok_Maeul_02.jpg"]]}, "전라남도": {"c": "36", "ld": "12", "tags": ["보성 녹차밭", "순천만", "여수 밤바다"], "ph": "보성 녹차밭", "cr": [["lumoplank", "CC0", "https://commons.wikimedia.org/wiki/File:Boseong_-_Boseong3032.jpg"]]}, "경상북도": {"c": "37", "ld": "47", "tags": ["불국사", "첨성대", "안동 하회마을"], "ph": "경주 불국사", "cr": [["Basile Morin", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Bulguksa_temple_entrance_gate_stairs_flower_bed_and_blue_sky_in_Gyeongju_South_Korea.jpg"]]}, "경상남도": {"c": "38", "ld": "48", "tags": ["진주성 촉석루", "통영", "남해"], "ph": "진주성 촉석루", "cr": [["(WT-en) Jpatokal at English Wikivoyage", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Jinju_Fortress_River_View.JPG"]]}, "제주특별자치도": {"c": "39", "ld": "50", "tags": ["돌하르방", "감귤", "한라산"], "ph": "돌하르방(대포 주상절리) + 제주 감귤나무, 사진 2장을 합친 이미지", "cr": [["Bernard Gagnon", "CC0", "https://commons.wikimedia.org/wiki/File:Dol_Hareubangs_at_Daepo_Jusangjeolli_Cliff_01.jpg"], ["Republic of  Korea from Seoul, Republic of Korea", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Jeju_Island_20141128_61_(15733348820).jpg"]]}};
+const SGG={},SGGL={};
+function sggLoad(n){const R=RGN[n];if(!R)return Promise.resolve(null);if(SGG[n])return Promise.resolve(SGG[n]);
+  return SGGL[n]||(SGGL[n]=fetch('sgg/'+R.c+'.json').then(r=>r.json()).then(L=>{SGG[n]=L;rgnCounts(n);return L}).catch(()=>{SGGL[n]=null;return null}))}
+const RCNT={};
+async function rgnCounts(n){const R=RGN[n];if(!R||RCNT[n])return;try{const j=await tdGet({op:'regions',regn:R.ld});RCNT[n]=j.regions||[];if(S.level==='region'&&S.region===n)drawMap()}catch(e){}}
+const sgN=s=>String(s||'').replace(/\s/g,'');
+function sggTour(n,name){const L=RCNT[n]||[],k=sgN(name);return L.find(r=>sgN(r.name)===k)||L.find(r=>r.name&&k.startsWith(sgN(r.name)))||null}
+const sggCity=n=>{const m=String(n).match(/^(.+?시)(.+구)$/);return m?m[1]:n};
+const SGG_INSET={'울릉군':1,'옹진군':1};
+function regionSggSVG(n){const L=SGG[n],main=L.filter(s=>!SGG_INSET[s.n]),ins=L.filter(s=>SGG_INSET[s.n]);const P0=makeProj(bboxOf(main.map(s=>s.p)),W,Hh,24);let out='';
+  const PI={};ins.forEach((s,i)=>{const bx=W-170,by=20+i*150,pj=makeProj(bboxOf([s.p]),150,120,10);PI[s.n]=q=>{const r=pj(q);return [r[0]+bx,r[1]+by]};out+=`<rect x="${bx}" y="${by}" width="150" height="120" rx="10" fill="none" stroke="#e3d6c8" stroke-dasharray="4 4"/>`});
+  const PP=s=>PI[s.n]||P0,P=P0;
+  const mx=Math.max(1,...L.map(s=>(sggTour(n,s.n)||{}).n||0)),G={};
+  L.forEach(s=>{const t=sggTour(n,s.n),v=t?t.n/mx:0,cl=v>.6?'h3':v>.3?'h2':v>0?'h1':'',c=sggCity(s.n);(G[c]=G[c]||[]).push(...s.p);
+    out+=`<path class="shape sgg ${cl}" d="${pathOf(s.p,PP(s))}" onclick="rgnSgg('${n}','${s.n}')"><title>${c}${t?' · 관광정보 '+t.n.toLocaleString()+'곳':''}</title></path>`});
+  for(const [c,rs] of Object.entries(G)){const [x,y]=(PI[c]||P)(centroid(rs));const t=sggTour(n,c);
+    out+=`<text class="lbl" x="${x}" y="${y}">${c}</text>${t?`<text class="lbl nick" x="${x}" y="${y+13}">${t.n.toLocaleString()}곳</text>`:''}`}
+  return out}
+function rgnSgg(n,name){const t=sggTour(n,name),R=RGN[n];if(!t){rgnKind(n,'attraction');return}
+  Object.assign(TOUR,{view:'list',regn:R.ld,regnNm:n,signgu:t.code,signguNm:name,sub:null,page:1,err:'',kind:TOUR.kind==='video'?'attraction':TOUR.kind});tourLoadList()}
+function rgnKind(n,k){const R=RGN[n];Object.assign(TOUR,{view:'list',regn:R.ld,regnNm:n,signgu:null,signguNm:'',sub:(RCNT[n]||[]).filter(r=>r.name),page:1,err:'',kind:k});tourLoadList()}
+function rgnHero(n){const R=RGN[n];if(!R)return '';const cr=R.cr.map(c=>`<a href="${c[2]}" target="_blank" rel="noopener">${esc(c[0])}</a> (${esc(c[1])})`).join(' · ');
+  return `<div class="rgHero" style="background-image:url('gd/r-${R.c}.jpg')"><div><h2>${esc(n)}</h2><div class="rgTags">${R.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div></div>
+   <div class="tCr">사진: ${esc(R.ph)} · ${cr} · 위키미디어 공용</div>
+   <div class="tTabs">${TKIND.map(([k,t])=>`<button onclick="rgnKind('${n}','${k}')">${t}</button>`).join('')}</div>
+   <div class="meta" style="margin:-2px 0 8px">지도에서 시·군·구를 누르면 그곳 정보만 볼 수 있어요 · 한국관광공사 실제 데이터</div>`}
+/* 들어갈 때 연출: 지도가 그 지역으로 빨려 들어가고, 명물 사진이 3D로 앞으로 다가옴 */
+let RGI=0;
+function rgnIntro(n,done){const R=RGN[n];const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el=[...svg.querySelectorAll('path.shape')].find(p=>(p.querySelector('title')||{}).textContent===n);
+  if(!R||!el||reduce||!svg.getBoundingClientRect().width){done();return}
+  const id=++RGI,rr=el.getBoundingClientRect(),mr=svg.getBoundingClientRect();
+  const cx=(rr.left+rr.width/2-mr.left)/mr.width*100,cy=(rr.top+rr.height/2-mr.top)/mr.height*100,sc=Math.min(4,Math.max(1.6,.7*Math.min(mr.width/rr.width,mr.height/rr.height)));
+  svg.classList.add('rgFocus');el.classList.add('rgOn');
+  const zoom=svg.animate([{transform:'scale(1)',transformOrigin:`${cx}% ${cy}%`},{transform:`scale(${sc})`,transformOrigin:`${cx}% ${cy}%`}],{duration:650,easing:'cubic-bezier(.55,0,.75,.35)',fill:'forwards'});
+  const ov=document.createElement('div');ov.className='rgIntro';
+  ov.innerHTML=`<div class="rgCard" style="background-image:url('gd/r-${R.c}.jpg')"><div class="rgShade"></div><div class="rgTxt"><b>${esc(n)}</b><div class="rgTags">${R.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div><small>${esc(R.ph)}</small></div>`;
+  Object.assign(ov.style,{left:mr.left+'px',top:mr.top+'px',width:mr.width+'px',height:mr.height+'px'});document.body.appendChild(ov);
+  const card=ov.firstElementChild,sx=rr.width/mr.width,sy=rr.height/mr.height,dx=rr.left+rr.width/2-(mr.left+mr.width/2),dy=rr.top+rr.height/2-(mr.top+mr.height/2);
+  const fin=()=>{if(id!==RGI)return;RGI++;svg.classList.remove('rgFocus');zoom.cancel();done();
+    card.animate([{transform:'perspective(900px) translateZ(0) scale(1)',opacity:1},{transform:'perspective(900px) translateZ(160px) scale(1.08)',opacity:0}],{duration:420,easing:'ease-in',fill:'forwards'}).onfinish=()=>ov.remove()};
+  card.animate([{transform:`perspective(900px) translate(${dx}px,${dy}px) scale(${Math.max(sx,.08)},${Math.max(sy,.08)}) rotateX(62deg)`,opacity:0,borderRadius:'48%'},
+    {offset:.45,opacity:1,borderRadius:'30%'},
+    {transform:'perspective(900px) translate(0,0) scale(1) rotateX(0deg)',opacity:1,borderRadius:'18px'}],{duration:900,delay:300,easing:'cubic-bezier(.2,.75,.25,1)',fill:'both'});
+  card.querySelector('.rgTxt').animate([{transform:'translateY(24px)',opacity:0},{transform:'none',opacity:1}],{duration:500,delay:950,easing:'ease-out',fill:'both'});
+  ov.onclick=fin;setTimeout(fin,2300);sggLoad(n)}
+
 function gmWant(){return (MS.solo||S.level==='abroad'&&!!S.country)&&!GMFAIL&&!!window.fetch}
 function gmReady(){return !!(GM&&GMOV)}
 function gmP(q){const pt=GMOV.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(q[1],q[0]));return [+pt.x.toFixed(1),+pt.y.toFixed(1)]}
