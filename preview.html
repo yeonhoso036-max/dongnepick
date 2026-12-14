@@ -1007,9 +1007,13 @@ svg#map.rgFocus .shape{transition:opacity .4s;opacity:.25}svg#map.rgFocus .shape
 .tCr{font-size:10.5px;color:var(--muted,#889);margin:0 0 8px}.tCr a{color:inherit}
 @media (prefers-reduced-motion: reduce){.rgIntro{display:none}}
 svg#map text.np{pointer-events:none}svg#map .shape.sgg.ctx{fill:#efe6db;opacity:.7}svg#map .shape.sgg.ctx:hover{fill:#f3cdb9!important}svg#map .shape.sgg.me{fill:#fff6ec;stroke:#e39a7b;stroke-width:2;cursor:default}svg#map .shape.sgg.me:hover{fill:#fff6ec!important}
-svg#map .tp{r:calc(4.2px / var(--zs,1));stroke:#fff;stroke-width:calc(1.4px / var(--zs,1));cursor:pointer}
-svg#map .tp.k0{fill:#7c5cff}svg#map .tp.k1{fill:#a35bd6}svg#map .tp.k2{fill:#12a594}svg#map .tp.k3{fill:#ff6b4a}svg#map .tp.k4{fill:#2f6fde}svg#map .tp.k5{fill:#0e9fb8}svg#map .tp.k6{fill:#e5a000}
-svg#map .tp:hover,svg#map .tp.sel{r:calc(7px / var(--zs,1));stroke:#2b2420;stroke-width:calc(2px / var(--zs,1))}
+svg#map .tp{cursor:pointer}svg#map .tpg{transform:scale(calc(1 / var(--zs,1)))}
+svg#map .tp circle{r:4.2px;stroke:#fff;stroke-width:1.4px;transition:r .15s}
+svg#map .tp use{display:none;pointer-events:none}
+svg#map.z2 .tp circle{r:9px;stroke-width:1.8px}svg#map.z2 .tp use{display:block}
+svg#map .tp.k0 circle{fill:#7c5cff}svg#map .tp.k1 circle{fill:#a35bd6}svg#map .tp.k2 circle{fill:#12a594}svg#map .tp.k3 circle{fill:#ff6b4a}svg#map .tp.k4 circle{fill:#2f6fde}svg#map .tp.k5 circle{fill:#0e9fb8}svg#map .tp.k6 circle{fill:#e5a000}
+svg#map .tp:hover circle,svg#map .tp.sel circle{r:7px;stroke:#2b2420;stroke-width:2px}svg#map.z2 .tp:hover circle,svg#map.z2 .tp.sel circle{r:12px}
+svg#map .tp:hover use,svg#map .tp.sel use{display:block}
 svg#map .tpl{display:none;font-size:calc(10.5px / var(--zs,1));text-anchor:middle;fill:#3a312b;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:calc(3px / var(--zs,1));pointer-events:none}
 
 #sggLeg{position:absolute;left:12px;right:12px;top:128px;display:flex;gap:6px;overflow-x:auto;z-index:5;scrollbar-width:none}
@@ -3464,9 +3468,19 @@ function sggDetailSVG(){const {n,name}=S.sgg,L=SGG[n],me=L.filter(s=>sggCity(s.n
   if(!pins){out+=`<text class="lbl big" x="${W/2}" y="${Hh/2}">장소 불러오는 중…</text>`;return out}
   const G=S.sggF!=null?TPG[S.sggF][1]:null;let dots='',lbls='';
   pins.forEach((p,i)=>{if(G&&!G.includes(p[1]))return;const [x,y]=P([p[4],p[3]]);if(x<-50||x>W+50||y<-50||y>Hh+50)return;
-    const big=p[5]&&p[1]<=2;dots+=`<circle class="tp k${p[1]}${S.sggSel===p[0]?' sel':''}" data-i="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" onclick="tpGo(${i})"><title>${esc(p[2])}</title></circle>`;
-    lbls+=`<text class="tpl" data-p="${(p[5]?2:0)+(p[1]<=2||p[1]===6?1:0)}" x="${x.toFixed(1)}" y="${(y-7).toFixed(1)}">${esc(p[2])}</text>`});
-  requestAnimationFrame(tplLayout);return out+`<g class="tpls">${lbls}</g>`+dots}
+    dots+=`<g class="tp k${p[1]}${S.sggSel===p[0]?' sel':''}" data-i="${i}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})" onclick="tpGo(${i})"><g class="tpg"><circle r="4.2"/><use href="#tpi${p[1]}" x="-6" y="-6" width="12" height="12"/></g><title>${esc(p[2])}</title></g>`;
+    lbls+=`<text class="tpl" data-p="${(p[5]?2:0)+(p[1]<=2||p[1]===6?1:0)}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" dy="-1.15em">${esc(p[2])}</text>`});
+  requestAnimationFrame(tplLayout);return TPI_DEFS+out+dots+`<g class="tpls">${lbls}</g>`}
+/* 점 안 아이콘(확대하면 보임): 관광 카메라 · 문화 기둥 건물 · 레포츠 물결 · 맛집 숟가락·포크 · 숙박 침대 · 쇼핑 가방 · 축제 별 */
+const TPI_DEFS='<defs>'+[
+ '<path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.2"/>',
+ '<path d="M3 9l9-5 9 5M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18"/>',
+ '<path d="M2 15c2.5-2 4.5 2 7 0s4.5 2 7 0 4.5 2 6 0M2 19c2.5-2 4.5 2 7 0s4.5 2 7 0 4.5 2 6 0M13 4l3 7"/><circle cx="12" cy="4.5" r="1.2"/>',
+ '<path d="M8 3v18M5 3v5a3 3 0 0 0 6 0V3M16.5 21V13M16.5 13c-2.2 0-3-2.5-3-5s1-5 3-5 3 2.5 3 5-.8 5-3 5z"/>',
+ '<path d="M3 6v13M3 15h18v4M3 12h18a0 0 0 0 1 0 0v3M6.5 9.5a1.8 1.8 0 1 0 .01 0M10 12V9.5h8a3 3 0 0 1 3 3"/>',
+ '<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
+ '<path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6-5.4-3.1-5.4 3.1 1.3-6-4.5-4 6-.6z"/>'
+].map((d,i)=>`<symbol id="tpi${i}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</symbol>`).join('')+'</defs>';
 /* 이름 겹치지 않게: 중요한 것(사진 있는 관광지)부터 자리 잡고, 겹치면 숨김. 확대할수록 더 많이 보임 */
 var TPLR=0;function tplLayout(){TPLR=0;if(!svg.classList.contains('sggOn'))return;const T=[...svg.querySelectorAll('text.tpl')];if(!T.length)return;
   const zs=Math.sqrt(W/Z.w),fs=10.5/zs,vx=Z.vx??0,vy=Z.vy??0,vw=Z.vw??W,vh=Z.vh??Hh,cell=fs*4,grid=new Map(),kept=[];
