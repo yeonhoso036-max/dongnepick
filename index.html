@@ -1006,6 +1006,17 @@ svg#map.rgFocus .shape{transition:opacity .4s;opacity:.25}svg#map.rgFocus .shape
 .rgHero:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.62))}.rgHero>div{position:relative}.rgHero h2{color:#fff;margin:0;font-size:22px}
 .tCr{font-size:10.5px;color:var(--muted,#889);margin:0 0 8px}.tCr a{color:inherit}
 @media (prefers-reduced-motion: reduce){.rgIntro{display:none}}
+.airWrap{margin:-2px 0 8px 40px}.airBtn{font-size:12.5px;padding:6px 10px}.airBox{border:1px solid #dbe7ee;background:#f6fafc;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.airRow{line-height:1.5}.airLate{color:#b4410e}.airGood{display:inline-block;margin-left:4px;color:#0f766e;font-weight:800;font-size:12px}
+.airHalls{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}.airHalls span{border:1px solid #dde5ea;background:#fff;border-radius:9px;padding:4px 7px;font-size:12px;display:flex;flex-direction:column}.airHalls span.on{border-color:#0f766e;background:#ecfdf5}.airHalls small{color:#889;font-size:10.5px}
+.airLv{font-weight:800;padding:1px 8px;border-radius:999px;font-size:12px}.airLv.l1{background:#dcfce7;color:#166534}.airLv.l2{background:#fef9c3;color:#854d0e}.airLv.l3{background:#ffedd5;color:#9a3412}.airLv.l4{background:#fee2e2;color:#991b1b}
+.airSt{font-size:11.5px;font-weight:800;background:#e0f2fe;color:#075985;border-radius:999px;padding:1px 8px}.linkBtn{background:none;border:0;color:#2563eb;font:inherit;font-size:11px;cursor:pointer;padding:0}
+
+.bkBox{border:1px solid var(--line,#e8e0d6);border-radius:14px;padding:12px;margin:12px 0;background:#fff}.bkH{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.bkH b{font-size:15.5px}
+.bkRow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #f2ece4;text-decoration:none;color:inherit}.bkIc{width:34px;height:34px;border-radius:10px;background:#f6f1ea;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.bkT{flex:1;min-width:0;display:flex;flex-direction:column}.bkT b{font-size:14.5px}.bkT small{font-size:11.5px;color:var(--muted,#887)}.bkGo{flex:none;border:1px solid #e3dbd0;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;color:#3a312b}
+.bkNote{margin-top:6px;font-size:11.5px}.rtW{font-size:13px;margin:2px 0 8px;line-height:1.5}.rtTips{display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.45;background:#faf7f2;border-radius:10px;padding:9px 10px}.rtTips .heard{color:#b45309;font-weight:700;font-size:11.5px}
+
 .tCardW{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line,#eef0f2)}.tCardW .tCard{border-bottom:0;flex:1;min-width:0}
 .xcB.sm{flex:none;font-size:12px;padding:6px 9px;white-space:nowrap}.xcB.on{background:#fff1ea;border-color:var(--accent);color:var(--accent);font-weight:800}
 .xcBox{border:1px solid var(--line,#e8e0d6);border-radius:14px;padding:12px;margin:0 0 14px;background:#fff}.xcH{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
@@ -3384,7 +3395,7 @@ async function tourOpen(id){tSheet('<div class="meta" style="padding:30px 0;text
   const vids=(j.videos||[]).length?`<div class="sec">🎬 이곳 영상</div><div class="tVids">${j.videos.map(tVid).join('')}</div>`:'';
   tSheet(`${x.image?`<div class="tHero${x.lic==='Type3'?' t3':''}"><img src="${esc(x.image)}" alt="${esc(x.title)}" referrerpolicy="no-referrer"></div><div class="tCr">사진: 한국관광공사 · ${tLicTxt(x.lic)}</div>`:''}
    <div class="tK">${TK_IC[x.kind]||'📍'} ${TK_NM[x.kind]||''}${x.ev?` · ${x.ev[0]} ~ ${x.ev[1]||''}`:''}</div><h2 class="tT">${esc(x.title)}</h2><div class="meta">${esc(x.addr||'')}</div>
-   <div class="tAct"><button class="btn pri" onclick="tourToMap()">🗺 지도에서 보기</button><button class="btn" id="tSaveB" onclick="tourSave(TDET);this.textContent=tIsSaved(TDET.id)?'♥ 저장됨':'♡ 관심 저장'">${tIsSaved(x.id)?'♥ 저장됨':'♡ 관심 저장'}</button>${(xcReg('tour:'+x.id,xcTour(x)),xcBtn('tour:'+x.id))}</div>
+   <div class="tAct"><button class="btn pri" onclick="tourToMap()">🗺 지도에서 보기</button><button class="btn" id="tSaveB" onclick="tourSave(TDET);this.textContent=tIsSaved(TDET.id)?'♥ 저장됨':'♡ 관심 저장'">${tIsSaved(x.id)?'♥ 저장됨':'♡ 관심 저장'}</button>${(xcReg('tour:'+x.id,xcTour(x)),xcBtn('tour:'+x.id))}</div>${(x.kind==='leisure'||x.kind==='culture')&&tPaid(x)?bookBox(x.title):''}<div></div>
    ${facts?`<div class="tFs">${facts}</div>`:''}
    ${x.overview?`<details class="tOv"${fOpen('tOv')} ontoggle="foldSet('tOv',this.open)"><summary><b>소개</b></summary><p>${esc(tClean(x.overview)).replace(/\n/g,'<br>')}</p></details>`:j.note?`<div class="meta">${esc(j.note)}</div>`:''}
    ${x.homepage?`<div class="meta">🔗 ${tClean(x.homepage).match(/https?:\/\/[^\s"<]+/)?`<a href="${esc(tClean(x.homepage).match(/https?:\/\/[^\s"<]+/)[0])}" target="_blank" rel="noopener">홈페이지</a>`:esc(tClean(x.homepage))}</div>`:''}
@@ -3559,6 +3570,74 @@ function xcHTML(){if(!XC.length)return `<div class="xcBox"><b>🧳 여행 코스
    ${g.items.map((x,i)=>`<div class="xcRow"><span class="num">${i+1}</span>${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<div class="xcT"><b>${esc(x.name)}</b><small>${esc(x.kind||'')}</small></div>
      <button class="btn" data-xc="${esc(x.k)}" onclick="xcMove(this.dataset.xc,-1)" aria-label="위로">↑</button><button class="btn" data-xc="${esc(x.k)}" onclick="xcMove(this.dataset.xc,1)" aria-label="아래로">↓</button><button class="btn" data-xc="${esc(x.k)}" onclick="xcToggleK(this.dataset.xc)" aria-label="빼기">✕</button></div>`).join('')}
    <div class="xcAct"><button class="btn pri" data-a="${esc(g.area)}" onclick="xcMap(this.dataset.a)">🗺 지도에서 보기</button><a class="btn" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${xcDirURL(g.items)}">🧭 이 순서로 구글 길찾기</a></div></div>`).join('')}
+
+/* ===================== 예약은 다른 앱에서: 티켓·투어·교통편 안내 (동네픽은 예약·결제 안 함) ===================== */
+// 4곳 모두 2026-12-14 실제 브라우저로 검색 결과 화면이 열리는 걸 확인함. 제휴 아이디(AFF)가 생기면 여기만 채우면 됨.
+const BOOK={
+ klook:{n:'클룩 (Klook)',ic:'🟠',u:q=>`https://www.klook.com/ko/search/result/?query=${encodeURIComponent(q)}`},
+ trip:{n:'트립닷컴 (Trip.com)',ic:'🔵',u:q=>`https://kr.trip.com/things-to-do/list?keyword=${encodeURIComponent(q)}`},
+ kkday:{n:'KKday',ic:'🟢',u:q=>`https://www.kkday.com/ko/product/productlist?keyword=${encodeURIComponent(q)}`},
+ mrt:{n:'마이리얼트립',ic:'🟣',u:q=>`https://www.myrealtrip.com/search?q=${encodeURIComponent(q)}`}};
+const AFF={};// 예: AFF.klook='?aid=1234' — 제휴 승인 후 채움. 채워지면 '수수료' 안내가 자동으로 보임
+function bookURL(k,q){const u=BOOK[k].u(q),a=AFF[k];return a?u+(u.includes('?')?'&':'?')+a.replace(/^[?&]/,''):u}
+function bookRows(list){return list.map(([k,q])=>`<a class="bkRow" href="${esc(bookURL(k,q))}" target="_blank" rel="noopener"><span class="bkIc">${BOOK[k].ic}</span><span class="bkT"><b>${esc(BOOK[k].n)}</b><small>"${esc(q)}" 검색 결과로 열려요</small></span><span class="bkGo">검색 ↗</span></a>`).join('')}
+function bookNote(){return `<div class="meta bkNote">동네픽은 예약·결제를 하지 않아요. 가격·시간·취소 규정은 예약 앱에서 확인하세요.${Object.keys(AFF).length?' · 이 링크로 예약하면 동네픽이 수수료를 받아요(가격은 같아요).':''}</div>`}
+// 입장권·투어 상품이 실제로 있는 명소만, 검색이 잘 되는 이름으로 (쇼핑몰·무료 거리는 뺌)
+const BKQ={'피크트램 타는 곳':'피크트램','빅토리아 피크':'빅토리아 피크','스카이테라스 428':'스카이테라스 428','홍콩 대관람차':'홍콩 대관람차','해피밸리 경마장':'해피밸리 경마','M+ 미술관':'M+ 미술관','홍콩 고궁박물관':'홍콩 고궁박물관','스타페리':'스타페리','옹핑 360 케이블카':'옹핑 360','천단대불':'옹핑 360','타이오 어촌':'타이오','홍콩 디즈니랜드':'홍콩 디즈니랜드','오션파크':'오션파크'};
+// 국내: 관광공사 정보에 이용요금이 있고 무료가 아닌 곳만
+function tPaid(x){const I=x.intro||{},f=String(I.usefee||I.usefeeleports||'').replace(/<[^>]+>/g,' ');return /\d/.test(f)&&!/^\s*(무료|없음)/.test(f)}
+function bookBox(name){if(!name)return '';const q=String(name).replace(/\s*\(.*?\)\s*/g,' ').trim();
+  return `<div class="bkBox"><div class="bkH"><b>🎟 티켓·투어 예약</b><span class="meta">다른 앱에서 예약해요</span></div>${bookRows(['klook','trip','kkday','mrt'].map(k=>[k,q]))}${bookNote()}</div>`}
+/* 도시 사이 교통편: 확인한 사실만 · 그 노선을 실제로 파는 앱만 (2026-12-14 검색 화면으로 확인) */
+const ROUTES=[
+ {id:'szx-mfm',ic:'🚢',t:'선전 셔커우 ↔ 마카오 페리',at:['마카오'],dur:'약 1시간',
+  where:'선전 셔커우 페리 터미널(셔커우 크루즈 홈포트) ↔ 마카오 타이파 페리 터미널 또는 외항(아우터하버) 페리 터미널',
+  tips:[['🎫','예약해도 터미널 창구나 기계에서 실물 표로 받아야 해요',0],['🕘','외항 노선은 터보젯이 다니고, 보통 첫 배 9시쯤·마지막 배 6시 30분쯤이에요',1],['💸','트립닷컴은 시기에 따라 예약 수수료(0~40위안)가 붙을 수 있어요',0],['🛂','중국 본토 ↔ 마카오는 출입국 심사가 있어요. 여권·비자 조건은 예약 화면에서 꼭 확인하세요',0]],
+  apps:[['klook','Shekou Macau'],['trip','셔커우 마카오']],chk:'2026-12-14',src:'클룩·트립닷컴 상품 안내, 다이렉트페리 시간표'}];
+function routeCard(R){return `<div class="bkBox rt"><div class="bkH"><b>${R.ic} ${esc(R.t)}</b><span class="meta">${esc(R.dur)}</span></div>
+  <div class="rtW">📍 ${esc(R.where)}</div>
+  <div class="rtTips">${R.tips.map(([e,t,h])=>`<div>${e} ${esc(t)}${h?' <span class="heard">· 방문 전 확인</span>':''}</div>`).join('')}</div>
+  <div class="meta" style="margin:8px 0 2px;font-weight:800">이 배표를 파는 앱</div>${bookRows(R.apps)}${bookNote()}
+  <div class="meta" style="font-size:11px">확인 ${esc(R.chk)} · ${esc(R.src)} · 시간표·운항 여부는 자주 바뀌어요</div></div>`}
+function routesFor(place){const L=ROUTES.filter(R=>R.at.includes(place));return L.length?`<div class="sec" style="margin-top:14px">🚌 다른 도시에서 오가기</div>${L.map(routeCard).join('')}`:''}
+
+/* ===================== 공항 실시간 (인천국제공항공사·한국공항공사 공공데이터) ===================== */
+const AIR_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/air';
+const AIR_KAC=['GMP','CJU','PUS','TAE','CJJ','KWJ','MWX','RSU','USN','KPO','HIN','WJU','YNY','KUV'];
+const AIR={};// 항공편 id → {busy,data,err}
+const airGet=q=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);return fetch(AIR_URL+'?'+new URLSearchParams(q),{signal:ac.signal}).then(r=>r.json()).finally(()=>clearTimeout(t))};
+const airAp=s=>{const t=String(s||'');if(AP[t.toUpperCase()])return t.toUpperCase();const k=Object.keys(AP).find(k=>AP[k][0]===t||t.includes(AP[k][0]));if(k)return k;const x=t.toUpperCase().match(/\b[A-Z]{3}\b/);return x?x[0]:''};
+const airT=s=>s&&s.length>=12?`${+s.slice(4,6)}/${+s.slice(6,8)} ${s.slice(8,10)}:${s.slice(10,12)}`:s&&s.length===4?`${s.slice(0,2)}:${s.slice(2)}`:'';
+const airHall=g=>{const m=/DG(\d)_(\w)/.exec(g||'');if(!m)return g;const s={E:'동편',W:'서편'}[m[2]]||m[2]+'구역';return `${m[1]}번 출국장 ${s}`};
+async function airLoad(id){const f=FL().find(x=>x.id===id);if(!f)return;const A=AIR[id]={busy:1};airPaint(id);
+  const from=airAp(f.from),to=airAp(f.to),d=(f.depDate||'').replace(/-/g,''),ad=(f.arrDate||f.depDate||'').replace(/-/g,'');
+  const jobs=[];
+  if(from==='ICN')jobs.push(['dep',airGet({op:'flight',ap:'ICN',io:'D',fn:f.no,date:d})],['hall',airGet({op:'icnDep'})]);
+  else if(AIR_KAC.includes(from))jobs.push(['dep',airGet({op:'flight',ap:from,io:'D',fn:f.no})]);
+  if(to==='ICN')jobs.push(['arr',airGet({op:'flight',ap:'ICN',io:'A',fn:f.no,date:ad})],['imm',airGet({op:'icnArr',fn:f.no})]);
+  else if(AIR_KAC.includes(to))jobs.push(['arr',airGet({op:'flight',ap:to,io:'A',fn:f.no})]);
+  if(AIR_KAC.includes(from)&&f.type==='dom')jobs.push(['kac',airGet({op:'kacCong'})]);
+  if(!jobs.length){A.busy=0;A.err='인천·김포·김해·제주 등 국내 공항을 오가는 항공편만 실시간 정보를 볼 수 있어요';airPaint(id);return}
+  const R=await Promise.all(jobs.map(([k,p])=>p.then(v=>[k,v]).catch(()=>[k,{error:'net'}])));A.busy=0;A.data=Object.fromEntries(R);A.from=from;A.to=to;A.f=f;airPaint(id)}
+function airPaint(id){const el=document.getElementById('air-'+id);if(el)el.innerHTML=airHTML(id)}
+function airHTML(id){const A=AIR[id];if(!A)return `<button class="btn airBtn" onclick="airLoad('${id}')">📡 실시간 운항·공항 혼잡 보기</button>`;
+  if(A.busy)return '<div class="meta airBox">공항 정보를 불러오는 중…</div>';if(A.err)return `<div class="meta airBox">${esc(A.err)}</div>`;
+  const D=A.data,f=A.f;let h='<div class="airBox">';
+  const fl=(r,lbl,io)=>{if(!r)return '';if(r.error){return `<div class="airRow">${lbl}: ${r.error==='daily_cap'?'오늘 조회 한도가 찼어요. 내일 다시 볼 수 있어요':'정보를 불러오지 못했어요'}</div>`}
+    const x=(r.flights||[])[0];if(!x){return `<div class="airRow">${lbl}: <span class="meta">${r.today_only?'이 공항은 오늘 운항편만 볼 수 있어요.':'아직 이 날짜의 운항 정보가 없어요. 출발 3일 전~6일 후 사이에 볼 수 있어요.'}</span></div>`}
+    const late=x.est&&x.sched&&x.est!==x.sched;
+    return `<div class="airRow"><b>${lbl}</b> <span class="airSt">${esc(x.status||'예정')}</span>${x.master?` <span class="meta">(공동운항 · 실제 ${esc(x.master)})</span>`:''}<div>예정 ${airT(x.sched)}${late?` → <b class="${x.est>x.sched?'airLate':''}">변경 ${airT(x.est)}</b>`:''}</div>
+      <div class="meta">${[x.term&&'터미널 '+x.term,x.chkin&&'체크인 카운터 '+x.chkin,x.gate&&'게이트 '+x.gate,x.belt&&'수하물 '+x.belt+'번',x.exit&&'출구 '+x.exit].filter(Boolean).map(esc).join(' · ')}</div></div>`};
+  h+=fl(D.dep,`🛫 ${AP[A.from]?AP[A.from][0]:A.from}에서 출발`)+fl(D.arr,`🛬 ${AP[A.to]?AP[A.to][0]:A.to}에 도착`);
+  if(D.hall&&!D.hall.error){const term=(D.dep&&D.dep.flights&&D.dep.flights[0]&&D.dep.flights[0].term||'').slice(0,2);
+    const L=(D.hall.halls||[]).filter(x=>!term||x.term===term),open=L.filter(x=>x.people>0||x.hours);
+    if(L.length){const best=open.slice().sort((a,b)=>a.people-b.people)[0];
+      h+=`<div class="airRow"><b>🚶 인천 ${term||''} 출국장 지금 대기 인원</b>${best?` <span class="airGood">가장 한산: ${esc(airHall(best.gate))} ${best.people}명</span>`:''}
+       <div class="airHalls">${L.map(x=>`<span class="${x===best?'on':''}">${esc(airHall(x.gate))} <b>${x.people}명</b>${x.hours?`<small>${esc(x.hours)}</small>`:'<small>지금 운영 안 해요</small>'}</span>`).join('')}</div>
+       <div class="meta">지금 기준이에요(1분마다 갱신). 출국하는 날 공항 가기 전에 다시 눌러 보세요.</div></div>`}}
+  if(D.imm&&!D.imm.error){const x=(D.imm.arrivals||[])[0];if(x)h+=`<div class="airRow"><b>🛂 입국장 ${esc(x.term)} ${esc(x.hall)}게이트 쪽 대기</b> 내국인 ${x.kor}명 · 외국인 ${x.fgn}명</div>`}
+  if(D.kac&&!D.kac.error){const x=(D.kac.airports||[]).find(a=>a.ap===A.from);if(x)h+=`<div class="airRow"><b>🚶 ${esc(A.from)} 국내선 지금 혼잡도</b> <span class="airLv l${x.n}">${esc(x.all||'-')}</span><div class="meta">체크인→신분확인 ${esc(x.checkin||'-')} · 신분확인→보안검색 ${esc(x.id||'-')} · 보안검색→탑승 ${esc(x.sec||'-')} (${esc(x.time)} 기준)</div></div>`}
+  h+=`<div class="meta" style="font-size:11px">출처: ${[...new Set(Object.values(D).map(v=>v&&v.src).filter(Boolean))].map(esc).join('·')} 공공데이터 · 공항 사정으로 바뀔 수 있어요 <button class="linkBtn" onclick="airLoad('${id}')">새로고침</button></div></div>`;return h}
 
 function gmWant(){return (MS.solo||S.level==='abroad'&&!!S.country)&&!GMFAIL&&!!window.fetch}
 function gmReady(){return !!(GM&&GMOV)}
@@ -4130,6 +4209,7 @@ function pdRender(){const el=document.getElementById('pdBox');if(!el||!PD.id)ret
      ${I&&I.web?`<div class="pdRow"><span class="pdI">🌐</span><a class="pdT pdLink" href="${esc(I.web)}" target="_blank" rel="noopener">${esc((()=>{try{return new URL(I.web).hostname.replace(/^www\./,'')}catch(e){return I.web}})())}</a></div>`:''}
      ${pdGInfo(P)}
      ${P.gid?`<div class="meta pdG">Google Maps 정보 · <a href="${gm}" target="_blank" rel="noopener">Google 지도에서 보기</a></div>`:''}</div>
+   ${BKQ[P.name]?`<div style="padding:0 16px">${bookBox(BKQ[P.name])}</div>`:''}
    ${pdGuide(P)}${pdMenu(P)}${c&&c.list.length>1&&!((P.m||P.d||{}).menu)?`<div class="pdSec"><div class="pdSh"><b>📷 사진 <span>${c.total||c.list.length}</span></b></div><div class="pdPh">${c.list.map((p,i)=>`<img src="${esc(p.uri)}" alt="${esc(P.name)} 사진 ${i+1}" loading="lazy" referrerpolicy="no-referrer" onclick="curPhLb('${P.gid}',${i})">`).join('')}</div></div>`:''}
    ${GD[P.id]?`<div style="padding:0 16px"><div class="gdOne" onclick="gdOpen('${P.id}')">📖 <b>3분 가이드</b> · ${esc(GD[P.id].one)} <span>읽기 ›</span></div></div>`:''}
    ${pdMine(P)}${pdNear(P)}<div style="height:90px"></div></div>
@@ -4294,7 +4374,7 @@ async function aiRun(){const f=MOS.f,box=document.querySelector('.view.on #aiTxt
   f.msg='';MOS.result=buildPlan({...f,ids:[...f.ids],title:'말로 짠 동선'});drawPanel();setTimeout(()=>(document.querySelector('.view.on #planRes')||document.getElementById('planRes'))?.scrollIntoView({behavior:'smooth',block:'start'}),60)}
 function macRow(m){const lo=(m.kl||0)>=50;return `<div class="mRow" onclick="if(navTab()!=='mapView')switchTab('mapView');abGo('마카오','마카오','${m.dong}');setTimeout(()=>spotOpen('${m.id}'),160)"><span class="e">${m.emoji}</span><div style="flex:1;min-width:0"><b>${esc(m.name.split(' (')[0])}</b>${lo?'<span class="loc">교민 단골</span>':''}<div class="meta">${m.sub} · ${m.dong==='마카오 반도'?'위 땅':'아래 땅'} · 🙋 ${MOS.kr==='local'?`교민 ${m.kl}명`:`${(m.kt||0).toLocaleString()}명`}</div><div class="tip">${esc(m.kr||m.tips[0])}</div></div><span class="go">›</span></div>`}
 function macHome(o={}){const f=MOS.f,cats=[['맛집','🍽 맛집',m=>m.cat==='맛집'],['관광','🏛 관광지',m=>m.cat==='관광'],['기념품','🎁 기념품·디저트',m=>m.cat==='디저트']];
-  let h=`<h2>${cfl('마카오')}마카오</h2><p class="desc">위 땅(마카오 반도)과 아래 땅(타이파·코타이)은 대교로 이어져 있어요. 마카오에 다녀온 한국인과 현지에 사는 한국인(교민)이 추천한 곳이에요.</p>${o.noLists?'':ovBox()}
+  let h=`<h2>${cfl('마카오')}마카오</h2><p class="desc">위 땅(마카오 반도)과 아래 땅(타이파·코타이)은 대교로 이어져 있어요. 마카오에 다녀온 한국인과 현지에 사는 한국인(교민)이 추천한 곳이에요.</p>${o.noLists?'':routesFor('마카오')}${o.noLists?'':ovBox()}
   <div class="moodRow" style="margin-top:10px">${[['trav','여행자가 많이 간 순'],['local','교민 추천 순']].map(([k,l])=>`<button class="chip ${MOS.kr===k?'on':''}" onclick="MOS.kr='${k}';drawMap();drawPanel()">${l}</button>`).join('')}</div>`;
   if(!o.noLists)cats.forEach(([k,l,fn])=>{const L=MO.filter(m=>!m.hotel&&fn(m)).sort((a,b)=>krV(b)-krV(a));
     h+=`<div class="sec" style="margin-top:16px">${l} <span class="meta">${L.length+(k==='기념품'?MGIFT.length:0)}곳</span></div>`+L.map(macRow).join('');
@@ -4454,7 +4534,7 @@ const PLACE_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/place-sea
 function sfPanel(){const S=ST(),F=FL(),P=PR(),n=S.length+F.length;
   let h=`<details class="sfBox"${SF||FF||PFO?' open':fOpen('sf')} ontoggle="foldSet('sf',this.open)"><summary>🏨 숙소 · ✈ 항공편 <span class="meta" style="font-weight:500">${n?`${S.length}곳 · ${F.length}편`:'선택 사항이에요'}</span></summary>`;
   S.forEach(x=>h+=`<div class="sfRow"><span class="ic" style="background:#1e3a8a">🛏</span><div style="flex:1;min-width:0"><b>${esc(x.name)}</b><div class="meta">${ymd(new Date(x.inDate+'T00:00:00'))} ${esc(x.inTime||'')} → ${ymd(new Date(x.outDate+'T00:00:00'))} ${esc(x.outTime||'')}${x.pos?'':' · 위치 없음'}${x.bookingNo?' · 예약 '+esc(x.bookingNo):''}</div></div><button class="ib" onclick="sfEdit('${x.id}')" aria-label="고치기">✏️</button><button class="ib" onclick="sfDel('${x.id}')" aria-label="지우기">✕</button></div>`);
-  F.forEach(f=>{const d=dIdx(f.depDate),out=d<0||d>=TRIP.days;h+=`<div class="sfRow"><span class="ic" style="background:#0e7490">✈</span><div style="flex:1;min-width:0"><b>${esc(f.no)}</b> <span class="meta">${f.type==='dom'?'국내선':'국제선'}</span><div class="meta">${esc(apName(f.from))} → ${esc(apName(f.to))} · ${f.depDate?ymd(new Date(f.depDate+'T00:00:00')):''} ${esc(f.depTime||'')}${f.arrTime?' → '+esc(f.arrTime):''}${out?' · <span style="color:#b4410e">여행 날짜 밖이에요</span>':''}</div></div><button class="ib" onclick="ffEdit('${f.id}')" aria-label="고치기">✏️</button><button class="ib" onclick="ffDel('${f.id}')" aria-label="지우기">✕</button></div>`});
+  F.forEach(f=>{const d=dIdx(f.depDate),out=d<0||d>=TRIP.days;h+=`<div class="sfRow"><span class="ic" style="background:#0e7490">✈</span><div style="flex:1;min-width:0"><b>${esc(f.no)}</b> <span class="meta">${f.type==='dom'?'국내선':'국제선'}</span><div class="meta">${esc(apName(f.from))} → ${esc(apName(f.to))} · ${f.depDate?ymd(new Date(f.depDate+'T00:00:00')):''} ${esc(f.depTime||'')}${f.arrTime?' → '+esc(f.arrTime):''}${out?' · <span style="color:#b4410e">여행 날짜 밖이에요</span>':''}</div></div><button class="ib" onclick="ffEdit('${f.id}')" aria-label="고치기">✏️</button><button class="ib" onclick="ffDel('${f.id}')" aria-label="지우기">✕</button></div><div class="airWrap" id="air-${f.id}">${airHTML(f.id)}</div>`});
   if(!n&&!SF&&!FF)h+=`<div class="meta" style="margin:6px 0">넣으면 숙소에서 출발·도착하게 동선을 짜고, 비행기 타는 날엔 몇 시에 숙소를 나서야 하는지 알려드려요. 안 넣어도 일정은 그대로 쓸 수 있어요.</div>`;
   if(SF)h+=sfForm();else if(FF)h+=ffForm();
   else h+=`<div class="tools" style="margin-top:8px"><button class="btn" onclick="sfNew()">🏨 숙소 추가</button><button class="btn" onclick="ffNew()">✈ 항공편 추가</button><button class="btn" onclick="PFO=!PFO;renderTripPlan()">⚙️ 공항 시간 설정</button></div>`;
