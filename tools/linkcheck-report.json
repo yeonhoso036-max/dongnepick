@@ -1,12 +1,13 @@
 {
- "checked": 310,
+ "checked": 317,
  "ok": [
   {
    "url": "http://www.wh.mo/cn/site/detail/18",
    "code": 200,
    "final": "https://www.wh.mo/cn/site/detail/18",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -14,7 +15,8 @@
    "code": 200,
    "final": "https://ca.trip.com/hotels/macau-hotel-detail-344977/the-venetian-macao-resort-hotel/",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -22,7 +24,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/Category:Avenue_of_Stars%2C_Hong_Kong",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -30,7 +33,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/Category:Central-Mid-Levels_escalators",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -38,7 +42,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/Category:Clock_Tower%2C_Hong_Kong",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -46,7 +51,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/Category:Forever_Blooming_Bauhinia_Sculpture",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -54,7 +60,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/Category:Grand_Lisboa",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -62,7 +69,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/Category:Ladies%27_Market",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -70,7 +78,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/Category:Largo_do_Senado",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -78,7 +87,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/Category:Man_Mo_Temple%2C_Hollywood_Road",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -86,7 +96,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/Category:Rua_de_S._Paulo%2C_Macau",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -94,7 +105,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/Category:Rua_de_S._Paulo,_Macau",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -102,7 +114,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/Category:Rua_do_Cunha%2C_Macau",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -110,7 +123,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/Category:Ruins_of_Saint_Paul%27s",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -118,7 +132,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/Category:Star_Ferry",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -126,7 +141,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/Category:Temple_Street_night_market",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -134,7 +150,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/Category:The_Venetian_Macao",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -142,7 +159,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/Category:Views_from_Victoria_Peak",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -150,7 +168,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E4%B8%89%E5%B7%B4%E7%89%8C%E5%9D%8A.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -158,7 +177,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:11%EA%B2%BD_83%ED%83%80%EC%9B%8C.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -166,7 +186,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:12-Chureito-pagoda-and-Mount-Fuji-Japan_(29677439878).jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -182,7 +203,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:2016_Kuala_Lumpur,_Petronas_Towers_(21).jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -190,7 +212,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:2018_-_Nyhavn_on_sunset.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -206,7 +229,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:2024_H%E1%BB%99i_An_-_Japanese_Covered_Bridge_(Ch%C3%B9a_C%E1%BA%A7u)_after_renovation_-_img_11.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -214,7 +238,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:80_-_Machu_Picchu_-_Juin_2009_-_edit.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -222,7 +247,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Al-Khazneh_(The_Treasury)_2,_Petra,_Jordan.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -230,7 +256,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -238,7 +265,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Angkor_Wat_Sunrise_(209237385).jpeg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -254,7 +282,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:ArtScience_Museum,_Marina_Bay_Sands,_Singapore.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -262,7 +291,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -286,7 +316,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Avenue_of_Stars%2C_Hong_Kong_%283360115979%29.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -302,7 +333,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Beef_tripe_rice_noodle.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -310,7 +342,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Beijing_China_Forbidden-City-03.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -318,7 +351,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Big_Ben_Elizabeth_Tower_London_2023_01.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -326,7 +360,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Boseong_-_Boseong3032.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -334,7 +369,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Boudha_Stupa_2018_04.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -342,7 +378,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_morgens.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -350,7 +387,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Brantan_Bali_Pura-Ulun-Danu-Bratan-01.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -358,7 +396,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Bryggen,_Bergen,_Noruega,_2019-09-08,_DD_115-117_PAN.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -374,7 +413,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Budapest_Parliament_4604.JPG",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -382,7 +422,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Bulguksa_temple_entrance_gate_stairs_flower_bed_and_blue_sky_in_Gyeongju_South_Korea.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -390,7 +431,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Burj_Khalifa_(16260269606).jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -398,7 +440,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Burning_incense_coils_in_the_Man_Mo_temple_%28Hong_Kong%29.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -406,7 +449,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:CH.LU.Luzern_Kapellbr%C3%BCcke_01_16x9-R_16384x9216.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -414,7 +458,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Canal_houses_and_Oude_Kerk_at_blue_hour_with_water_reflection_in_Damrak_Amsterdam_Netherlands.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -422,7 +467,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Casco_viejo_de_Dubrovnik,_Croacia,_2014-04-14,_DD_04.JPG",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -430,7 +476,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Cathedral_Basilica_of_the_Immaculate_Conception_(23775939900).jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -438,7 +485,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Charles_Bridge_Covid.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -446,7 +494,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Chateau_Frontenac_at_dusk_in_Quebec_City.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -454,7 +503,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Cheeseburger_and_fries_2.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -462,7 +512,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Chichen_Itza_2.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -478,7 +529,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Colosseum_in_Rome,_Italy_-_April_2007.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -494,7 +546,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Corner_between_S%C3%B6dra_Benickebrinken_and_%C3%96sterl%C3%A5nggatan_in_Gamla_Stan,_Stockholm,_Sweden,_2022_December.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -502,7 +555,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Daewangam_Park.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -510,7 +564,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Diamonds_Thudufushi_Beach_and_Water_Villas,_May_2017_-03.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -518,7 +573,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Dodamsambong_Rocks,_near_Danyang,_Korea.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -526,7 +582,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Doha_West_Bay_Skyline_Qatar_Jan_2020.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -534,7 +591,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Dol_Hareubangs_at_Daepo_Jusangjeolli_Cliff_01.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -542,7 +600,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Edificios_en_la_Grand-Place,_Bruselas,_B%C3%A9lgica,_2021-12-15,_DD_184-186_HDR.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -550,7 +609,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:El_Taj_Mahal-Agra_India0023.JPG",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -558,7 +618,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Expo_Science_Park_in_Daejeon.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -574,7 +635,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Former_Kowloon-Canton_Railway_Clock_Tower%2C_Tsim_Sha_Tsui_%28Hong_Kong%29.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -582,7 +644,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Galaxy_Macau_Night_view_201606.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -590,7 +653,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Gelato_ice_cream.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -598,7 +662,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Golden_Bauhinia_Square_statue.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -606,7 +671,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Grand_Lisboa%2C_Macau_%285234996532%29.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -614,7 +680,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Gwangju_Mudeungsan.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -622,7 +689,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Gyeongbokgung(palace)_Geunjeongjeon(hall).jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -702,7 +770,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Haeundae_Beach_NightView.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -710,7 +779,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Mars_2013.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -718,7 +788,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Hallgr%C3%ADmskirkja,_Reykjav%C3%ADk,_Iceland,_20230506_1701_5380.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -774,7 +845,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Hotel_and_beach_at_Guam.JPG",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -782,7 +854,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Hwaseong_Fortress_01.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -790,7 +863,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Jeju_Island_20141128_61_(15733348820).jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -798,7 +872,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Jeonju_Hanok_Maeul_02.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -806,7 +881,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Jinju_Fortress_River_View.JPG",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -814,7 +890,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Korea-Seoraksan-Ulsanbawi-02.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -822,7 +899,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Krakow_-_Cloth_Hall_from_Basilica_-_1.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -846,7 +924,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Ladies%27_Market_IMG_5501.JPG",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -862,7 +941,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Lisbon_Torre_de_Bel%C3%A9m_BW_2018-10-03_16-33-21.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -870,7 +950,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Lutheran_Cathedral_Helsinki.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -878,7 +959,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Macau_-_Senado_Square.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -894,7 +976,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Mayoral_Drive_in_Auckland.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -902,7 +985,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Micro_Beach_(530316786).jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -910,7 +994,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Mid-Levels_Escalator%2C_Hong_Kong_%282052785350%29.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -942,7 +1027,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:NightMarketTempleStreet.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -958,7 +1044,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Night_at_Esil_District,_Astana_(P1190721).jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -966,7 +1053,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Obelisco_Buenos_Aires_desde_chalet_Diaz.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -982,7 +1070,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Paris_-_The_Eiffel_Tower_in_spring_-_2307.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -990,7 +1079,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Pavilion_in_Gongsanseong_Fortress.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1006,7 +1096,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Pha_That_Luang_Vientiane_Laos_Wikimedia_Commons.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1014,7 +1105,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:RegistanSquare_Samarkand.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1030,7 +1122,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Rio_de_Janeiro_from_Sugarloaf_mountain,_May_2004.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1046,7 +1139,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Rua_da_Cunha%2C_Taipa%2C_Macau_%282052765646%29.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1054,7 +1148,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Rua_de_S%C3%A3o_Paulo_shop_15-02-2025%283%29.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1062,7 +1157,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Sagrada_Familia_03.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1070,7 +1166,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Schoenbrunn_Palace_as_seen_from_Neptune_Fountain,_September_2016.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1078,7 +1175,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Sejong_lake_park_190609_11.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1086,7 +1184,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Sigiriya.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1094,7 +1193,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Skyline_and_Victoria_Harbour_at_dusk%2C_view_from_Victoria_Peak%2C_Hong_Kong%2C_China_-_%E9%A6%99%E6%B8%AF%EF%BC%8C%E4%B8%AD%E5%9B%BD_%2816215094838%29.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1102,7 +1202,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Songdo_Central_Park_in_2021.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1110,7 +1211,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Star_Ferry_Hong_Kong_%28084945%29.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1118,7 +1220,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Statue_of_Liberty,_NY.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1126,7 +1229,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Sunshine_on_mosque_Hassan_II_in_Casablanca,_Morocco_-_Flickr_-_Milamber%27s_portfolio.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1134,7 +1238,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_and_Harbour_Bridge_Dusk_(2)_2019-06-21.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1142,7 +1247,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Table_Mountain_from_Blouberg_beach_(8675288066).jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1166,7 +1272,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Taipei-101-Tower-01.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1174,7 +1281,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Templo_Wat_Arun,_Bangkok,_Tailandia,_2013-08-22,_DD_04.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1182,7 +1290,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Teppanyaki_christmas_eve_(8373263008).jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1198,7 +1307,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:The_Ritz-Carlton_Macau_GF_Entrance_Lobby_2016.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1206,7 +1316,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:The_Venetian_Macao.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1214,7 +1325,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:Three_dim_sum_in_steamer_basket.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1246,7 +1358,8 @@
    "code": 200,
    "final": "https://commons.wikimedia.org/wiki/File:View_of_the_Government_Palace_from_Sukhbaatar_Square,_2013.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1270,7 +1383,8 @@
    "code": 200,
    "final": "https://ekitan.com/timetable/airplane/international/section/all/sf-air_ICN/st-air_KIX",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1278,7 +1392,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Avenue_of_Stars,_Hong_Kong",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1294,7 +1409,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Central%E2%80%93Mid-Levels_escalator",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1310,7 +1426,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Clock_Tower,_Hong_Kong",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1327,7 +1444,8 @@
    "final": "https://en.wikipedia.org/wiki/Golden_Bauhinia_Square",
    "in": [
     "index.html",
-    "pk/hk.json"
+    "pk/hk.json",
+    "preview.html"
    ]
   },
   {
@@ -1335,7 +1453,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Grand_Lisboa",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1359,7 +1478,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Historic_Centre_of_Macao",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1367,7 +1487,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Hollywood_Road",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1407,7 +1528,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Man_Mo_temples_in_Hong_Kong",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1415,7 +1537,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Mong_Kok",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1431,7 +1554,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Pai_Kok_station",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1447,7 +1571,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Peak_Tower",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1456,7 +1581,8 @@
    "final": "https://en.wikipedia.org/wiki/Peak_Tram",
    "in": [
     "index.html",
-    "pk/hk.json"
+    "pk/hk.json",
+    "preview.html"
    ]
   },
   {
@@ -1480,7 +1606,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Rua_do_Cunha",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1488,7 +1615,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Ruins_of_St._Paul%27s",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1496,7 +1624,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Senado_Square",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1504,7 +1633,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/SoHo,_Hong_Kong",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1528,7 +1658,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Star_Ferry",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1536,7 +1667,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Statue_of_Bruce_Lee_(Hong_Kong)",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1552,7 +1684,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Temple_Street,_Hong_Kong",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1560,7 +1693,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/The_Venetian_Macao",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1585,7 +1719,8 @@
    "final": "https://en.wikipedia.org/wiki/Tin_Hau_Temple_Complex,_Yau_Ma_Tei",
    "in": [
     "index.html",
-    "pk/hk.json"
+    "pk/hk.json",
+    "preview.html"
    ]
   },
   {
@@ -1593,7 +1728,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Tsim_Sha_Tsui",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1601,7 +1737,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Tung_Choi_Street",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1625,7 +1762,8 @@
    "code": 200,
    "final": "https://en.wikipedia.org/wiki/Victoria_Peak",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1641,7 +1779,16 @@
    "code": 200,
    "final": "https://en.wikivoyage.org/wiki/Hong_Kong",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
+   ]
+  },
+  {
+   "url": "https://flyasiana.com/C/KR/KO/contents/free-baggage",
+   "code": 200,
+   "final": "https://flyasiana.com/C/KR/KO/contents/free-baggage",
+   "in": [
+    "preview.html"
    ]
   },
   {
@@ -1649,7 +1796,8 @@
    "code": 200,
    "final": "https://www.galaxymacau.com/dining/restaurants/lai-heen/",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1697,7 +1845,16 @@
    "code": 200,
    "final": "https://korean.visitkorea.or.kr/search/search_list.do?keyword=",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
+   ]
+  },
+  {
+   "url": "https://kr.trip.com/flights/",
+   "code": 200,
+   "final": "https://kr.trip.com/flights/",
+   "in": [
+    "preview.html"
    ]
   },
   {
@@ -1789,11 +1946,20 @@
    ]
   },
   {
+   "url": "https://www.agoda.com/ko-kr/",
+   "code": 200,
+   "final": "https://www.agoda.com/ko-kr/",
+   "in": [
+    "preview.html"
+   ]
+  },
+  {
    "url": "https://www.baemin.com",
    "code": 200,
    "final": "https://www.baemin.com",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1857,7 +2023,8 @@
    "code": 200,
    "final": "https://www.ddangyo.com",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1969,7 +2136,8 @@
    "code": 200,
    "final": "https://www.exchangerate-api.com",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1985,7 +2153,8 @@
    "code": 200,
    "final": "https://www.galaxymacau.com/dining/restaurants/yoshimori-teppanyaki/",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -1993,7 +2162,8 @@
    "code": 200,
    "final": "https://www.gov.mo/en/news/392132/",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2065,7 +2235,8 @@
    "code": 200,
    "final": "https://www.instagram.com/accounts/login/?next=https%3A%2F%2Fwww.instagram.com%2Fp%2F&is_from_rle",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2073,7 +2244,8 @@
    "code": 200,
    "final": "https://www.japantimes.co.jp/article-expired/",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2137,7 +2309,8 @@
    "code": 200,
    "final": "https://www.mlit.go.jp/kankocho/content/001997103.pdf",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2145,7 +2318,8 @@
    "code": 200,
    "final": "https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2233,7 +2407,8 @@
    "code": 200,
    "final": "https://www.studiocity-macau.com/en/dining/joyride-diner",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2241,7 +2416,8 @@
    "code": 200,
    "final": "https://www.taipavillagemacau.com/directory/lemoncello-gelato/",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2265,7 +2441,8 @@
    "code": 200,
    "final": "https://www.youtube.com/iframe_api",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2273,7 +2450,8 @@
    "code": 200,
    "final": "https://www.youtube.com/?feature=youtu.be",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   }
  ],
@@ -2332,7 +2510,8 @@
    "code": 500,
    "final": "https://osaka-info.jp/en/information/to-tourist/news-lodging-tax/index.html",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2348,7 +2527,8 @@
    "code": "?",
    "final": "https://upload.wikimedia.org/wikipedia/commons/1/12/Avenue_of_Stars%2C_Hong_Kong_%283360115979%29.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2356,7 +2536,8 @@
    "code": "?",
    "final": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Ladies%27_Market_IMG_5501.JPG",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2364,7 +2545,8 @@
    "code": "?",
    "final": "https://upload.wikimedia.org/wikipedia/commons/3/34/Star_Ferry_Hong_Kong_%28084945%29.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2372,7 +2554,8 @@
    "code": "?",
    "final": "https://upload.wikimedia.org/wikipedia/commons/3/35/NightMarketTempleStreet.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2380,7 +2563,8 @@
    "code": "?",
    "final": "https://upload.wikimedia.org/wikipedia/commons/5/55/Burning_incense_coils_in_the_Man_Mo_temple_%28Hong_Kong%29.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2388,7 +2572,8 @@
    "code": "?",
    "final": "https://upload.wikimedia.org/wikipedia/commons/7/79/Skyline_and_Victoria_Harbour_at_dusk%2C_view_from_Victoria_Peak%2C_Hong_Kong%2C_China_-_%E9%A6%99%E6%B8%AF%EF%BC%8C%E4%B8%AD%E5%9B%BD_%2816215094838%29.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2396,7 +2581,8 @@
    "code": "?",
    "final": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Mid-Levels_Escalator%2C_Hong_Kong_%282052785350%29.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2404,7 +2590,8 @@
    "code": "?",
    "final": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Former_Kowloon-Canton_Railway_Clock_Tower%2C_Tsim_Sha_Tsui_%28Hong_Kong%29.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2412,7 +2599,24 @@
    "code": "?",
    "final": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Golden_Bauhinia_Square_statue.jpg",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
+   ]
+  },
+  {
+   "url": "https://www.0404.go.kr/",
+   "code": "<urlopen error [Errno 104] Connection reset by peer>",
+   "final": "https://www.0404.go.kr/",
+   "in": [
+    "preview.html"
+   ]
+  },
+  {
+   "url": "https://www.airport.kr/",
+   "code": 302,
+   "final": "https://www.airport.kr/",
+   "in": [
+    "preview.html"
    ]
   },
   {
@@ -2420,7 +2624,16 @@
    "code": "<urlopen error [Errno 104] Connection reset by peer>",
    "final": "https://www.avsec365.or.kr",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
+   ]
+  },
+  {
+   "url": "https://www.avsec365.or.kr/",
+   "code": "<urlopen error [Errno 104] Connection reset by peer>",
+   "final": "https://www.avsec365.or.kr/",
+   "in": [
+    "preview.html"
    ]
   },
   {
@@ -2428,7 +2641,8 @@
    "code": 403,
    "final": "https://www.coupangeats.com",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2444,7 +2658,8 @@
    "code": 403,
    "final": "https://www.kepco.co.jp/english/home/denki/01.html",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {
@@ -2453,6 +2668,14 @@
    "final": "https://www.kkday.com/en/product/100640",
    "in": [
     "pk/hk.json"
+   ]
+  },
+  {
+   "url": "https://www.koreanair.com/contents/plan-your-travel/baggage/checked-baggage/free-baggage",
+   "code": 403,
+   "final": "https://www.koreanair.com/contents/plan-your-travel/baggage/checked-baggage/free-baggage",
+   "in": [
+    "preview.html"
    ]
   },
   {
@@ -2476,7 +2699,8 @@
    "code": 403,
    "final": "https://www.yogiyo.co.kr",
    "in": [
-    "index.html"
+    "index.html",
+    "preview.html"
    ]
   },
   {

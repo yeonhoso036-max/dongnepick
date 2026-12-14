@@ -4,7 +4,7 @@
 쓰는 법: python3 tools/linkcheck.py  (저장소 맨 위에서) → tools/linkcheck-report.json"""
 import re, json, glob, os, sys, ssl, urllib.request, urllib.error, concurrent.futures as cf
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = ['index.html'] + sorted(glob.glob(os.path.join(ROOT, 'pk', '*.json'))) + sorted(glob.glob(os.path.join(ROOT, 'data', '*.json')))
+FILES = ['index.html', 'preview.html'] + sorted(glob.glob(os.path.join(ROOT, 'pk', '*.json'))) + sorted(glob.glob(os.path.join(ROOT, 'data', '*.json')))
 URL = re.compile(r'https?://[^\s"\'<>`\\]+')
 SKIP = ('${', 'google.com/maps', 'maps.googleapis', 'googleusercontent', 'gstatic', 'supabase.co', 'yeonhoso036-max.github.io', 'raw.githubusercontent',
         'cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis', 'fonts.gstatic', 'apis.data.go.kr', 'www.w3.org', 'upload.wikimedia.org/wikipedia/commons/thumb',
@@ -30,15 +30,15 @@ def check(u):
         try:
             r = urllib.request.urlopen(urllib.request.Request(u, method=method, headers={'User-Agent': UA, 'Accept-Language': 'ko,en;q=0.8', 'Accept': 'text/html,*/*'}), timeout=20, context=ctx)
             code, final = r.status, r.geturl()
-            if code == 202 or 'challenge' in (r.headers.get('cf-mitigated') or ''): return ('unknown', code, final)
+            if code == 202 or code == 432 or 'challenge' in (r.headers.get('cf-mitigated') or ''): return ('unknown', code, final)
             if re.search(r'/(404|not-found|page-not-found|error)(\.html)?/?$', final, re.I): return ('broken', code, final)
             return ('ok', code, final)
         except urllib.error.HTTPError as e:
             if e.code in (404, 410): return ('broken', e.code, u)
-            if method == 'HEAD' and e.code in (403, 405, 400, 429, 501, 503): continue
+            if method == 'HEAD' and e.code in (403, 405, 400, 429, 432, 501, 503): continue
             if e.code == 429 and 'wikimedia' in u:
                 import time; time.sleep(3); continue
-            if e.code in (401, 403, 429, 503) or e.headers.get('cf-mitigated'): return ('unknown', e.code, u)
+            if e.code in (401, 403, 429, 432, 503) or e.headers.get('cf-mitigated'): return ('unknown', e.code, u)
             return ('broken' if e.code >= 400 and e.code < 500 else 'unknown', e.code, u)
         except Exception as e:
             msg = str(e)
