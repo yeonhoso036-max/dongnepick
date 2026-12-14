@@ -3814,6 +3814,9 @@ function pdRender(){const el=document.getElementById('pdBox');if(!el||!PD.id)ret
    <div class="pdBar"><a class="pdSq" href="https://www.google.com/maps/dir/?api=1&destination=${g[1]},${g[0]}&travelmode=transit" target="_blank" rel="noopener" title="길찾기">🧭<small>길찾기</small></a><button class="pdSq" onclick="toggleSave('${P.id}');pdRender()">${sv?'♥':'♡'}<small>저장</small></button>
      ${P.src==='mo'?`<button class="btn pri pdMain" onclick="cartToggle('${P.id}');pdRender()">${inC?'✓ 코스에 담았어요':'＋ 내 코스에 넣기'}</button>`:`<button class="btn pri pdMain" onclick="rvOpen('${P.id}')">📸 방문 후기 보기·쓰기</button>`}</div>`;
   el.scrollTop=top;if(typeof thWatch==='function')thWatch(el)}
+/* 상세 창(가게·축제) 바깥 어두운 곳을 누르면 닫힘 — 누르기 시작과 끝이 모두 바깥일 때만(스크롤하다 닫히지 않게) */
+let PDDOWN=null;document.addEventListener('pointerdown',e=>{PDDOWN=e.target},true);
+document.addEventListener('click',e=>{const b=document.getElementById('pdBox');if(b&&b.classList.contains('on')&&e.target===b&&PDDOWN===b)pdClose()});
 function pdClose(){PD={id:null,ev:null};const el=document.getElementById('pdBox');if(el){el.classList.remove('on');el.innerHTML=''}}
 function pdCopy(s){try{navigator.clipboard.writeText(s);toast('주소를 복사했어요')}catch(e){toast('복사하지 못했어요')}}
 function pdMap(id){const P=pdGet(id);pdClose();if(!P)return;switchTab('mapView');if(P.src==='mo'){abGo('마카오','마카오',P.area);setTimeout(()=>spotOpen(id),160)}else{abGo(P.country,P.city,P.area);curSel(id)}}
