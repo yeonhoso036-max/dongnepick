@@ -970,6 +970,30 @@ body.msFlying #gmap svg#map,body.msTilt #gmap svg#map{opacity:0;transition:opaci
 @media(max-width:860px){#msCard{left:8px;right:8px;width:auto;bottom:8px}}
 .msHintBtn{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0;padding:11px 14px;border:1px solid #c7d2fe;background:#f5f7ff;border-radius:14px;font:inherit;font-size:14px;cursor:pointer;text-align:left;color:inherit}.msHintBtn span{font-size:12px;color:var(--muted,#667)}
 body.msSolo .legend{display:none}
+.tBox{border:1px solid #c7d2fe;background:#f5f7ff;border-radius:14px;padding:12px 14px;margin:0 0 12px}.tBoxH{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin-bottom:8px}.tBoxH b{font-size:15px}
+.tBtns{display:flex;flex-wrap:wrap;gap:6px}.tBtns .btn{font-size:13px}
+.tGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.tReg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid var(--line,#e3e6ea);border-radius:12px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit;text-align:left}.tReg small{color:var(--muted,#778);font-size:11.5px}
+.tScroll{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.tScroll .chip{white-space:nowrap}.tScroll small{opacity:.6}
+.tTabs{display:flex;gap:4px;overflow-x:auto;margin:8px 0;padding-bottom:2px}.tTabs button{flex:none;border:1px solid var(--line,#ddd);background:var(--card,#fff);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px;cursor:pointer;color:inherit}.tTabs button.on{background:var(--ink,#222);color:#fff;border-color:transparent}
+.tListH{display:flex;justify-content:space-between;align-items:center;margin:4px 0 6px}
+.tCard{display:flex;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line,#eef0f2);background:none;padding:9px 0;cursor:pointer;font:inherit;color:inherit}
+.tTh{width:84px;height:64px;border-radius:10px;object-fit:cover;flex:none;background:#eef0f3}.tTh.t3{object-fit:contain;background:#f1f2f4}.tTh.noimg{display:grid;place-items:center;font-size:20px;opacity:.5}
+.tTx{display:flex;flex-direction:column;gap:2px;min-width:0}.tTx b{font-size:14.5px;line-height:1.3}.tTx small{font-size:12px;color:var(--muted,#778)}.tAd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tBadge{align-self:flex-start;font-size:11px;background:#fff4e5;color:#9a4b00;border-radius:6px;padding:1px 6px;margin-top:2px}.tBadge.acc{background:#e8f3ff;color:#1d4ed8}
+.tVids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.tVid{border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}.tVth{display:grid;place-items:center;aspect-ratio:16/9;border-radius:10px;background:#111 center/cover}.tVth i{font-style:normal;color:#fff;background:rgba(0,0,0,.45);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:13px}.tVid small{display:block;margin-top:4px;font-size:12.5px;line-height:1.35}
+.tSrc{font-size:11px;color:var(--muted,#99a);margin:12px 0 4px;text-align:right}.tErr{background:#fff1f0;color:#a8071a;border-radius:10px;padding:9px 12px;font-size:13px;margin:6px 0}
+.tMore summary{cursor:pointer;color:var(--accent);font-size:13px;margin:6px 0}
+#tSheet{position:fixed;inset:0;z-index:300;display:none}#tSheet.on{display:block}#tSheet .tBg{position:absolute;inset:0;background:rgba(0,0,0,.35)}
+#tSheet .tIn{position:absolute;right:0;top:0;bottom:0;width:min(460px,100%);background:var(--card,#fff);overflow-y:auto;padding:18px 18px 40px;box-shadow:-6px 0 24px rgba(0,0,0,.18);overscroll-behavior:contain}
+@media(max-width:860px){#tSheet .tIn{top:auto;height:88vh;width:100%;border-radius:18px 18px 0 0}}
+.tX{position:sticky;top:0;float:right;z-index:2;border:0;background:#f1f3f4;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px}
+.tHero{margin:0 -18px;background:#f1f2f4;max-height:300px;display:flex;justify-content:center}.tHero img{max-width:100%;max-height:300px;object-fit:cover;width:100%}.tHero.t3 img{object-fit:contain;width:auto}
+.tCr{font-size:11px;color:var(--muted,#889);margin:4px 0 8px}.tK{font-size:12.5px;color:var(--muted,#778);margin-top:4px}.tT{margin:2px 0 4px;font-size:20px}
+.tAct{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.tAct small{opacity:.6}
+.tFs{border:1px solid var(--line,#eef0f2);border-radius:12px;padding:4px 12px;margin:8px 0}.tF{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line,#eee);font-size:13px;line-height:1.5}.tF:last-child{border-bottom:0}.tF i{font-style:normal;color:var(--muted,#778);flex:none;width:74px}
+.tOv summary,.tAcc summary{cursor:pointer;margin:8px 0}.tOv p,.tAcc p{font-size:13.5px;line-height:1.7;margin:4px 0}.tAcc{background:#f3f8ff;border-radius:12px;padding:4px 12px;margin:8px 0}
+.tVwrap{margin:0 -18px;background:#000}.tVwrap video{width:100%;display:block;max-height:56vh}
+.tAdmT{border:1px solid var(--line,#eef0f2);border-radius:10px;overflow:hidden}.tAdmT>div{display:flex;gap:8px;align-items:center;padding:7px 10px;border-top:1px solid var(--line,#f1f2f4);font-size:12.5px}.tAdmT>div:first-child{border-top:0}.tAdmT b{flex:none;width:120px}.tAdmT span{flex:1;color:var(--muted,#667);line-height:1.45}.tAdmT .btn{font-size:12px;padding:4px 8px}
 </style>
 </head>
 <body>
@@ -1411,7 +1435,7 @@ const W=800,Hh=640;
 const svg=document.getElementById('map');
 svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
 
-function go(level,gu=null,area=null){mvTop();msSoloEnd();
+function go(level,gu=null,area=null){mvTop();msSoloEnd();if(typeof TOUR!=='undefined')TOUR.view=null;
   if(level!=='near') S.near=null;
   S.level=level;S.gu=gu;S.area=area;S.sel=null;S.cat='전체';S.openOnly=false;
   drawMap();drawPanel();drawCrumbs();srRender();
@@ -1650,7 +1674,7 @@ let ADM={pass:'',ok:false,q:'',cur:null,msg:'',busy:0};
 function admBox(){const L=[...PLACES,...MO.filter(m=>!m.hotel)].filter(p=>!p.closed&&!p.station&&(!ADM.q||p.name.includes(ADM.q)||(p.dong||'').includes(ADM.q))).slice(0,40);
   let h=`<details class="sfBox" style="margin-top:24px"${ADM.cur||ADM.ok?' open':''}><summary>🛠 장소 관리 <span class="meta" style="font-weight:500">관리자용 · 실내외·계절·날씨·시즌 키워드</span></summary>`;
   if(!ADM.ok)return h+`<div class="sfForm"><div class="meta" style="margin-bottom:6px">여기서 ✍️ 글로 맛집 등록도 할 수 있어요</div><label>관리자 비밀번호</label><div style="display:flex;gap:6px"><input type="password" id="admPass" autocomplete="current-password" placeholder="Supabase에 넣은 ADMIN_PASSCODE"><button class="btn pri" style="flex:none" onclick="admLogin()">${ADM.busy?'확인 중…':'들어가기'}</button></div>${ADM.msg?`<div class="meta" style="color:#b4410e;margin-top:4px">${esc(ADM.msg)}</div>`:''}</div></details>`;
-  h+=curAdmHTML();
+  h+=curAdmHTML();h+=tadmHTML();
   h+=`<div style="margin-top:14px"><b>🌤 계절·날씨 정보</b></div><input placeholder="장소 이름이나 동네로 찾기" value="${esc(ADM.q)}" style="width:100%;margin:8px 0;box-sizing:border-box" oninput="ADM.q=this.value;clearTimeout(window._aq);window._aq=setTimeout(()=>{drawSaved();const e=document.querySelector('#savedInner .sfBox input');e&&e.focus()},300)">`;
   if(ADM.cur&&byId[ADM.cur.id])h+=`<div style="margin-top:8px"><b>✏️ ${esc(byId[ADM.cur.id].name)}</b></div>`+admForm();
   L.forEach(p=>{const m=metaOf(p);h+=`<div class="admRow"><span style="font-size:20px">${p.emoji||'📍'}</span><div style="flex:1;min-width:0"><b>${esc(p.name)}</b> <span class="meta">${esc(p.dong)}</span><div class="meta">${m.io} · ${m.seasons.join('·')||'사계절'} · ${m.wt.join('·')||'-'}${m.kw.length?' · #'+m.kw.join(' #'):''} ${m.src==='admin'?'':'<span style="color:#b4410e">(아직 확인 전)</span>'}</div></div><button class="btn" onclick="admOpen('${p.id}')">고치기</button></div>`;
@@ -3009,8 +3033,9 @@ function abSpotRow(s,O){if(s.cur)return curRow(s.cur,s,false);const d=S.abLoc?ha
 function regionPanel(){
   let h='';
   if(S.level==='korea'){
+    if(TOUR.view)return tourPanel();
     const pk=REGION_SPOTS['제주특별자치도'][0];
-    h+=`<div class="pickCard" style="cursor:pointer" onclick="goRegion('제주특별자치도')"><span class="who">⭐ 이번 주 추천 픽</span><h3>👨‍🍳 ${pk.pick.who}가 자주 가는 서귀포 고깃집</h3><div class="meta">${pk.e} ${pk.n} · ${pk.pick.combo.join(' + ')} ›</div></div>`;
+    h+=tourBox();h+=`<div class="pickCard" style="cursor:pointer" onclick="goRegion('제주특별자치도')"><span class="who">⭐ 이번 주 추천 픽</span><h3>👨‍🍳 ${pk.pick.who}가 자주 가는 서귀포 고깃집</h3><div class="meta">${pk.e} ${pk.n} · ${pk.pick.combo.join(' + ')} ›</div></div>`;
     h+=`<h2>어디로 가세요?</h2><p class="desc">출장·여행 가는 지역의 혼밥 맛집, 일하기 좋은 카페, 퇴근 후 구경거리를 현지인 추천으로 찾아요. (지역 장소는 예시)</p>${krfCarousel()}
       <div class="quick"><button onclick="go('seoul')">🏙 서울<small>동네까지 지도로 탐색 · ${PLACES.length}곳</small></button><button onclick="goAbroad()">🌏 해외<small>나라 → 도시 → 동네까지</small></button></div><div class="sec">지역별</div>`;
     Object.keys(KR).filter(n=>n!=='서울특별시').sort((a,b)=>(REGION_SPOTS[b]?1:0)-(REGION_SPOTS[a]?1:0)).forEach(n=>{const c=(REGION_SPOTS[n]||[]).length;
@@ -3213,7 +3238,7 @@ function msMarks(L){MS.marks.forEach(m=>m.map=null);MS.marks=[];if(!GM||!google.
   L.forEach((p,i)=>{const d=document.createElement('div');d.className='msMk';d.innerHTML=`<span>${i+1}</span>`;d.onclick=e=>{e.stopPropagation();msGoRes(i)};
     MS.marks.push(new google.maps.marker.AdvancedMarkerElement({map:GM,position:{lat:p.pos[1],lng:p.pos[0]},content:d,zIndex:10}))})}
 /* 실감 나게 날아가기: 살짝 멀어졌다가 → 미끄러지듯 이동 → 내려앉으며 기울어지고(3D 건물) → 핀이 툭 떨어짐 */
-function msGo(p){MS.sel=p;msDraw();msCard(null);msPinOff();const to={lat:p.pos[1],lng:p.pos[0]},z1=(to.lat>33&&to.lat<39&&to.lng>124&&to.lng<132)?17:18; // 한국은 구글 지도 확대 한계가 낮아요
+function msGo(p){MS.sel=p;msDraw();msCard(null);msPinOff();const to={lat:p.pos[1],lng:p.pos[0]},z1=(to.lat>33&&to.lat<39&&to.lng>124&&to.lng<132)?16:18; // 한국은 구글 지도 확대 한계가 낮아요
   const c0=GM.getCenter(),from={lat:c0.lat(),lng:c0.lng()},z0=GM.getZoom()||12,t0=GM.getTilt?GM.getTilt()||0:0,h0=GM.getHeading?GM.getHeading()||0:0;
   const dist=Math.hypot((to.lat-from.lat)*111,(to.lng-from.lng)*111*Math.cos(to.lat*Math.PI/180)); // km
   const zSee=Math.max(3,Math.min(z0,z1,Math.log2(40000/Math.max(.05,dist*2.2))-.4)); // 둘 다 보이는 높이
@@ -3239,6 +3264,129 @@ function msCard(p){let el=document.getElementById('msCard');if(!p){if(el)el.remo
    <div class="msCb"><a class="btn pri" href="${g}" target="_blank" rel="noopener">구글 지도에서 보기</a><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${p.pos[1]},${p.pos[0]}&destination_place_id=${encodeURIComponent(p.placeId)}" target="_blank" rel="noopener">길찾기</a><button class="btn" onclick="msCard(null);msTiltOff();GM.panTo({lat:${p.pos[1]},lng:${p.pos[0]}})">지도로 돌아가기</button></div>
    <div class="meta" style="margin-top:6px">장소 정보: Google</div>`;requestAnimationFrame(()=>el.classList.add('on'))}
 document.addEventListener('pointerdown',e=>{if(MS.open&&!e.target.closest('#mapSearch')){MS.open=false;msDraw()}},true);
+/* ===================== 한국관광공사 실제 데이터 (국내 탐색 · 내 주변 · 영상) ===================== */
+const TD_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/tour-data';
+const TOUR={view:null,regn:null,regnNm:'',signgu:null,signguNm:'',kind:'attraction',page:1,data:null,regions:null,sub:null,near:null,nearAt:null,busy:0,err:''};
+const TKIND=[['attraction','📷 관광지'],['food','🍴 맛집'],['stay','🛏 숙박'],['festival','🎉 축제·행사'],['wellness','🌿 힐링'],['video','🎬 영상']];
+const TK_IC={attraction:'📷',culture:'🏛',leisure:'🚣',food:'🍴',stay:'🛏',festival:'🎉',wellness:'🌿',shop:'🛍',course:'🥾'};
+const TK_NM={attraction:'관광지',culture:'문화시설',leisure:'레포츠',food:'음식점',stay:'숙박',festival:'축제·행사',wellness:'힐링(웰니스)',shop:'쇼핑',course:'여행코스'};
+function tdGet(q){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),12000);return fetch(TD_URL+'?'+new URLSearchParams(q),{signal:ac.signal}).then(r=>r.json()).finally(()=>clearTimeout(t))}
+function tSaved(){return store.get('tourSaved',[])}
+function tIsSaved(id){return tSaved().some(x=>x.id===id)}
+function tourSave(it){const L=tSaved();const i=L.findIndex(x=>x.id===it.id);if(i>=0){L.splice(i,1);toast('관심 저장을 뺐어요')}else{L.unshift({id:it.id,title:it.title,kind:it.kind,img:it.img,lic:it.lic,lat:it.lat,lng:it.lng,addr:it.addr});toast('관심 여행지에 저장했어요')}store.set('tourSaved',L.slice(0,300))}
+function tLicTxt(l){return l==='Type3'?'공공누리 제3유형(출처표시·변경금지)':l==='Type1'?'공공누리 제1유형(출처표시)':'출처표시'}
+function tImg(src,lic,cls){if(!src)return `<span class="${cls} noimg">📷</span>`;return `<img class="${cls}${lic==='Type3'?' t3':''}" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">`}
+function tCard(x){const ev=x.ev?`<span class="tBadge">${x.ev[0].slice(5).replace('-','.')}~${(x.ev[1]||'').slice(5).replace('-','.')}</span>`:'';
+  return `<button class="tCard" onclick="tourOpen('${x.id}')">${tImg(x.img,x.lic,'tTh')}<span class="tTx"><b>${esc(x.title)}</b><small>${TK_IC[x.kind]||'📍'} ${TK_NM[x.kind]||''}${x.dist!=null?' · '+(x.dist>=1000?(x.dist/1000).toFixed(1)+'km':x.dist+'m'):''}</small><small class="tAd">${esc((x.addr||'').replace(/\s*\(.*\)$/,''))}</small>${ev}${x.access?'<span class="tBadge acc">♿ 무장애 정보</span>':''}</span></button>`}
+function tVid(v){return `<button class="tVid" onclick="tourVideo('${v.content_id||v.id}')"><span class="tVth" style="background-image:url('${esc(v.thumb_url||v.thumb||'')}')"><i>▶</i></span><small>${esc(v.title)}</small></button>`}
+/* 국내 첫 화면 위 상자 */
+function tourBox(){const s=tSaved().length;
+  return `<div class="tBox"><div class="tBoxH"><b>🇰🇷 전국 여행 정보</b><span class="meta">한국관광공사 실제 데이터 · 매일 갱신</span></div>
+   <div class="tBtns"><button class="btn pri" onclick="tourNear()">📍 내 주변 보기</button><button class="btn" onclick="tourRegions()">🗺 지역별로 찾기</button><button class="btn" onclick="tourVideos()">🎬 여행 영상</button>${s?`<button class="btn" onclick="tourSavedView()">♡ 저장 ${s}</button>`:''}</div></div>`}
+function tourBack(){if(TOUR.view==='list'&&TOUR.signgu){TOUR.signgu=null;TOUR.signguNm='';tourLoadList();return}if(TOUR.view==='list'){TOUR.view='regions';drawPanel();return}TOUR.view=null;drawPanel()}
+function tourHead(t,sub){return `<button class="btn" style="margin-bottom:8px" onclick="tourBack()">‹ 뒤로</button><h2 style="margin-top:0">${t}</h2>${sub?`<p class="desc">${sub}</p>`:''}`}
+function tourPanel(){const T=TOUR;let h='';
+  if(T.err)h+=`<div class="tErr">${esc(T.err)}</div>`;
+  if(T.view==='regions'){h+=tourHead('어느 지역으로 가세요?','시·도를 고르면 시·군·구까지 들어가요. 숫자는 관광공사에 등록된 곳 수예요.');
+    if(!T.regions)return h+'<div class="meta">불러오는 중…</div>';
+    h+=`<div class="tGrid">${T.regions.map(r=>`<button class="tReg" onclick="tourRegion('${r.code}','${esc(r.name)}')"><b>${esc(r.name)}</b><small>${r.n.toLocaleString()}곳</small></button>`).join('')}</div>`;return h}
+  if(T.view==='list'){h+=tourHead(esc(T.regnNm)+(T.signguNm?' · '+esc(T.signguNm):''),'');
+    if(T.sub&&!T.signgu)h+=`<div class="chips2 tScroll">${T.sub.map(r=>`<button class="chip" onclick="tourSigngu('${r.code}','${esc(r.name)}')">${esc(r.name)} <small>${r.n}</small></button>`).join('')}</div>`;
+    h+=`<div class="tTabs">${TKIND.map(([k,n])=>`<button class="${T.kind===k?'on':''}" onclick="tourKind('${k}')">${n}</button>`).join('')}</div>`;
+    if(T.busy)return h+'<div class="meta" style="padding:12px 0">불러오는 중…</div>';
+    const d=T.data;if(!d)return h;
+    if(T.kind==='video'){h+=`<div class="meta">영상 ${d.total.toLocaleString()}개 · 한국관광공사 관광 동영상</div><div class="tVids">${d.items.map(tVid).join('')||'<div class="meta">이 지역 영상이 아직 없어요</div>'}</div>`}
+    else{h+=`<div class="tListH"><span class="meta">${d.total.toLocaleString()}곳${T.kind==='festival'?' · 지금·앞으로 열리는 것':''}</span>${d.items.length?`<button class="btn" onclick="tourListMap()">🗺 지도로 보기</button>`:''}</div>${d.items.map(tCard).join('')||'<div class="meta">아직 등록된 곳이 없어요</div>'}`}
+    if(d.total>d.page*(T.kind==='video'?20:30))h+=`<button class="btn" style="width:100%;margin-top:8px" onclick="tourMore()">더 보기</button>`;
+    h+=`<div class="tSrc">정보·사진: 한국관광공사</div>`;return h}
+  if(T.view==='near'){h+=tourHead('📍 내 주변',T.nearAt&&T.nearAt.demo?'지금 위치를 쓸 수 없어서 <b>예시 위치(서울시청)</b> 기준으로 보여줘요.':'지금 있는 곳 기준이에요.');
+    if(!T.near)return h+'<div class="meta">불러오는 중…</div>';
+    const G=[['food','🍴 맛집','500m 안'],['attraction','📷 관광지','1km 안'],['stay','🛏 숙박','3km 안'],['festival','🎉 지금 하는 축제·행사','20km 안'],['wellness','🌿 주변 힐링','20km 안']];
+    G.forEach(([k,n,r])=>{const L=T.near[k]?.items||[];h+=`<div class="sec">${n} <span class="meta">${r} · ${L.length}곳</span></div>${L.slice(0,6).map(tCard).join('')||'<div class="meta">가까운 곳이 없어요</div>'}`;
+      if(L.length>6)h+=`<details class="tMore"><summary>${L.length-6}곳 더 보기</summary>${L.slice(6).map(tCard).join('')}</details>`});
+    const V=T.near.videos?.items||[];if(V.length)h+=`<div class="sec">🎬 이 지역 여행 영상</div><div class="tVids">${V.map(tVid).join('')}</div>`;
+    h+=`<button class="btn" style="width:100%;margin-top:10px" onclick="tourNearMap()">🗺 지도로 보기</button><div class="tSrc">정보·사진: 한국관광공사</div>`;return h}
+  if(T.view==='saved'){h+=tourHead('♡ 관심 여행지','이 폰에만 저장돼요(로그인 없음).');h+=tSaved().map(tCard).join('')||'<div class="meta">아직 저장한 곳이 없어요</div>';return h}
+  if(T.view==='videos'){h+=tourHead('🎬 여행 영상','한국관광공사가 찍은 전국 관광 영상이에요. 누르면 바로 재생돼요.');const d=T.data;if(!d||T.busy)return h+'<div class="meta">불러오는 중…</div>';
+    h+=`<div class="tVids">${d.items.map(tVid).join('')}</div>`;if(d.total>d.page*20)h+=`<button class="btn" style="width:100%;margin-top:8px" onclick="tourMore()">더 보기</button>`;return h+`<div class="tSrc">영상: 한국관광공사</div>`}
+  return h}
+function tourShow(){mvTop();const P=PANS();drawPanel();if(P)P.scrollTop=0}
+async function tourRegions(){TOUR.view='regions';TOUR.err='';tourShow();if(TOUR.regions)return;try{const j=await tdGet({op:'regions'});TOUR.regions=(j.regions||[]).filter(r=>r.name)}catch(e){TOUR.err='지역 목록을 불러오지 못했어요. 인터넷이 되는 실제 사이트에서 해 주세요'}drawPanel()}
+async function tourRegion(code,nm){Object.assign(TOUR,{view:'list',regn:code,regnNm:nm,signgu:null,signguNm:'',sub:null,page:1,err:''});tourLoadList();try{const j=await tdGet({op:'regions',regn:code});TOUR.sub=(j.regions||[]).filter(r=>r.name);drawPanel()}catch(e){}}
+function tourSigngu(code,nm){TOUR.signgu=code;TOUR.signguNm=nm;TOUR.page=1;tourLoadList()}
+function tourKind(k){TOUR.kind=k;TOUR.page=1;tourLoadList()}
+async function tourLoadList(more){const T=TOUR;if(!more){T.busy=1;T.data=null;tourShow()}
+  const q={op:T.kind==='video'?'videos':'list',page:T.page};if(T.regn)q.regn=T.regn;if(T.signgu)q.signgu=T.signgu;if(T.kind!=='video')q.kind=T.kind;
+  try{const j=await tdGet(q);if(more&&T.data){T.data.items=T.data.items.concat(j.items);T.data.page=j.page}else T.data=j;T.err=''}catch(e){T.err='불러오지 못했어요. 잠시 뒤 다시 해 주세요'}T.busy=0;const P=PANS(),sc=P?P.scrollTop:0;drawPanel();if(more&&P)P.scrollTop=sc}
+function tourMore(){TOUR.page++;if(TOUR.view==='videos')tourVideos(true);else tourLoadList(true)}
+async function tourVideos(more){if(!more){Object.assign(TOUR,{view:'videos',page:1,data:null,busy:1,err:''});tourShow()}try{const j=await tdGet({op:'videos',page:TOUR.page});if(more&&TOUR.data){TOUR.data.items=TOUR.data.items.concat(j.items);TOUR.data.page=j.page}else TOUR.data=j}catch(e){TOUR.err='영상을 불러오지 못했어요'}TOUR.busy=0;const P=PANS(),sc=P?P.scrollTop:0;drawPanel();if(more&&P)P.scrollTop=sc}
+function tourSavedView(){TOUR.view='saved';tourShow()}
+function tourNear(){Object.assign(TOUR,{view:'near',near:null,err:''});tourShow();
+  const go=async(lat,lng,demo)=>{TOUR.nearAt={lat,lng,demo};try{TOUR.near=await tdGet({op:'near',lat:lat.toFixed(5),lng:lng.toFixed(5)});if(TOUR.near.error)throw 0}catch(e){TOUR.err='주변 정보를 불러오지 못했어요';TOUR.near={}}drawPanel()};
+  if(!navigator.geolocation){go(37.5665,126.978,true);return}
+  navigator.geolocation.getCurrentPosition(p=>{const{latitude:a,longitude:o}=p.coords;if(a<33||a>39||o<124||o>132)go(37.5665,126.978,true);else go(a,o,false)},()=>go(37.5665,126.978,true),{timeout:8000,maximumAge:120000})}
+async function tourPinsOnMap(items,label){if(!items.length)return;switchTab('mapView');try{await msEnsure()}catch(e){toast(e.message);return}
+  MS.res=items.filter(x=>x.lat&&x.lng).map(x=>({name:x.title,pos:[x.lng,x.lat],address:x.addr,fullAddress:x.addr,kind:TK_NM[x.kind]||'',types:[],placeId:'',tourId:x.id}));MS.resQ=label;MS.q=label;MS.open=true;msMarks(MS.res);
+  const b=new google.maps.LatLngBounds();MS.res.forEach(p=>b.extend({lat:p.pos[1],lng:p.pos[0]}));msTiltOff();GM.fitBounds(b,{top:70,bottom:30,left:matchMedia('(max-width:860px)').matches?20:400,right:20});msDraw()}
+function tourListMap(){const d=TOUR.data;if(d)tourPinsOnMap(d.items,(TOUR.signguNm||TOUR.regnNm)+' '+(TKIND.find(k=>k[0]===TOUR.kind)||['',''])[1].replace(/^\S+\s/,''))}
+function tourNearMap(){const N=TOUR.near||{};tourPinsOnMap(['food','attraction','stay','festival'].flatMap(k=>N[k]?.items||[]).slice(0,40),'내 주변')}
+/* 상세 */
+const T_INTRO=[['usetime','이용 시간'],['opentimefood','영업 시간'],['opentime','영업 시간'],['usetimeculture','이용 시간'],['usetimeleports','이용 시간'],['playtime','공연·행사 시간'],['usetimefestival','이용 요금'],['restdate','쉬는 날'],['restdatefood','쉬는 날'],['restdateculture','쉬는 날'],['restdateleports','쉬는 날'],['restdateshopping','쉬는 날'],['usefee','이용 요금'],['usefeeleports','이용 요금'],['firstmenu','대표 메뉴'],['treatmenu','메뉴'],['checkintime','체크인'],['checkouttime','체크아웃'],['eventplace','장소'],['parking','주차'],['chkbabycarriage','유모차'],['chkpet','반려동물'],['spendtime','관람 소요'],['agelimit','나이 제한'],['infocenter','문의'],['infocenterfood','문의'],['infocenterlodging','문의'],['infocenterculture','문의'],['infocentershopping','문의'],['reservationlodging','예약'],['sponsor1','주최'],['sponsor1tel','주최 연락처']];
+const tClean=s=>String(s||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&').trim();
+function tSheet(html){let el=document.getElementById('tSheet');if(!el){el=document.createElement('div');el.id='tSheet';el.innerHTML='<div class="tBg" onclick="tSheetClose()"></div><div class="tIn"></div>';document.body.appendChild(el)}
+  el.querySelector('.tIn').innerHTML=`<button class="tX" onclick="tSheetClose()" aria-label="닫기">✕</button>`+html;el.classList.add('on');el.querySelector('.tIn').scrollTop=0}
+function tSheetClose(){const el=document.getElementById('tSheet');if(!el)return;const v=el.querySelector('video');if(v){try{v.pause()}catch(e){}if(v._hls)v._hls.destroy()}el.classList.remove('on')}
+let TDET=null;
+async function tourOpen(id){tSheet('<div class="meta" style="padding:30px 0;text-align:center">불러오는 중…</div>');
+  let j;try{j=await tdGet({op:'item',id});if(j.error)throw 0}catch(e){tSheet('<div class="tErr">정보를 불러오지 못했어요. 잠시 뒤 다시 해 주세요</div>');return}
+  const x=j.item;TDET=x;const I=x.intro||{},seen=new Set();
+  const facts=T_INTRO.filter(([k,n])=>I[k]&&!seen.has(n)&&seen.add(n)).map(([k,n])=>`<div class="tF"><i>${n}</i><span>${esc(tClean(I[k])).replace(/\n/g,'<br>')}</span></div>`).join('');
+  const acc=(j.access||[]).map(a=>`<details class="tAcc" open><summary>♿ 무장애 정보 <span class="meta">${a.dataset.startsWith('access_hotel')?'열린관광 모두의 호텔 · '+esc(a.src_modified||''):'열린관광지(2022 선정)'}</span></summary>${a.access_info?`<p>${esc(a.access_info).replace(/(\S+: )/g,'<br><b>$1</b>').replace(/^<br>/,'')}</p>`:''}${a.description?`<p>${esc(a.description)}</p>`:''}</details>`).join('');
+  const vids=(j.videos||[]).length?`<div class="sec">🎬 이곳 영상</div><div class="tVids">${j.videos.map(tVid).join('')}</div>`:'';
+  tSheet(`${x.image?`<div class="tHero${x.lic==='Type3'?' t3':''}"><img src="${esc(x.image)}" alt="${esc(x.title)}" referrerpolicy="no-referrer"></div><div class="tCr">사진: 한국관광공사 · ${tLicTxt(x.lic)}</div>`:''}
+   <div class="tK">${TK_IC[x.kind]||'📍'} ${TK_NM[x.kind]||''}${x.ev?` · ${x.ev[0]} ~ ${x.ev[1]||''}`:''}</div><h2 class="tT">${esc(x.title)}</h2><div class="meta">${esc(x.addr||'')}</div>
+   <div class="tAct"><button class="btn pri" onclick="tourToMap()">🗺 지도에서 보기</button><button class="btn" id="tSaveB" onclick="tourSave(TDET);this.textContent=tIsSaved(TDET.id)?'♥ 저장됨':'♡ 관심 저장'">${tIsSaved(x.id)?'♥ 저장됨':'♡ 관심 저장'}</button><button class="btn" onclick="toast('일정에 담기는 다음 단계(3단계)에서 열려요')">📅 일정에 추가 <small>준비 중</small></button></div>
+   ${facts?`<div class="tFs">${facts}</div>`:''}
+   ${x.overview?`<details class="tOv"${fOpen('tOv')} ontoggle="foldSet('tOv',this.open)"><summary><b>소개</b></summary><p>${esc(tClean(x.overview)).replace(/\n/g,'<br>')}</p></details>`:j.note?`<div class="meta">${esc(j.note)}</div>`:''}
+   ${x.homepage?`<div class="meta">🔗 ${tClean(x.homepage).match(/https?:\/\/[^\s"<]+/)?`<a href="${esc(tClean(x.homepage).match(/https?:\/\/[^\s"<]+/)[0])}" target="_blank" rel="noopener">홈페이지</a>`:esc(tClean(x.homepage))}</div>`:''}
+   ${acc}${vids}<div class="tSrc">정보·사진: 한국관광공사 · 관광공사 수정일 ${x.modified?x.modified.slice(0,4)+'-'+x.modified.slice(4,6)+'-'+x.modified.slice(6,8):'-'}</div>`)}
+async function tourToMap(){const x=TDET;if(!x||!x.lat)return toast('위치 정보가 없어요');tSheetClose();switchTab('mapView');try{await msEnsure()}catch(e){toast(e.message);return}
+  MS.q=x.title;msGo({name:x.title,pos:[x.lng,x.lat],address:x.addr,fullAddress:x.addr,kind:TK_NM[x.kind]||'',types:[],placeId:'',gmaps:`https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lng}`})}
+/* 영상 */
+let HLSP=null;function hlsLoad(){return HLSP||(HLSP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';s.onload=()=>ok(window.Hls);s.onerror=()=>{HLSP=null;no()};document.head.appendChild(s)}))}
+async function tourVideo(id){tSheet('<div class="meta" style="padding:30px 0;text-align:center">영상 불러오는 중…</div>');
+  let j;try{j=await tdGet({op:'video',id});if(j.error)throw 0}catch(e){tSheet('<div class="tErr">영상을 불러오지 못했어요</div>');return}
+  const v=j.video;tSheet(`<div class="tVwrap"><video id="tVideo" controls playsinline preload="metadata" poster="${esc(v.thumb||'')}"></video></div><div class="tCr">영상: 한국관광공사 · ${tLicTxt(v.lic)}${v.drone?' · 드론 촬영':''}</div>
+   <h2 class="tT">${esc(v.title)}</h2>${v.place?`<div class="meta">📍 ${esc(v.place)}${v.date?' · 촬영 '+esc(v.date):''}</div>`:''}${v.description?`<p style="line-height:1.6">${esc(v.description)}</p>`:''}
+   ${j.places.length?`<div class="sec">영상 속 장소</div>${j.places.map(tCard).join('')}`:''}${!v.stream?`<div class="tErr">${esc(j.note||'이 영상은 재생 주소가 없어요')}</div>`:''}<div class="tSrc">영상: 한국관광공사 관광 동영상</div>`);
+  if(!v.stream)return;const el=document.getElementById('tVideo');
+  const nativeHls=el.canPlayType('application/vnd.apple.mpegurl')&&!window.MediaSource;if(nativeHls){el.src=v.stream;return}try{const Hls=await hlsLoad();if(Hls&&Hls.isSupported()){const h=new Hls({maxBufferLength:20});h.loadSource(v.stream);h.attachMedia(el);el._hls=h}else el.src=v.stream}catch(e){el.src=v.stream}}
+/* 관리자: 관광 데이터(한국관광공사) 상태 */
+const TADM_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/tour-admin';
+const TADM={st:null,chk:null,busy:'',msg:'',find:null,q:''};
+async function tadmPost(body){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),60000);try{const r=await fetch(TADM_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pass:ADM.pass,...body}),signal:ac.signal});return{st:r.status,j:await r.json().catch(()=>({}))}}catch(e){return{st:0,j:{}}}finally{clearTimeout(t)}}
+async function tadmDo(kind,extra){TADM.busy=kind;TADM.msg='';drawSaved();const r=await tadmPost({kind,...(extra||{})});TADM.busy='';
+  if(r.st!==200){TADM.msg=r.st===401?'비밀번호가 맞지 않아요':r.st===429?'오늘은 잠겼어요':'서버 응답이 없어요('+r.st+')'}
+  else if(kind==='status')TADM.st=r.j;else if(kind==='check')TADM.chk=r.j.check;else if(kind==='find')TADM.find=r.j.items;
+  else if(kind==='sync'){TADM.msg=`동기화 ${r.j.status==='done'?'완료':r.j.status==='paused'?'일부 완료(이어서 받을 수 있어요)':'실패'} · 호출 ${r.j.calls??0}회 · ${r.j.upserted??0}건 저장${r.j.error?' · '+r.j.error:''}`;const s=await tadmPost({kind:'status'});if(s.st===200)TADM.st=s.j}
+  else if(kind==='hide'||kind==='unhide'){TADM.msg=r.j.ok?(kind==='hide'?'숨겼어요':'다시 보이게 했어요'):'실패: '+(r.j.error||'');const f=await tadmPost({kind:'find',q:TADM.q});if(f.st===200)TADM.find=f.j.items}
+  drawSaved()}
+function tadmHTML(){const S=TADM.st,src=['kor','well','video','food'],nm={kor:'국문 관광정보',well:'웰니스',video:'관광 동영상',food:'관광음식'};
+  let h=`<div style="margin-top:14px"><b>🗂 관광 데이터 (한국관광공사)</b> <span class="meta">연결·호출량·동기화</span></div><div class="tBtns" style="margin:8px 0"><button class="btn pri" onclick="tadmDo('status')">${TADM.busy==='status'?'불러오는 중…':'상태 보기'}</button><button class="btn" onclick="tadmDo('check')">${TADM.busy==='check'?'점검 중…':'API 연결 점검 (호출 4회)'}</button></div>`;
+  if(TADM.msg)h+=`<div class="tErr" style="background:#eef6ff;color:#1e3a8a">${esc(TADM.msg)}</div>`;
+  if(TADM.chk)h+=`<div class="tAdmT">${src.map(s=>{const c=TADM.chk[s]||{};return `<div><b>${nm[s]}</b><span>${c.ok?'✅ 연결됨 · '+(c.total??'')+'건':'⛔ '+esc(c.msg||'')}</span></div>`}).join('')}</div>`;
+  if(!S)return h;
+  const use=s=>(S.usage.find(u=>u.source===s)||{}).calls||0, stt=n=>S.state.find(x=>x.source===n)||{};
+  const t=v=>v?new Date(v).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
+  h+=`<div class="meta" style="margin:6px 0">오늘(${S.day}) 호출 수 · 하루 한도 ${S.limit}회 중 동기화는 ${S.cap}회까지만 써요. 남은 한도는 우리가 센 수 기준이에요(포털은 알려주지 않음).</div>`;
+  h+=`<div class="tAdmT">${src.map(s=>{const st=stt(s==='food'?'food_eng':s),u=use(s);return `<div><b>${nm[s]}</b><span>오늘 ${u}회 · 남음 ${Math.max(0,S.limit-u)} · 전체 ${st.total??'-'}건<br>마지막 전체 ${t(st.last_full_at)} · 변경분 ${t(st.last_delta_at)}</span><button class="btn" onclick="tadmDo('sync',{source:'${s==='food'?'food_eng':s}'})">${TADM.busy==='sync'?'…':'지금 동기화'}</button></div>`}).join('')}</div>`;
+  h+=`<div class="meta" style="margin:6px 0">자동 동기화: ${(S.cron||[]).map(c=>`${c.active?'켜짐':'꺼짐'} · 매일 03:17(한국시각)`).join(', ')||'없음'}</div>`;
+  h+=`<div style="margin-top:8px"><b>데이터 건수</b></div><div class="tAdmT">${S.counts.map(c=>`<div><b>${c.source==='kor'?'':'웰니스 · '}${TK_NM[c.kind]||c.kind}</b><span>보이는 ${Number(c.shown).toLocaleString()} · 관광공사 숨김 ${Number(c.hidden).toLocaleString()} · 관리자 숨김 ${c.admin_hidden}</span></div>`).join('')}<div><b>관광 영상</b><span>${S.videos.toLocaleString()}개</span></div><div><b>관광음식</b><span>${S.foods}건</span></div>${S.access.map(a=>`<div><b>${a.dataset.startsWith('access_hotel')?'무장애 숙박(모두의 호텔)':'열린관광지'}</b><span>${a.total}곳 중 ${a.matched}곳 관광정보와 연결</span></div>`).join('')}<div><b>같은 장소 후보</b><span>${S.dups}건 (웰니스↔국문)</span></div></div>`;
+  h+=`<div style="margin-top:8px"><b>사진 저작권</b></div><div class="tAdmT">${S.licenses.map(l=>`<div><b>${l.tbl==='items'?'장소':'영상'} · ${esc(l.license)}</b><span>${Number(l.n).toLocaleString()}</span></div>`).join('')}</div><div class="meta">Type1 = 출처표시 / Type3 = 출처표시+변경금지(자르지 않고 원본 비율로 보여줌)</div>`;
+  h+=`<div style="margin-top:8px"><b>최근 동기화 기록</b></div><div class="tAdmT">${S.runs.map(r=>`<div><b>${esc(r.source)} · ${r.mode}</b><span>${t(r.started_at)} · ${r.status==='done'?'✅ 완료':r.status==='paused'?'⏸ 이어받기':r.status==='error'?'⛔ 오류':'…'} · 호출 ${r.calls} · ${r.upserted}건${r.error?' · '+esc(r.error):''}</span>${r.status==='error'||r.status==='paused'?`<button class="btn" onclick="tadmDo('sync',{source:'${esc(r.source)}'})">다시 하기</button>`:''}</div>`).join('')}</div>`;
+  h+=`<div style="margin-top:8px"><b>장소 숨기기·보이기</b></div><div style="display:flex;gap:6px;margin:6px 0"><input id="tadmQ" value="${esc(TADM.q)}" placeholder="장소 이름" style="flex:1"><button class="btn" onclick="TADM.q=document.getElementById('tadmQ').value;tadmDo('find',{q:TADM.q})">찾기</button></div>`;
+  if(TADM.find)h+=TADM.find.map(x=>`<div class="admRow"><span>${TK_IC[x.kind]||'📍'}</span><div style="flex:1;min-width:0"><b>${esc(x.title)}</b><div class="meta">${esc(x.addr||'')} · ${x.visible?'':'관광공사 숨김 · '}${x.admin_hidden?'관리자 숨김':''}</div></div><button class="btn" onclick="tadmDo('${x.admin_hidden?'unhide':'hide'}',{id:'${x.content_id}',source:'${x.source}'})">${x.admin_hidden?'보이기':'숨기기'}</button></div>`).join('')||'<div class="meta">찾은 곳이 없어요</div>';
+  return h}
 function gmWant(){return (MS.solo||S.level==='abroad'&&!!S.country)&&!GMFAIL&&!!window.fetch}
 function gmReady(){return !!(GM&&GMOV)}
 function gmP(q){const pt=GMOV.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(q[1],q[0]));return [+pt.x.toFixed(1),+pt.y.toFixed(1)]}
