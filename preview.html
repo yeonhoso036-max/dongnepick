@@ -1006,6 +1006,11 @@ svg#map.rgFocus .shape{transition:opacity .4s;opacity:.25}svg#map.rgFocus .shape
 .rgHero:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.62))}.rgHero>div{position:relative}.rgHero h2{color:#fff;margin:0;font-size:22px}
 .tCr{font-size:10.5px;color:var(--muted,#889);margin:0 0 8px}.tCr a{color:inherit}
 @media (prefers-reduced-motion: reduce){.rgIntro{display:none}}
+.bkBox{border:1px solid var(--line,#e8e0d6);border-radius:14px;padding:12px;margin:12px 0;background:#fff}.bkH{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.bkH b{font-size:15.5px}
+.bkRow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #f2ece4;text-decoration:none;color:inherit}.bkIc{width:34px;height:34px;border-radius:10px;background:#f6f1ea;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.bkT{flex:1;min-width:0;display:flex;flex-direction:column}.bkT b{font-size:14.5px}.bkT small{font-size:11.5px;color:var(--muted,#887)}.bkGo{flex:none;border:1px solid #e3dbd0;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;color:#3a312b}
+.bkNote{margin-top:6px;font-size:11.5px}.rtW{font-size:13px;margin:2px 0 8px;line-height:1.5}.rtTips{display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.45;background:#faf7f2;border-radius:10px;padding:9px 10px}.rtTips .heard{color:#b45309;font-weight:700;font-size:11.5px}
+
 .tCardW{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line,#eef0f2)}.tCardW .tCard{border-bottom:0;flex:1;min-width:0}
 .xcB.sm{flex:none;font-size:12px;padding:6px 9px;white-space:nowrap}.xcB.on{background:#fff1ea;border-color:var(--accent);color:var(--accent);font-weight:800}
 .xcBox{border:1px solid var(--line,#e8e0d6);border-radius:14px;padding:12px;margin:0 0 14px;background:#fff}.xcH{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
@@ -3384,7 +3389,7 @@ async function tourOpen(id){tSheet('<div class="meta" style="padding:30px 0;text
   const vids=(j.videos||[]).length?`<div class="sec">🎬 이곳 영상</div><div class="tVids">${j.videos.map(tVid).join('')}</div>`:'';
   tSheet(`${x.image?`<div class="tHero${x.lic==='Type3'?' t3':''}"><img src="${esc(x.image)}" alt="${esc(x.title)}" referrerpolicy="no-referrer"></div><div class="tCr">사진: 한국관광공사 · ${tLicTxt(x.lic)}</div>`:''}
    <div class="tK">${TK_IC[x.kind]||'📍'} ${TK_NM[x.kind]||''}${x.ev?` · ${x.ev[0]} ~ ${x.ev[1]||''}`:''}</div><h2 class="tT">${esc(x.title)}</h2><div class="meta">${esc(x.addr||'')}</div>
-   <div class="tAct"><button class="btn pri" onclick="tourToMap()">🗺 지도에서 보기</button><button class="btn" id="tSaveB" onclick="tourSave(TDET);this.textContent=tIsSaved(TDET.id)?'♥ 저장됨':'♡ 관심 저장'">${tIsSaved(x.id)?'♥ 저장됨':'♡ 관심 저장'}</button>${(xcReg('tour:'+x.id,xcTour(x)),xcBtn('tour:'+x.id))}</div>
+   <div class="tAct"><button class="btn pri" onclick="tourToMap()">🗺 지도에서 보기</button><button class="btn" id="tSaveB" onclick="tourSave(TDET);this.textContent=tIsSaved(TDET.id)?'♥ 저장됨':'♡ 관심 저장'">${tIsSaved(x.id)?'♥ 저장됨':'♡ 관심 저장'}</button>${(xcReg('tour:'+x.id,xcTour(x)),xcBtn('tour:'+x.id))}</div>${(x.kind==='leisure'||x.kind==='culture')&&tPaid(x)?bookBox(x.title):''}<div></div>
    ${facts?`<div class="tFs">${facts}</div>`:''}
    ${x.overview?`<details class="tOv"${fOpen('tOv')} ontoggle="foldSet('tOv',this.open)"><summary><b>소개</b></summary><p>${esc(tClean(x.overview)).replace(/\n/g,'<br>')}</p></details>`:j.note?`<div class="meta">${esc(j.note)}</div>`:''}
    ${x.homepage?`<div class="meta">🔗 ${tClean(x.homepage).match(/https?:\/\/[^\s"<]+/)?`<a href="${esc(tClean(x.homepage).match(/https?:\/\/[^\s"<]+/)[0])}" target="_blank" rel="noopener">홈페이지</a>`:esc(tClean(x.homepage))}</div>`:''}
@@ -3559,6 +3564,36 @@ function xcHTML(){if(!XC.length)return `<div class="xcBox"><b>🧳 여행 코스
    ${g.items.map((x,i)=>`<div class="xcRow"><span class="num">${i+1}</span>${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}<div class="xcT"><b>${esc(x.name)}</b><small>${esc(x.kind||'')}</small></div>
      <button class="btn" data-xc="${esc(x.k)}" onclick="xcMove(this.dataset.xc,-1)" aria-label="위로">↑</button><button class="btn" data-xc="${esc(x.k)}" onclick="xcMove(this.dataset.xc,1)" aria-label="아래로">↓</button><button class="btn" data-xc="${esc(x.k)}" onclick="xcToggleK(this.dataset.xc)" aria-label="빼기">✕</button></div>`).join('')}
    <div class="xcAct"><button class="btn pri" data-a="${esc(g.area)}" onclick="xcMap(this.dataset.a)">🗺 지도에서 보기</button><a class="btn" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="${xcDirURL(g.items)}">🧭 이 순서로 구글 길찾기</a></div></div>`).join('')}
+
+/* ===================== 예약은 다른 앱에서: 티켓·투어·교통편 안내 (동네픽은 예약·결제 안 함) ===================== */
+// 4곳 모두 2026-12-14 실제 브라우저로 검색 결과 화면이 열리는 걸 확인함. 제휴 아이디(AFF)가 생기면 여기만 채우면 됨.
+const BOOK={
+ klook:{n:'클룩 (Klook)',ic:'🟠',u:q=>`https://www.klook.com/ko/search/result/?query=${encodeURIComponent(q)}`},
+ trip:{n:'트립닷컴 (Trip.com)',ic:'🔵',u:q=>`https://kr.trip.com/things-to-do/list?keyword=${encodeURIComponent(q)}`},
+ kkday:{n:'KKday',ic:'🟢',u:q=>`https://www.kkday.com/ko/product/productlist?keyword=${encodeURIComponent(q)}`},
+ mrt:{n:'마이리얼트립',ic:'🟣',u:q=>`https://www.myrealtrip.com/search?q=${encodeURIComponent(q)}`}};
+const AFF={};// 예: AFF.klook='?aid=1234' — 제휴 승인 후 채움. 채워지면 '수수료' 안내가 자동으로 보임
+function bookURL(k,q){const u=BOOK[k].u(q),a=AFF[k];return a?u+(u.includes('?')?'&':'?')+a.replace(/^[?&]/,''):u}
+function bookRows(list){return list.map(([k,q])=>`<a class="bkRow" href="${esc(bookURL(k,q))}" target="_blank" rel="noopener"><span class="bkIc">${BOOK[k].ic}</span><span class="bkT"><b>${esc(BOOK[k].n)}</b><small>"${esc(q)}" 검색 결과로 열려요</small></span><span class="bkGo">검색 ↗</span></a>`).join('')}
+function bookNote(){return `<div class="meta bkNote">동네픽은 예약·결제를 하지 않아요. 가격·시간·취소 규정은 예약 앱에서 확인하세요.${Object.keys(AFF).length?' · 이 링크로 예약하면 동네픽이 수수료를 받아요(가격은 같아요).':''}</div>`}
+// 입장권·투어 상품이 실제로 있는 명소만, 검색이 잘 되는 이름으로 (쇼핑몰·무료 거리는 뺌)
+const BKQ={'피크트램 타는 곳':'피크트램','빅토리아 피크':'빅토리아 피크','스카이테라스 428':'스카이테라스 428','홍콩 대관람차':'홍콩 대관람차','해피밸리 경마장':'해피밸리 경마','M+ 미술관':'M+ 미술관','홍콩 고궁박물관':'홍콩 고궁박물관','스타페리':'스타페리','옹핑 360 케이블카':'옹핑 360','천단대불':'옹핑 360','타이오 어촌':'타이오','홍콩 디즈니랜드':'홍콩 디즈니랜드','오션파크':'오션파크'};
+// 국내: 관광공사 정보에 이용요금이 있고 무료가 아닌 곳만
+function tPaid(x){const I=x.intro||{},f=String(I.usefee||I.usefeeleports||'').replace(/<[^>]+>/g,' ');return /\d/.test(f)&&!/^\s*(무료|없음)/.test(f)}
+function bookBox(name){if(!name)return '';const q=String(name).replace(/\s*\(.*?\)\s*/g,' ').trim();
+  return `<div class="bkBox"><div class="bkH"><b>🎟 티켓·투어 예약</b><span class="meta">다른 앱에서 예약해요</span></div>${bookRows(['klook','trip','kkday','mrt'].map(k=>[k,q]))}${bookNote()}</div>`}
+/* 도시 사이 교통편: 확인한 사실만 · 그 노선을 실제로 파는 앱만 (2026-12-14 검색 화면으로 확인) */
+const ROUTES=[
+ {id:'szx-mfm',ic:'🚢',t:'선전 셔커우 ↔ 마카오 페리',at:['마카오'],dur:'약 1시간',
+  where:'선전 셔커우 페리 터미널(셔커우 크루즈 홈포트) ↔ 마카오 타이파 페리 터미널 또는 외항(아우터하버) 페리 터미널',
+  tips:[['🎫','예약해도 터미널 창구나 기계에서 실물 표로 받아야 해요',0],['🕘','외항 노선은 터보젯이 다니고, 보통 첫 배 9시쯤·마지막 배 6시 30분쯤이에요',1],['💸','트립닷컴은 시기에 따라 예약 수수료(0~40위안)가 붙을 수 있어요',0],['🛂','중국 본토 ↔ 마카오는 출입국 심사가 있어요. 여권·비자 조건은 예약 화면에서 꼭 확인하세요',0]],
+  apps:[['klook','Shekou Macau'],['trip','셔커우 마카오']],chk:'2026-12-14',src:'클룩·트립닷컴 상품 안내, 다이렉트페리 시간표'}];
+function routeCard(R){return `<div class="bkBox rt"><div class="bkH"><b>${R.ic} ${esc(R.t)}</b><span class="meta">${esc(R.dur)}</span></div>
+  <div class="rtW">📍 ${esc(R.where)}</div>
+  <div class="rtTips">${R.tips.map(([e,t,h])=>`<div>${e} ${esc(t)}${h?' <span class="heard">· 방문 전 확인</span>':''}</div>`).join('')}</div>
+  <div class="meta" style="margin:8px 0 2px;font-weight:800">이 배표를 파는 앱</div>${bookRows(R.apps)}${bookNote()}
+  <div class="meta" style="font-size:11px">확인 ${esc(R.chk)} · ${esc(R.src)} · 시간표·운항 여부는 자주 바뀌어요</div></div>`}
+function routesFor(place){const L=ROUTES.filter(R=>R.at.includes(place));return L.length?`<div class="sec" style="margin-top:14px">🚌 다른 도시에서 오가기</div>${L.map(routeCard).join('')}`:''}
 
 function gmWant(){return (MS.solo||S.level==='abroad'&&!!S.country)&&!GMFAIL&&!!window.fetch}
 function gmReady(){return !!(GM&&GMOV)}
@@ -4130,6 +4165,7 @@ function pdRender(){const el=document.getElementById('pdBox');if(!el||!PD.id)ret
      ${I&&I.web?`<div class="pdRow"><span class="pdI">🌐</span><a class="pdT pdLink" href="${esc(I.web)}" target="_blank" rel="noopener">${esc((()=>{try{return new URL(I.web).hostname.replace(/^www\./,'')}catch(e){return I.web}})())}</a></div>`:''}
      ${pdGInfo(P)}
      ${P.gid?`<div class="meta pdG">Google Maps 정보 · <a href="${gm}" target="_blank" rel="noopener">Google 지도에서 보기</a></div>`:''}</div>
+   ${BKQ[P.name]?`<div style="padding:0 16px">${bookBox(BKQ[P.name])}</div>`:''}
    ${pdGuide(P)}${pdMenu(P)}${c&&c.list.length>1&&!((P.m||P.d||{}).menu)?`<div class="pdSec"><div class="pdSh"><b>📷 사진 <span>${c.total||c.list.length}</span></b></div><div class="pdPh">${c.list.map((p,i)=>`<img src="${esc(p.uri)}" alt="${esc(P.name)} 사진 ${i+1}" loading="lazy" referrerpolicy="no-referrer" onclick="curPhLb('${P.gid}',${i})">`).join('')}</div></div>`:''}
    ${GD[P.id]?`<div style="padding:0 16px"><div class="gdOne" onclick="gdOpen('${P.id}')">📖 <b>3분 가이드</b> · ${esc(GD[P.id].one)} <span>읽기 ›</span></div></div>`:''}
    ${pdMine(P)}${pdNear(P)}<div style="height:90px"></div></div>
@@ -4294,7 +4330,7 @@ async function aiRun(){const f=MOS.f,box=document.querySelector('.view.on #aiTxt
   f.msg='';MOS.result=buildPlan({...f,ids:[...f.ids],title:'말로 짠 동선'});drawPanel();setTimeout(()=>(document.querySelector('.view.on #planRes')||document.getElementById('planRes'))?.scrollIntoView({behavior:'smooth',block:'start'}),60)}
 function macRow(m){const lo=(m.kl||0)>=50;return `<div class="mRow" onclick="if(navTab()!=='mapView')switchTab('mapView');abGo('마카오','마카오','${m.dong}');setTimeout(()=>spotOpen('${m.id}'),160)"><span class="e">${m.emoji}</span><div style="flex:1;min-width:0"><b>${esc(m.name.split(' (')[0])}</b>${lo?'<span class="loc">교민 단골</span>':''}<div class="meta">${m.sub} · ${m.dong==='마카오 반도'?'위 땅':'아래 땅'} · 🙋 ${MOS.kr==='local'?`교민 ${m.kl}명`:`${(m.kt||0).toLocaleString()}명`}</div><div class="tip">${esc(m.kr||m.tips[0])}</div></div><span class="go">›</span></div>`}
 function macHome(o={}){const f=MOS.f,cats=[['맛집','🍽 맛집',m=>m.cat==='맛집'],['관광','🏛 관광지',m=>m.cat==='관광'],['기념품','🎁 기념품·디저트',m=>m.cat==='디저트']];
-  let h=`<h2>${cfl('마카오')}마카오</h2><p class="desc">위 땅(마카오 반도)과 아래 땅(타이파·코타이)은 대교로 이어져 있어요. 마카오에 다녀온 한국인과 현지에 사는 한국인(교민)이 추천한 곳이에요.</p>${o.noLists?'':ovBox()}
+  let h=`<h2>${cfl('마카오')}마카오</h2><p class="desc">위 땅(마카오 반도)과 아래 땅(타이파·코타이)은 대교로 이어져 있어요. 마카오에 다녀온 한국인과 현지에 사는 한국인(교민)이 추천한 곳이에요.</p>${o.noLists?'':routesFor('마카오')}${o.noLists?'':ovBox()}
   <div class="moodRow" style="margin-top:10px">${[['trav','여행자가 많이 간 순'],['local','교민 추천 순']].map(([k,l])=>`<button class="chip ${MOS.kr===k?'on':''}" onclick="MOS.kr='${k}';drawMap();drawPanel()">${l}</button>`).join('')}</div>`;
   if(!o.noLists)cats.forEach(([k,l,fn])=>{const L=MO.filter(m=>!m.hotel&&fn(m)).sort((a,b)=>krV(b)-krV(a));
     h+=`<div class="sec" style="margin-top:16px">${l} <span class="meta">${L.length+(k==='기념품'?MGIFT.length:0)}곳</span></div>`+L.map(macRow).join('');
