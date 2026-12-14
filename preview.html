@@ -1006,6 +1006,9 @@ svg#map.rgFocus .shape{transition:opacity .4s;opacity:.25}svg#map.rgFocus .shape
 .rgHero:before{content:'';position:absolute;inset:0;background:linear-gradient(transparent 35%,rgba(0,0,0,.62))}.rgHero>div{position:relative}.rgHero h2{color:#fff;margin:0;font-size:22px}
 .tCr{font-size:10.5px;color:var(--muted,#889);margin:0 0 8px}.tCr a{color:inherit}
 @media (prefers-reduced-motion: reduce){.rgIntro{display:none}}
+.aaRow{border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px;margin:6px 0;background:#fff}.aaH{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.aaH b{font-size:13px}
+.aaSt{flex:none;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px}.aaSt.ok{background:#dcfce7;color:#166534}.aaSt.no{background:#fee2e2;color:#991b1b}.aaRow code{font-size:11px}
+
 .airWrap{margin:-2px 0 8px 40px}.airBtn{font-size:12.5px;padding:6px 10px}.airBox{border:1px solid #dbe7ee;background:#f6fafc;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13px}
 .airRow{line-height:1.5}.airLate{color:#b4410e}.airGood{display:inline-block;margin-left:4px;color:#0f766e;font-weight:800;font-size:12px}
 .airHalls{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}.airHalls span{border:1px solid #dde5ea;background:#fff;border-radius:9px;padding:4px 7px;font-size:12px;display:flex;flex-direction:column}.airHalls span.on{border-color:#0f766e;background:#ecfdf5}.airHalls small{color:#889;font-size:10.5px}
@@ -1721,7 +1724,7 @@ let ADM={pass:'',ok:false,q:'',cur:null,msg:'',busy:0};
 function admBox(){const L=[...PLACES,...MO.filter(m=>!m.hotel)].filter(p=>!p.closed&&!p.station&&(!ADM.q||p.name.includes(ADM.q)||(p.dong||'').includes(ADM.q))).slice(0,40);
   let h=`<details class="sfBox" style="margin-top:24px"${ADM.cur||ADM.ok?' open':''}><summary>🛠 장소 관리 <span class="meta" style="font-weight:500">관리자용 · 실내외·계절·날씨·시즌 키워드</span></summary>`;
   if(!ADM.ok)return h+`<div class="sfForm"><div class="meta" style="margin-bottom:6px">여기서 ✍️ 글로 맛집 등록도 할 수 있어요</div><label>관리자 비밀번호</label><div style="display:flex;gap:6px"><input type="password" id="admPass" autocomplete="current-password" placeholder="Supabase에 넣은 ADMIN_PASSCODE"><button class="btn pri" style="flex:none" onclick="admLogin()">${ADM.busy?'확인 중…':'들어가기'}</button></div>${ADM.msg?`<div class="meta" style="color:#b4410e;margin-top:4px">${esc(ADM.msg)}</div>`:''}</div></details>`;
-  h+=curAdmHTML();h+=tadmHTML();
+  h+=curAdmHTML();h+=tadmHTML();h+=aadmHTML();
   h+=`<div style="margin-top:14px"><b>🌤 계절·날씨 정보</b></div><input placeholder="장소 이름이나 동네로 찾기" value="${esc(ADM.q)}" style="width:100%;margin:8px 0;box-sizing:border-box" oninput="ADM.q=this.value;clearTimeout(window._aq);window._aq=setTimeout(()=>{drawSaved();const e=document.querySelector('#savedInner .sfBox input');e&&e.focus()},300)">`;
   if(ADM.cur&&byId[ADM.cur.id])h+=`<div style="margin-top:8px"><b>✏️ ${esc(byId[ADM.cur.id].name)}</b></div>`+admForm();
   L.forEach(p=>{const m=metaOf(p);h+=`<div class="admRow"><span style="font-size:20px">${p.emoji||'📍'}</span><div style="flex:1;min-width:0"><b>${esc(p.name)}</b> <span class="meta">${esc(p.dong)}</span><div class="meta">${m.io} · ${m.seasons.join('·')||'사계절'} · ${m.wt.join('·')||'-'}${m.kw.length?' · #'+m.kw.join(' #'):''} ${m.src==='admin'?'':'<span style="color:#b4410e">(아직 확인 전)</span>'}</div></div><button class="btn" onclick="admOpen('${p.id}')">고치기</button></div>`;
@@ -3638,6 +3641,29 @@ function airHTML(id){const A=AIR[id];if(!A)return `<button class="btn airBtn" on
   if(D.imm&&!D.imm.error){const x=(D.imm.arrivals||[])[0];if(x)h+=`<div class="airRow"><b>🛂 입국장 ${esc(x.term)} ${esc(x.hall)}게이트 쪽 대기</b> 내국인 ${x.kor}명 · 외국인 ${x.fgn}명</div>`}
   if(D.kac&&!D.kac.error){const x=(D.kac.airports||[]).find(a=>a.ap===A.from);if(x)h+=`<div class="airRow"><b>🚶 ${esc(A.from)} 국내선 지금 혼잡도</b> <span class="airLv l${x.n}">${esc(x.all||'-')}</span><div class="meta">체크인→신분확인 ${esc(x.checkin||'-')} · 신분확인→보안검색 ${esc(x.id||'-')} · 보안검색→탑승 ${esc(x.sec||'-')} (${esc(x.time)} 기준)</div></div>`}
   h+=`<div class="meta" style="font-size:11px">출처: ${[...new Set(Object.values(D).map(v=>v&&v.src).filter(Boolean))].map(esc).join('·')} 공공데이터 · 공항 사정으로 바뀔 수 있어요 <button class="linkBtn" onclick="airLoad('${id}')">새로고침</button></div></div>`;return h}
+
+/* ===================== 관리자: 항공편·공항 API (연결 상태·신청 링크·호출량·오류) ===================== */
+const AADM_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/air-admin';
+const AADM={st:null,busy:'',msg:''};
+async function aadmDo(kind){AADM.busy=kind;AADM.msg='';drawSaved();
+  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),60000);const r=await fetch(AADM_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pass:ADM.pass,kind}),signal:ac.signal});clearTimeout(t);
+    const j=await r.json().catch(()=>({}));if(r.status!==200)AADM.msg=r.status===401?'비밀번호가 맞지 않아요':r.status===429?'오늘은 잠겼어요':'서버 응답이 없어요('+r.status+')';else AADM.st=j}catch(e){AADM.msg='서버에 닿지 않아요'}
+  AADM.busy='';drawSaved()}
+const AADM_NEXT=[['✈ 해외 공항 항공편','해외 출발편은 공공데이터에 없어요. 유료 API(예: 항공편 추적 서비스)만 있어서, 사장님 승인 전엔 켜지 않아요.'],
+ ['🔔 항공편 변경 푸시 알림','웹 푸시용 서버 키(VAPID)를 Supabase 비밀값에 만들어야 해요. 알림은 이용자가 허용한 항공편만, 같은 변경은 한 번만 보내요.'],
+ ['🧳 항공사별 수하물 규정','공공 API가 없어요. 항공사 공식 수하물 안내 페이지 링크를 여기서 관리하고, 매일 링크 검사로 404를 막아요.'],
+ ['🚫 기내 반입금지 물품 검색','공식 검색 페이지 연결만 해요(내용을 따로 만들지 않음). 공식 주소를 확인한 뒤 넣어요.'],
+ ['🚌 공항 시설·교통편','인천공항 버스·주차, 한국공항공사 주차 등 별도 API 활용신청이 더 필요해요.']];
+function aadmHTML(){const S=AADM.st;let h=`<div style="margin-top:14px"><b>✈ 항공편·공항 데이터 (인천국제공항공사·한국공항공사)</b> <span class="meta">연결·신청 링크·호출량</span></div>
+  <div class="tBtns" style="margin:8px 0"><button class="btn pri" onclick="aadmDo('status')">${AADM.busy==='status'?'불러오는 중…':'상태 보기'}</button><button class="btn" onclick="aadmDo('check')">${AADM.busy==='check'?'수신 테스트 중…':'실제 수신 테스트 (호출 7회)'}</button></div>`;
+  if(AADM.msg)h+=`<div class="tErr" style="background:#eef6ff;color:#1e3a8a">${esc(AADM.msg)}</div>`;
+  if(!S)return h;const t=v=>v?new Date(v).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'-';
+  h+=`<div class="meta" style="margin-bottom:6px">🔑 인증키: <b>${esc(S.key.name)}</b> · ${esc(S.key.where)} · ${S.key.set?'✅ 서버에 있음':'⛔ 없음'} (키 값은 화면에 보이지 않아요)</div>`;
+  h+=S.apis.map(a=>{const s=a.status,done=s&&s.ok;return `<div class="aaRow"><div class="aaH"><b>${esc(a.n)}</b><span class="aaSt ${done?'ok':'no'}">${done?'✅ 연동 완료':s?'⛔ 미연동':'— 테스트 전'}</span></div>
+    <div class="meta">${esc(a.scope)}</div><div class="meta">주소: <code>${esc(a.ep)}</code> · 한도 ${esc(a.limit)} · 오늘 ${a.used}회 사용(자동 제한 ${a.cap})</div>
+    <div class="meta">${s?`마지막 테스트 ${t(s.tested_at)}: ${esc(s.msg||'')}${s.ok_at?` · 마지막 성공 ${t(s.ok_at)}`:''}`:''} · <a href="${esc(a.link)}" target="_blank" rel="noopener">공공데이터포털 명세·활용신청 ↗</a></div></div>`}).join('');
+  h+=`<div style="margin-top:10px"><b>최근 오류</b></div>${(S.errors||[]).length?S.errors.map(e=>`<div class="meta">${t(e.at)} · ${esc(e.src)} · ${esc(e.msg)}</div>`).join(''):'<div class="meta">없어요</div>'}<div class="meta">같은 조회 저장분 ${S.cached}개 (같은 항공편은 1~2분 안에 다시 부르지 않아요)</div>`;
+  h+=`<div style="margin-top:10px"><b>다음에 필요한 것</b></div>${AADM_NEXT.map(([a,b])=>`<div class="meta">• <b>${a}</b> — ${b}</div>`).join('')}`;return h}
 
 function gmWant(){return (MS.solo||S.level==='abroad'&&!!S.country)&&!GMFAIL&&!!window.fetch}
 function gmReady(){return !!(GM&&GMOV)}
