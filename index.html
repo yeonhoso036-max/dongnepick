@@ -1122,6 +1122,7 @@ svg#map .tpl{display:none;font-size:calc(10.5px / var(--zs,1));text-anchor:middl
 .facHero{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:12px;padding:14px;margin:6px 0}.facHero b{display:block;font-size:16px}.facHero small{opacity:.85}
 .xcGap{font-size:12px;color:#556;padding:2px 0 4px 34px}.xcGap .btn{font-size:11.5px;padding:3px 8px}
 @media (max-width:420px){.hHotPh{width:80px;height:80px}.hTwoC{grid-template-columns:1fr}}
+.hGrid>button.on{border-color:#2f8f46;background:#f2f8f2}
 </style>
 </head>
 <body>
@@ -3340,12 +3341,12 @@ async function msEnsure(){if(GMON)return;MS.solo=true;document.body.classList.ad
 function msSoloEnd(keepMap){if(!MS.solo)return;MS.solo=false;document.body.classList.remove('msSolo');if(!keepMap&&GMON)gmOff()}
 function msFocusBar(){if(typeof navTab==='function'&&navTab()!=='mapView')switchTab('mapView');mvTop();setTimeout(()=>{const i=document.getElementById('msIn');if(i){i.focus();i.scrollIntoView({block:'nearest'})}},250)}
 function msBias(){if(!GM||!GMON)return {...KR_BIAS};const c=GM.getCenter(),b=GM.getBounds();let r=20000;if(b){const ne=b.getNorthEast();const dy=(ne.lat()-c.lat())*111000,dx=(ne.lng()-c.lng())*111000*Math.cos(c.lat()*Math.PI/180);r=Math.round(Math.min(50000,Math.max(1500,Math.hypot(dx,dy))))}return {lat:+c.lat().toFixed(4),lng:+c.lng().toFixed(4),r}}
-async function msPost(body){const r=await fetch(AC_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kr:true,...body})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error==='rate_limited'?'오늘 검색을 너무 많이 했어요. 내일 다시 해 주세요':'검색이 잠깐 안 돼요. 잠시 뒤 다시 해 주세요');return j}
+async function msPost(body){const r=await fetch(AC_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error==='rate_limited'?'오늘 검색을 너무 많이 했어요. 내일 다시 해 주세요':'검색이 잠깐 안 돼요. 잠시 뒤 다시 해 주세요');return j}
 function msHtml(){if(!msOn())return '';const q=MS.q;
   let d='';if(MS.open){if(MS.err)d=`<div class="msNote">${esc(MS.err)}</div>`;
-    else if(MS.res){d=`<div class="msHead"><b>'${esc(MS.resQ)}' 검색 결과</b><span>${MS.res.length}곳 · ${MS.src==='Kakao'?'카카오맵':'구글'} 검색</span></div>`+(MS.res.length?MS.res.map((p,i)=>`<button class="msRow${MS.sel===p?' on':''}" onclick="msGoRes(${i})"><span class="msNum">${i+1}</span><span class="msT"><b>${esc(p.name)}</b><small>${esc([p.kind,p.address].filter(Boolean).join(' · '))}</small></span></button>`).join('')+(MS.src==='Kakao'?`<button class="msRow" onclick="msText(MS.resQ,1)"><span class="msIc">🌏</span><span class="msT"><b>구글에서 다시 찾기</b><small>해외 장소는 구글에 더 많아요</small></span></button>`:''):'<div class="msNote">찾는 곳이 없어요. 다른 말로 찾아보세요</div>')}
-    else if(q){d=`<button class="msRow" onclick="msText(${JSON.stringify(q).replace(/"/g,'&quot;')})"><span class="msIc">🔍</span><span class="msT"><b>${esc(q)}</b><small>검색 결과 모두 보기</small></span></button>`+MS.items.map((it,i)=>it.query?`<button class="msRow" onclick="msPick(${i})"><span class="msIc">🔍</span><span class="msT"><b>${esc(it.query)}</b></span></button>`:`<button class="msRow" onclick="msPick(${i})"><span class="msIc">${msIcon(it.types)}</span><span class="msT"><b>${msHit(it.main,it.hit)}</b><small>${esc(it.sub)}</small></span></button>`).join('')+(MS.src==='Kakao'&&MS.items.length?`<button class="msRow" onclick="msText(MS.q,1)"><span class="msIc">🌏</span><span class="msT"><b>구글에서 다시 찾기</b><small>해외 장소는 구글에 더 많아요</small></span></button>`:'')+(MS.busy?'<div class="msNote">찾는 중…</div>':'')}
-    if(d)d+=`<div class="msFoot">검색: ${MS.src==='Kakao'?'카카오맵':'Google'}</div>`}
+    else if(MS.res){d=`<div class="msHead"><b>'${esc(MS.resQ)}' 검색 결과</b><span>${MS.res.length}곳 · 구글 검색</span></div>`+(MS.res.length?MS.res.map((p,i)=>`<button class="msRow${MS.sel===p?' on':''}" onclick="msGoRes(${i})"><span class="msNum">${i+1}</span><span class="msT"><b>${esc(p.name)}</b><small>${esc([p.kind,p.address].filter(Boolean).join(' · '))}</small></span></button>`).join(''):'<div class="msNote">찾는 곳이 없어요. 다른 말로 찾아보세요</div>')}
+    else if(q){d=`<button class="msRow" onclick="msText(${JSON.stringify(q).replace(/"/g,'&quot;')})"><span class="msIc">🔍</span><span class="msT"><b>${esc(q)}</b><small>검색 결과 모두 보기</small></span></button>`+MS.items.map((it,i)=>it.query?`<button class="msRow" onclick="msPick(${i})"><span class="msIc">🔍</span><span class="msT"><b>${esc(it.query)}</b></span></button>`:`<button class="msRow" onclick="msPick(${i})"><span class="msIc">${msIcon(it.types)}</span><span class="msT"><b>${msHit(it.main,it.hit)}</b><small>${esc(it.sub)}</small></span></button>`).join('')+(MS.busy?'<div class="msNote">찾는 중…</div>':'')}
+    if(d)d+=`<div class="msFoot">검색: Google</div>`}
   return `<div class="msBar"><span class="msIc0">🔍</span><input id="msIn" type="search" enterkeyhint="search" autocomplete="off" placeholder="장소·가게 검색 (예: 침사추이 완탕면)" value="${esc(q)}" oninput="msType(this.value)" onfocus="msFocus()" onkeydown="if(event.key==='Enter'){event.preventDefault();msText(this.value)}else if(event.key==='Escape'){msClose()}">${q||MS.sel?`<button class="msX" onclick="msClear()" aria-label="지우기">✕</button>`:''}</div>${d?`<div class="msDrop">${d}</div>`:''}`}
 function msIcon(t){t=t||[];return t.some(x=>/restaurant|food|cafe|bakery|bar|meal/.test(x))?'🍴':t.some(x=>/lodging|hotel/.test(x))?'🛏':t.some(x=>/park|garden/.test(x))?'🌳':t.some(x=>/station|transit|airport/.test(x))?'🚉':t.some(x=>/store|shop|mall|market/.test(x))?'🛍':t.some(x=>/museum|tourist|attraction|temple|church/.test(x))?'📷':t.some(x=>/geocode|political|locality|neighborhood|route/.test(x))?'🗺':'📍'}
 function msHit(s,h){if(!h||!h.length)return esc(s);let o='',k=0;h.forEach(([a,b])=>{o+=esc(s.slice(k,a))+'<em>'+esc(s.slice(a,b))+'</em>';k=b});return o+esc(s.slice(k))}
@@ -3356,11 +3357,11 @@ function msTop(){const w=document.querySelector('#mapView .mapWrap'),g=GMON?docu
 function msFocus(){if(MS.drawing)return;MS.open=true;if(MS.res||MS.q)msDraw(true)}
 function msClose(){MS.open=false;msDraw();const i=document.getElementById('msIn');if(i)i.blur()}
 function msType(v){MS.q=v;MS.res=null;MS.err='';MS.open=true;clearTimeout(MS.tm);if(!v.trim()){MS.items=[];msDraw(true);return}
-  MS.tm=setTimeout(async()=>{const s=++MS.seq;MS.busy=1;msDraw(true);try{const j=await msPost({q:v.trim(),session:msSess(),...msBias()});if(s!==MS.seq)return;MS.items=j.items||[];MS.src=j.source||'Google'}catch(e){if(s!==MS.seq)return;MS.err=e.message}MS.busy=0;msDraw(true)},260)}
+  MS.tm=setTimeout(async()=>{const s=++MS.seq;MS.busy=1;msDraw(true);try{const j=await msPost({q:v.trim(),session:msSess(),...msBias()});if(s!==MS.seq)return;MS.items=j.items||[]}catch(e){if(s!==MS.seq)return;MS.err=e.message}MS.busy=0;msDraw(true)},260)}
 async function msPick(i){const it=MS.items[i];if(!it)return;if(it.query)return msText(it.query);
   MS.q=it.main;MS.open=false;msDraw();try{await msEnsure();const j=await msPost({placeId:it.placeId,session:msSess()});MS.sess=null;if(j.place&&j.place.pos){msMarks([]);msGo(j.place)}}catch(e){MS.err=e.message;MS.open=true;msDraw()}}
-async function msText(q,g){q=(q||'').trim();if(!q)return;clearTimeout(MS.tm);MS.seq++;MS.q=q;MS.err='';MS.open=true;MS.res=null;MS.busy=1;msDraw();
-  try{const bias=msBias();await msEnsure();const j=await msPost({text:q,...bias,...(g?{google:true}:{})});MS.res=j.places||[];MS.src=j.source||'Google';MS.resQ=q;MS.sess=null;msMarks(MS.res);
+async function msText(q){q=(q||'').trim();if(!q)return;clearTimeout(MS.tm);MS.seq++;MS.q=q;MS.err='';MS.open=true;MS.res=null;MS.busy=1;msDraw();
+  try{const bias=msBias();await msEnsure();const j=await msPost({text:q,...bias});MS.res=j.places||[];MS.resQ=q;MS.sess=null;msMarks(MS.res);
     if(MS.res.length===1)msGoRes(0);else if(MS.res.length){const b=new google.maps.LatLngBounds();MS.res.forEach(p=>b.extend({lat:p.pos[1],lng:p.pos[0]}));msTiltOff();GM.fitBounds(b,{top:70,bottom:30,left:matchMedia('(max-width:860px)').matches?20:400,right:20})}}
   catch(e){MS.err=e.message}MS.busy=0;msDraw();const i=document.getElementById('msIn');if(i)i.blur()}
 function msGoRes(i){const p=MS.res&&MS.res[i];if(!p)return;MS.open=false;msGo(p)}
@@ -3391,11 +3392,10 @@ function msPinOff(){if(MS.pin){MS.pin.map=null;MS.pin=null}}
 function msTiltOff(){if(GM&&GM.getTilt&&(GM.getTilt()||GM.getHeading()))GM.moveCamera({tilt:0,heading:0})}
 function msCard(p){let el=document.getElementById('msCard');if(!p){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='msCard';document.querySelector('#mapView .mapWrap').appendChild(el)}
-  const kk=p.src==='Kakao',g=kk?(p.kakaoUrl||`https://place.map.kakao.com/${encodeURIComponent(p.kakaoId||'')}`):(p.gmaps||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}&query_place_id=${encodeURIComponent(p.placeId)}`);
-  const dir=kk?`https://map.kakao.com/link/to/${encodeURIComponent(p.kakaoId||'')}`:`https://www.google.com/maps/dir/?api=1&destination=${p.pos[1]},${p.pos[0]}&destination_place_id=${encodeURIComponent(p.placeId)}`;
+  const g=p.gmaps||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name)}&query_place_id=${encodeURIComponent(p.placeId)}`;
   el.innerHTML=`<button class="msCx" onclick="msCard(null);msTiltOff()" aria-label="닫기">✕</button><div class="msCk">${msIcon(p.types)} ${esc(p.kind||'장소')}</div><b class="msCn">${esc(p.name)}</b><div class="msCa">${esc(p.fullAddress||p.address||'')}</div>
-   <div class="msCb"><a class="btn pri" href="${esc(g)}" target="_blank" rel="noopener">${kk?'카카오맵에서 보기':'구글 지도에서 보기'}</a><a class="btn" href="${esc(dir)}" target="_blank" rel="noopener">길찾기</a><button class="btn" onclick="msCard(null);msTiltOff();GM.panTo({lat:${p.pos[1]},lng:${p.pos[0]}})">지도로 돌아가기</button></div>
-   <div class="meta" style="margin-top:6px">장소 정보: ${kk?'카카오맵':'Google'}</div>`;requestAnimationFrame(()=>el.classList.add('on'))}
+   <div class="msCb"><a class="btn pri" href="${g}" target="_blank" rel="noopener">구글 지도에서 보기</a><a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${p.pos[1]},${p.pos[0]}&destination_place_id=${encodeURIComponent(p.placeId)}" target="_blank" rel="noopener">길찾기</a><button class="btn" onclick="msCard(null);msTiltOff();GM.panTo({lat:${p.pos[1]},lng:${p.pos[0]}})">지도로 돌아가기</button></div>
+   <div class="meta" style="margin-top:6px">장소 정보: Google</div>`;requestAnimationFrame(()=>el.classList.add('on'))}
 document.addEventListener('pointerdown',e=>{if(MS.open&&!e.target.closest('#mapSearch')){MS.open=false;msDraw()}},true);
 /* ===================== 한국관광공사 실제 데이터 (국내 탐색 · 내 주변 · 영상) ===================== */
 const TD_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/tour-data';
@@ -3730,7 +3730,8 @@ const AADM={st:null,busy:'',msg:'',g:'항공편·공항'};
 async function aadmDo(kind,extra){AADM.busy=kind+(extra&&extra.only?':'+extra.only:'');AADM.msg='';drawSaved();
   try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),90000);const r=await fetch(AADM_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pass:ADM.pass,kind,...(extra||{})}),signal:ac.signal});clearTimeout(t);
     const j=await r.json().catch(()=>({}));if(r.status!==200)AADM.msg=r.status===401?'비밀번호가 맞지 않아요':r.status===429?'오늘은 잠겼어요':'서버 응답이 없어요('+r.status+')';else{AADM.st=j;try{const r2=await fetch(KAKAO_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'probe',pass:ADM.pass})});const P=await r2.json();const now=new Date().toISOString();
-      [['wikidata','해외','Wikidata (관광지 기본정보)','https://www.wikidata.org/',null,'해외 관광지 이름·설명·좌표(키 없음)','무료 (호출 정책 준수)'],['kakaoWalk','카카오','카카오맵 도보 길찾기','https://developers.kakao.com/docs/ko/kakaomap/rest-api','KAKAO_REST_API_KEY','국내 걸어서 시간·거리','1,000/일 · 동네픽은 900에서 멈춤'],['kakaoBike','카카오','카카오맵 자전거 길찾기','https://developers.kakao.com/docs/ko/kakaomap/rest-api','KAKAO_REST_API_KEY','국내 자전거 시간·거리','1,000/일 · 동네픽은 900에서 멈춤']].forEach(([id,g,n,link,secret,scope,limit])=>{const R=P[id]||{};AADM.st.ext.push({g,id,n,link,secret,scope,limit,keySet:secret?!/키 없음/.test(R.msg||''):true,testable:true,used:0,status:R.msg?{ok:!!R.ok,msg:R.msg,tested_at:now,ok_at:R.ok?now:null}:null})})}catch(e){}}}catch(e){AADM.msg='서버에 닿지 않아요'}
+      [['wikidata','해외','Wikidata (관광지 기본정보)','https://www.wikidata.org/',null,'해외 관광지 이름·설명·좌표(키 없음)','무료 (호출 정책 준수)'],['kakaoWalk','카카오','카카오맵 도보 길찾기','https://developers.kakao.com/docs/ko/kakaomap/rest-api','KAKAO_REST_API_KEY','국내 걸어서 시간·거리','1,000/일 · 동네픽은 900에서 멈춤'],['kakaoBike','카카오','카카오맵 자전거 길찾기','https://developers.kakao.com/docs/ko/kakaomap/rest-api','KAKAO_REST_API_KEY','국내 자전거 시간·거리','1,000/일 · 동네픽은 900에서 멈춤']].forEach(([id,g,n,link,secret,scope,limit])=>{const R=P[id]||{};AADM.st.ext.push({g,id,n,link,secret,scope,limit,keySet:secret?!/키 없음/.test(R.msg||''):true,testable:true,used:0,status:R.msg?{ok:!!R.ok,msg:R.msg,tested_at:now,ok_at:R.ok?now:null}:null})})}catch(e){}
+      try{const r3=await fetch(GOV_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op:'probe',pass:ADM.pass})});AADM.gov=await r3.json()}catch(e){AADM.gov=null}}}catch(e){AADM.msg='서버에 닿지 않아요'}
   AADM.busy='';drawSaved()}
 const AADM_NEXT=[['✈ 해외 공항 항공편','해외 출발편은 공공데이터에 없어요. 유료 API(Aviationstack·AirLabs 등)만 있어서, 사장님 승인 전엔 켜지 않아요.'],
  ['🔔 항공편 변경·체크인 알림','Firebase(FCM) 서비스 계정 또는 웹 푸시 키(VAPID)를 Supabase 비밀값에 넣어야 해요. 같은 변경은 한 번만 보내요.'],
@@ -3746,11 +3747,12 @@ function aadmHTML(){const S=AADM.st;let h=`<div style="margin-top:14px"><b>🔌 
   const all=[...(S.apis||[]),...(S.ext||[])],gs=[...new Set(all.map(a=>a.g))];
   const cnt=g=>{const L=all.filter(a=>a.g===g);return `${L.filter(a=>a.status&&a.status.ok).length}/${L.length}`};
   h+=`<div class="meta" style="margin-bottom:6px">🔑 공공데이터포털 인증키: <b>${esc(S.key.name)}</b> · ${S.key.set?'✅ 서버에 있음':'⛔ 없음'} (키 값은 화면에 보이지 않아요). 같은 키 하나로 되지만, 서비스마다 포털에서 <b>활용신청</b>을 눌러야 열려요.</div>`;
-  h+=`<div class="seg" style="flex-wrap:wrap;margin:6px 0">${gs.map(g=>`<button class="${AADM.g===g?'on':''}" onclick="AADM.g='${g}';drawSaved()">${esc(g)} ${cnt(g)}</button>`).join('')}<button class="${AADM.g==='제휴'?'on':''}" onclick="AADM.g='제휴';drawSaved()">제휴업체</button></div>`;
+  h+=`<div class="seg" style="flex-wrap:wrap;margin:6px 0">${gs.map(g=>`<button class="${AADM.g===g?'on':''}" onclick="AADM.g='${g}';drawSaved()">${esc(g)} ${cnt(g)}</button>`).join('')}<button class="${AADM.g==='제휴'?'on':''}" onclick="AADM.g='제휴';drawSaved()">제휴업체</button><button class="${AADM.g==='승인 39건'?'on':''}" onclick="AADM.g='승인 39건';drawSaved()">포털 승인 39건</button></div>`;
   if(AADM.g==='제휴'){h+=`<div class="meta" style="margin:4px 0">계약 전인 곳은 앱에서 "제휴 아님 · 검색 링크"로만 보여요. 계약 후 '계약됨'으로 바꾸고 제휴 코드(공개 링크 파라미터)를 넣으면 앱 링크에 붙고 "수수료 안내"가 자동으로 떠요. 계좌·실명은 여기 넣지 않아요.</div>`+
     (S.partners||[]).map(p=>`<div class="aaRow"><div class="aaH"><b>${esc(p.name)}</b> <span class="meta">${({hotel:'숙소',tour:'투어·티켓',flight:'항공',esim:'eSIM'})[p.kind]||p.kind}</span><span class="aaSt ${p.contracted?'ok':'no'}">${p.contracted?'✅ 계약됨':'계약 전'}</span></div>
      <div class="meta">클릭 오늘 ${p.clicks.today} · 30일 ${p.clicks.d30} · 수익은 각 업체 파트너 화면에서 확인(수익 API는 계약 후 연결) · ${esc(p.note||'')}</div>
      <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap"><input id="aff-${p.id}" value="${esc(p.aff_param||'')}" placeholder="제휴 파라미터 (예: aid=12345)" style="flex:1;min-width:160px"><button class="btn" onclick="aadmDo('partner',{id:'${p.id}',aff_param:document.getElementById('aff-${p.id}').value})">저장</button><button class="btn" onclick="aadmDo('partner',{id:'${p.id}',contracted:${!p.contracted}})">${p.contracted?'계약 전으로':'계약됨으로'}</button></div></div>`).join('');return h}
+  if(AADM.g==='승인 39건')return h+aadm39(t);
   h+=all.filter(a=>a.g===AADM.g).map(a=>aadmRow(a,t)).join('');
   h+=`<div style="margin-top:10px"><b>최근 오류</b></div>${(S.errors||[]).length?S.errors.map(e=>`<div class="meta">${t(e.at)} · ${esc(e.src)} · ${esc(e.msg)}</div>`).join(''):'<div class="meta">없어요</div>'}<div class="meta">같은 조회 저장분 ${S.cached}개 (같은 항공편은 1~2분 안에 다시 부르지 않아요)</div>`;
   h+=`<div style="margin-top:10px"><b>다음에 필요한 것</b></div>${AADM_NEXT.map(([a,b])=>`<div class="meta">• <b>${a}</b> — ${b}</div>`).join('')}`;return h}
@@ -3758,6 +3760,13 @@ function aadmHTML(){const S=AADM.st;let h=`<div style="margin-top:14px"><b>🔌 
 /* 비용 관리: 공시 단가 기준 예상(예시). 유료 구간은 동네픽이 상한에서 멈춰서 0원이 되게 해 둠 */
 const AADM_COST={kakaoT:[1000,10],kakaoWalk:[1000,10],kakaoBike:[1000,10],kakaoCar:[10000,10],kakaoLocal:[100000,0],gRoutes:[0,0]};
 function aadmCost(a){if(a.g&&!['카카오','해외','AI','알림'].includes(a.g))return '무료(공공데이터)';const c=AADM_COST[a.id];if(!c)return a.id==='vision'?'유료 · 승인 전 0원':'무료';const over=Math.max(0,(a.used||0)-c[0]);return `오늘 예상 ${(over*c[1]).toLocaleString()}원 <span class="exTag">예시</span>`}
+
+/* 공공데이터포털 '활용신청 현황' 승인 39건 (2026-12-18 사용자 계정에서 확인) ↔ 앱 연결 상태 */
+const GOV39=[['한국공항공사_공항 이용시설정보',15002711,'','파일데이터(CSV) — API가 아니라 내려받아 넣어야 해요'],['한국공항공사_공항별 시설현황',15002685,'','파일데이터(CSV) — 내려받아 넣어야 해요'],['한국공항공사_전국공항 버스노선_GW',15158690,'kacBus','교통 → 공항버스(제주)'],['인천국제공항공사_버스정보',15095045,'icnBus','교통 → 공항버스(인천)'],['인천국제공항공사_셔틀버스정보',15098224,'icnShtl','관리자 연결만 (화면 연결 예정)'],['인천국제공항공사_시간대별 항공 통계 서비스',15095070,'icnStat','관리자 연결만'],['인천국제공항공사_여객터미널 시설정보 현황',15095064,'icnFac2','공항 시설 화면'],['인천국제공항공사_상업 시설 정보 서비스',15095043,'icnFac','공항 시설(편의시설) 보조'],['한국관광공사_고캠핑 정보 조회서비스_GW',15101933,'camp','관리자 연결만 (국내 지도 연결 예정)'],['국토교통부_고속시외버스·도시철도이용 OD',15142072,'odUse','관리자 연결만 (통계)'],['국토교통부_(TAGO)_시외버스정보',15098541,'tagoSub','교통 → 지역 간 이동'],['국토교통부_(TAGO)_고속버스도착정보',15098516,'tagoExpArr','관리자 연결만'],['국토교통부_(TAGO)_고속버스정보',15098522,'tagoExp','교통 → 지역 간 이동'],['한국철도공사_열차운행정보',15125762,'korail','관리자 연결만'],['국토교통부_(TAGO)_열차정보',15098552,'tagoTrain','교통 → 지역 간 이동'],['기상청_지상기상연보 조회서비스',15058845,'kmaYear','관리자 연결만'],['기상청_예보구역정보 조회서비스',15057111,'kmaZone','관리자 연결만'],['기상청_단기예보 조회서비스',15084084,'kma','관리자 연결만 (국내 날씨 연결 예정)'],['외교부_특별여행 경보제도',15025430,'mofaSpecial','안전정보'],['외교부_국가∙지역별 특별여행주의보',15076244,'mofaSp','안전정보'],['외교부_국가·지역별 치안환경',15099532,'mofaSec','안전정보(여행경보 단계)'],['외교부_국가∙지역별 여행경보 조정',15076243,'mofaAdj','안전정보(최근 조정)'],['외교부_여행금지제도',15000504,'mofaBan','안전정보'],['외교부_국가·지역별 입국허가요건',15075345,'mofaVisa','출국 준비 → 입국 조건'],['한국공항공사_전국공항 시간대별 탑승승객 수 조회_GW',15167062,'kacExpect','관리자 연결만'],['한국공항공사_노선별 소요시간 및 거리 정보_GW',15158851,'kacRoute','항공편 카드 비행시간'],['한국공항공사_공항 소요시간 정보_GW',15158950,'kacProc','출국 절차(국내 공항)'],['한국공항공사_실시간 항공기 운항정보 조회_GW',15158625,'kacStatus','관리자 연결만'],['한국공항공사_항공기 운항 스케줄 정보_GW',15158949,'kacS','관리자 연결만'],['인천국제공항공사_입국장현황 정보 서비스',15095061,'icnArr','항공편 실시간'],['한국공항공사_공항 혼잡도 정보_GW',15159598,'kacC','항공편 실시간'],['인천국제공항공사_출국장 혼잡도_제2여객터미널 조회',15161098,'icnT2','항공편 실시간'],['인천국제공항공사_출국장 혼잡도 조회',15148225,'icnT1','항공편 실시간'],['한국공항공사_실시간 항공기 운항정보 검색_GW',15160195,'kacF','항공편 실시간'],['인천국제공항공사_항공기 운항 현황 상세 조회',15140153,'icnFlt','항공편 실시간'],['한국관광공사_관광음식 정보 서비스',15174840,'','관광 데이터 동기화'],['한국관광공사_관광 동영상 서비스',15162188,'','관광 데이터 동기화'],['한국관광공사_웰니스관광정보',15144030,'wellness','관광 데이터 동기화'],['한국관광공사_국문 관광정보 서비스_GW',15101578,'','관광 데이터 동기화']];
+function aadm39(t){const S=AADM.st,G=AADM.gov||{},st=id=>{if(!id)return null;if(G[id])return G[id];const a=[...(S.apis||[]),...(S.ext||[])].find(x=>x.id===id);return a&&a.status?{ok:a.status.ok,msg:a.status.msg}:null};
+  const rows=GOV39.map(([n,pk,id,use])=>{const s=st(id),file=/파일데이터/.test(use),kto=/관광 데이터 동기화/.test(use);const ok=s?s.ok:kto;return {n,pk,use,ok,file,msg:s?s.msg:kto?'관광 데이터 동기화로 연결됨 (매일 03:17)':file?'파일데이터':'검사 전'}});
+  return `<div class="meta" style="margin:4px 0">포털 '활용신청 현황'에 승인된 ${GOV39.length}건이에요. ✅ ${rows.filter(r=>r.ok).length}건 실제 수신 성공 · 📄 ${rows.filter(r=>r.file).length}건 파일데이터. "전체 다시 검사"를 누르면 새로 확인해요.</div>`+
+   rows.map(r=>`<div class="aaRow"><div class="aaH"><b>${esc(r.n)}</b><span class="aaSt ${r.ok?'ok':'no'}">${r.ok?'✅ 연동 완료':r.file?'📄 파일':'⛔ 미연동'}</span></div><div class="meta">앱에서: ${esc(r.use)} · ${esc(r.msg||'')} · <a href="https://www.data.go.kr/data/${r.pk}/${r.file?'fileData':'openapi'}.do" target="_blank" rel="noopener">명세 ↗</a></div></div>`).join('')}
 
 /* ===================== 출국 당일: 집(또는 지금 위치) → 공항, 한 번에 가는 길 우선 ===================== */
 const AP_TERM={ICN_T1:[126.4510,37.4492,'인천공항 제1여객터미널'],ICN_T2:[126.4334,37.4689,'인천공항 제2여객터미널'],GMP:[126.8034,37.5596,'김포공항']};
@@ -3891,10 +3900,10 @@ function hlpPrep1(){const V=HLP.visa,c=hlpCtx();if(!V.to)V.to=EX_VISA[c.ct]?c.ct
     <div class="hTwo"><label>현지 입국일<input type="date" value="${c.in}" disabled></label><label>현지 출국일<input type="date" value="${c.out}" disabled></label></div>
     <div class="hBox">🗓 예정 체류기간 <b>${st-1}박 ${st}일 (총 ${st}일)</b></div></div>
    <button class="btn pri wide" onclick="TRIP.prep.visa=true;tSave();hlpGo('prep',2)">입국 조건 확인하기</button>`}
-function hlpPrep2(){const V=HLP.visa,E=EX_VISA[V.to]||EX_VISA['마카오'],c=hlpCtx(),st=Math.round((new Date(c.out)-new Date(c.in))/864e5)+1,ok=st<=E.days;
-  return `<div class="hHead"><b>${esc(V.to)} 입국 조건 확인 결과</b></div>${exNote('외교부 입국허가요건 API 활용신청 후 실제 값으로 바뀌어요. 지금은 예시예요.')}
-   <div class="hOk ${ok?'':'no'}"><b>${ok?'✅ 입국 가능 요건 확인':'⚠️ 체류 기간 초과'}</b><small>${ok?`입력한 조건(${st}일)으로 ${esc(V.to)} 입국이 가능해요.`:`무비자 체류 ${E.days}일보다 길어요. 비자를 확인하세요.`}</small></div>
-   <div class="hRes"><span>🪪</span><div><b>비자</b><small>${esc(V.purpose)} 목적, 최대 체류 ${E.days}일</small></div><em class="g">${esc(E.free.split(' ')[0])} 가능</em></div>
+function hlpPrep2(){if(!HLP.visa.to)HLP.visa.to=EX_VISA[hlpCtx().ct]?hlpCtx().ct:'마카오';const V=HLP.visa,E=EX_VISA[V.to]||EX_VISA['마카오'],c=hlpCtx(),st=Math.round((new Date(c.out)-new Date(c.in))/864e5)+1,gv=govGet('country',{name:V.to}),gd=gv&&gv.visa&&parseInt(gv.visa.days),days=gd||E.days,ok=st<=days&&!(gv&&gv.visa&&gv.visa.free==='N');
+  return `<div class="hHead"><b>${esc(V.to)} 입국 조건 확인 결과</b></div>${exNote('비자는 외교부 실제 정보예요. 전자여행허가·입국신고서·여권 기준은 공공 API가 없어 예시예요.')}
+   <div class="hOk ${ok?'':'no'}"><b>${ok?'✅ 입국 가능 요건 확인':'⚠️ 체류 기간 초과'}</b><small>${ok?`입력한 조건(${st}일)으로 ${esc(V.to)} 입국이 가능해요.`:`무비자 체류 ${days}일보다 길거나 비자가 필요해요. 확인하세요.`}</small></div>
+   ${govVisaBox(V.to)}
    <div class="hRes"><span>💻</span><div><b>전자여행허가</b><small>${esc(E.eta[1]||'사전 등록 없음')}</small></div><em class="${E.eta[0]==='필요 없음'?'g':'y'}">${esc(E.eta[0])}</em></div>
    <div class="hRes"><span>📝</span><div><b>입국신고서</b><small>${esc(E.card[1]||'')}</small></div><em class="${E.card[0]==='필요 없음'?'g':'y'}">${esc(E.card[0])}</em></div>
    <div class="hRes"><span>🛂</span><div><b>여권 유효기간</b><small>${esc(E.pp)}</small></div><em class="${hlpPrep().ppOk?'g':'y'}">${hlpPrep().ppOk?'충족':'확인 필요'}</em></div>
@@ -3973,10 +3982,8 @@ const EX_SAFE={'마카오':{lv:'여행유의',n:1,sp:'발령 없음',sec:['카�
  '홍콩':{lv:'여행유의',n:1,sp:'발령 없음',sec:['번화가 소매치기 주의','시위 장소 접근 자제'],tel:[['경찰·구급·소방','999'],['주홍콩 대한민국 총영사관','+852-2529-4141']]},
  '태국':{lv:'여행유의',n:1,sp:'일부 지역 특별여행주의보',sec:['관광지 사기·소매치기 주의','남부 일부 지역 여행 자제'],tel:[['관광경찰','1155'],['주태국 대한민국 대사관','+66-2-247-7537']]}};
 function hlpSafeHTML(){const c=hlpCtx(),E=EX_SAFE[c.ct]||EX_SAFE['마카오'],P=TRIP.prep=TRIP.prep||{};
-  return `${exNote('외교부 여행경보·특별여행주의보·치안환경 API 활용신청 후 실제 값으로 바뀌어요')}
-   <div class="hRes"><span>🚦</span><div><b>여행경보</b><small>${esc(c.ct)} 국가·지역별 여행경보 단계</small></div><em class="${E.n<2?'g':'y'}">${E.n}단계 ${esc(E.lv)}</em></div>
-   <div class="hRes"><span>🚨</span><div><b>특별여행주의보</b><small>긴급 상황 및 추가 주의사항</small></div><em class="g">${esc(E.sp)}</em></div>
-   <div class="hSec"><b>🛡 치안·안전 공지</b>${E.sec.map(x=>`<div class="meta">• ${esc(x)}</div>`).join('')}</div>
+  return `${govSafeBox(c.ct)}
+   <div class="hSec"><b>🛡 현지 주의사항 ${EX}</b>${E.sec.map(x=>`<div class="meta">• ${esc(x)}</div>`).join('')}<div class="meta">외교부 '안전공지' API는 아직 활용신청 전이라 예시예요.</div></div>
    <div class="hSec"><b>☎ 긴급 연락처</b>${E.tel.map(([a,b])=>`<div class="hRow"><span>📞</span><div><b>${esc(a)}</b> <a href="tel:${b.replace(/[^+\d]/g,'')}">${esc(b)}</a></div></div>`).join('')}<div class="meta">영사콜센터(24시간) +82-2-3210-0404</div></div>
    <a class="hLink" href="https://www.0404.go.kr/" target="_blank" rel="noopener">외교부 해외안전여행 ↗</a>
    <div class="tools"><label class="hChk"><input type="checkbox" ${P.safe&&P.alarm&&P.sp?'checked':''} onchange="TRIP.prep.safe=TRIP.prep.alarm=TRIP.prep.sp=this.checked;tSave()"> 안전정보·여행경보·특별주의보 확인했어요</label></div>`}
@@ -3987,9 +3994,9 @@ function hlpFxHTML(){const c=hlpCtx(),[cc,cn]=c.cur,r=(FX&&FX[cc])||null,live=LI
    <div class="meta">카드·환전소 실제 적용 환율은 수수료 때문에 달라요.</div>`}
 /* ===================== 5. 항공편·공항 (내 항공편 카드 + 9칸) ===================== */
 function fltCard(f,exm){const d=f||{no:'KE657',from:'ICN',to:'BKK',depDate:hlpCtx().in,depTime:'09:00',arrTime:'13:10',type:'intl'};const A=f&&AIR[f.id]&&AIR[f.id].data;
-  const T=goTarget(d),air=A&&A.dep&&A.dep.flights&&A.dep.flights[0];const dur=d.arrTime&&d.depTime?(()=>{let m=hm2m(d.arrTime)-hm2m(d.depTime)+((({MFM:-60,HKG:-60,BKK:-120,DAD:-120,TPE:-60,SIN:-60})[airAp(d.to)])||0)*-1;if(m<0)m+=1440;return `${Math.floor(m/60)}시간 ${m%60}분`})():'';
+  const T=goTarget(d),air=A&&A.dep&&A.dep.flights&&A.dep.flights[0];const gf=!exm&&govFlyMin(airAp(d.from),airAp(d.to));const dur=gf?`${Math.floor(gf.min/60)}시간 ${gf.min%60}분`:d.arrTime&&d.depTime?(()=>{let m=hm2m(d.arrTime)-hm2m(d.depTime)+((({MFM:-60,HKG:-60,BKK:-120,DAD:-120,TPE:-60,SIN:-60})[airAp(d.to)])||0)*-1;if(m<0)m+=1440;return `${Math.floor(m/60)}시간 ${m%60}분`})():'';
   return `<div class="fCard"><div class="fTop"><b>나의 항공편</b>${exm?EX:''}<span class="fSt">${air&&air.status?esc(air.status):'정상 운항'}</span></div>${exm?'<div class="meta">가상 항공편 정보 · 화면 설계 예시</div>':''}
-   <b>${esc(d.no)}</b><div class="fRoute"><div><small>${esc(apName(d.from))}</small><b>${esc(airAp(d.from)||d.from)}</b><em>${esc(d.depTime||'')}</em><small>${air&&air.term?esc(air.term):''}</small></div><div class="fMid">✈<small>직항</small><small>${dur}</small></div><div><small>${esc(apName(d.to))}</small><b>${esc(airAp(d.to)||d.to)}</b><em>${esc(d.arrTime||'')}</em><small>현지시간</small></div></div>
+   <b>${esc(d.no)}</b><div class="fRoute"><div><small>${esc(apName(d.from))}</small><b>${esc(airAp(d.from)||d.from)}</b><em>${esc(d.depTime||'')}</em><small>${air&&air.term?esc(air.term):''}</small></div><div class="fMid">✈<small>직항</small><small>${dur}</small>${gf?'<small style="font-size:9px">한국공항공사</small>':''}</div><div><small>${esc(apName(d.to))}</small><b>${esc(airAp(d.to)||d.to)}</b><em>${esc(d.arrTime||'')}</em><small>현지시간</small></div></div>
    <div class="fGrid"><div><small>체크인 카운터</small><b>${air&&(air.checkin||air.chkin)?esc(air.checkin||air.chkin):exm?'A 구역':'-'}</b></div><div><small>탑승구</small><b>${air&&air.gate?esc(air.gate):exm?'252':'-'}</b></div><div><small>탑승 예정시간</small><b>${d.depTime?m2hm(hm2m(d.depTime)-40):'-'}</b></div><div><small>공항 도착 권장시간</small><b>${T?kHM(T.by.toISOString()):'-'}</b></div></div></div>`}
 function hlpAirHTML(){const F=FL(),f=F.find(x=>!homeward(x))||F[0];
   const tiles=[['🛫','운항정보',"hlpClose();switchTab('tripPlan')"],['👥','공항 혼잡도',"hlpClose();switchTab('tripPlan')"],['🧳','수하물 규정',"hlpGo('air',1)"],['🚫','반입금지 물품',"hlpOpen('bag',0)"],['🗺','공항 시설',"hlpOpen('fac')"],['🚌','공항 이동',"hlpOpen('move',0)"],['🛋','공항 라운지',"HLP.fac.tab='라운지';hlpOpen('fac')"],['🕘','출국 절차',"hlpGo('air',2)"],['🔔','항공편 알림',"hlpGo('air',3)"]];
@@ -4001,7 +4008,7 @@ function hlpAirBag(){return `<button class="btn" onclick="hlpGo('air',0)">‹ �
    <table class="hTbl"><tr><th>구분</th><th>일반석</th><th>비즈니스</th></tr><tr><td>국제선 위탁</td><td>23kg × 1개</td><td>32kg × 2개</td></tr><tr><td>국내선 위탁</td><td>15~20kg</td><td>30kg</td></tr><tr><td>기내 휴대</td><td>10kg × 1개 + 개인 소지품</td><td>18kg</td></tr><tr><td>저비용항공(LCC)</td><td colspan="2">위탁 유료인 운임이 많아요</td></tr></table>
    <b>공식 페이지</b>${BAG_RULE_LINKS.map(([n,u])=>`<a class="hLink" href="${u}" target="_blank" rel="noopener">${n} 무료 수하물 ↗</a>`).join('')}<a class="hLink" href="https://www.avsec365.or.kr/" target="_blank" rel="noopener">항공보안365 반입금지 검색 ↗</a>`}
 function hlpAirFlow(f){const d=f||{depTime:'09:00',type:'intl'},dep=hm2m(d.depTime||'09:00'),bf=(d.type==='dom'?PR().domBefore:PR().intlBefore),st=[['🧳','체크인',dep-bf,dep-bf+60,'항공사 카운터 (수하물 위탁 가능)'],['🛡','보안검색',dep-bf+60,dep-bf+90,'소지품·액체류 규정 확인'],['🛂','출국심사',dep-bf+90,dep-bf+110,'여권, 탑승권 제시'],['🚶','탑승구 이동',dep-bf+110,dep-40,'탑승구까지 걸어서 이동'],['✈','항공기 탑승',dep-40,dep,`탑승 마감 ${m2hm(dep-10)}`]];
-  return `<button class="btn" onclick="hlpGo('air',0)">‹ 항공편·공항</button><div class="hHead"><b>공항 도착 후 진행 순서</b></div><div class="hOk"><b>⏰ 공항 도착 권장시간 ${m2hm(dep-bf)}까지</b><small>출발 ${bf/60}시간 전 · 설정에서 바꿀 수 있어요</small></div>${f?'':exNote('항공편을 등록하면 내 시간으로 바뀌어요')}
+  return `<button class="btn" onclick="hlpGo('air',0)">‹ 항공편·공항</button><div class="hHead"><b>공항 도착 후 진행 순서</b></div><div class="hOk"><b>⏰ 공항 도착 권장시간 ${m2hm(dep-bf)}까지</b><small>출발 ${bf/60}시간 전 · 설정에서 바꿀 수 있어요</small></div>${f?govProcBox(airAp(f.from)):exNote('항공편을 등록하면 내 시간으로 바뀌어요')}
    ${st.map(([i,n,a,b,t],k)=>`<div class="hFlow"><span class="n">${k+1}</span><span>${i}</span><div><b>${n} (${m2hm(a)} ~ ${m2hm(b)})</b><small>${t}</small></div></div>`).join('')}
    <div class="hTip">➕ Tip · 출발 60분 전까지는 탑승구에 도착해 주세요. 각 단계 시간은 권장 계산값이에요(실제 혼잡에 따라 달라요).</div>`}
 function hlpAirAlarm(){const A=HLP.alarm,row=(k,n)=>`<label class="hTog"><span>${n}</span><input type="checkbox" ${A[k]?'checked':''} onchange="HLP.alarm['${k}']=this.checked"></label>`;
@@ -4121,9 +4128,9 @@ function es6(){const c=hlpCtx(),[n]=EX_ESIM[HLP.es.plan];return `<div class="seg
 const EX_APPS={'마카오':[['🚈','마카오 LRT (경전철)','교통카드(마카오패스) 또는 현장 발권'],['🚌','마카오 버스','마카오패스·현금 (잔돈 없음)'],['🚕','택시 (마카오 택시 앱)','미터기 요금']],'태국':[['🚆','공항철도 (ARL)','공식 앱 또는 현장 구매'],['🚈','BTS 스카이트레인','교통카드·모바일 티켓']],'홍콩':[['🚇','MTR','옥토퍼스 카드'],['🚌','시티버스','옥토퍼스 카드']]};
 const EX_FARE={'마카오':{bus:6,lrt:8,taxi:[20,3],c:'MOP',k:185},'홍콩':{bus:12,lrt:15,taxi:[29,2],c:'HKD',k:185},'태국':{bus:25,lrt:45,taxi:[35,7],c:'THB',k:40}};
 function mvFare(o){const E=EX_FARE[hlpCtx().ct]||EX_FARE['마카오'],rides=(o.steps||[]).filter(s=>s.mode==='TRANSIT');const f=rides.reduce((s,r)=>s+(/RAIL|SUBWAY|TRAIN|TRAM/.test(r.vehicle)?E.lrt:E.bus),0);return {f,c:E.c,krw:Math.round(f*((FX&&FX[E.c])||E.k)),taxi:Math.round(E.taxi[0]+E.taxi[1]*(o.km||3))}}
-function hlpMoveHTML(){return hlpNav('move',['교통 허브','경로 검색','경로 결과','경로 상세','예매·공식 앱','경로 저장','내 교통','길안내','지역 간 이동'])+[mv0,mv1,mv2,mv3,mv4,mv5,mv6,mv7,mv8][hlpStep('move')]()}
+function hlpMoveHTML(){return hlpNav('move',['교통 허브','경로 검색','경로 결과','경로 상세','예매·공식 앱','경로 저장','내 교통','길안내','지역 간 이동','공항버스'])+[mv0,mv1,mv2,mv3,mv4,mv5,mv6,mv7,mv8,mv9][hlpStep('move')]()}
 function mv0(){const c=hlpCtx();return `<div class="aiHero"><small>${esc(c.city)} 이동 가이드</small><b>지하철·버스·택시·렌터카까지</b></div>
-   ${[['✈','공항 픽업/샌딩','공항 ↔ 호텔, 시내 이동',"mvPreset('air')"],['🚇','지하철 (경전철 포함)','노선도·요금·실시간 운행',"HLP.mv.mode='대중교통';hlpGo('move',1)"],['🚌','버스','시내·공항버스 노선 및 요금',"HLP.mv.mode='대중교통';hlpGo('move',1)"],['🚕','택시 / 차량 호출','현지 택시 · Grab 등',"HLP.mv.mode='택시';hlpGo('move',1)"],['🚗','렌터카','현지 렌터카 비교 및 예약 연결',"HLP.mv.mode='렌터카';hlpGo('move',1)"],['🚄','지역 간 이동 (국내)','기차·고속버스·시외버스',"hlpGo('move',8)"],['🏠','집 → 공항','출국 당일 길 안내',"hlpClose();switchTab('tripPlan')"]].map(([i,n,d,a])=>`<div class="hRes" onclick="${a}"><span>${i}</span><div><b>${n}</b><small>${d}</small></div><i>›</i></div>`).join('')}
+   ${[['✈','공항 픽업/샌딩','공항 ↔ 호텔, 시내 이동',"mvPreset('air')"],['🚇','지하철 (경전철 포함)','노선도·요금·실시간 운행',"HLP.mv.mode='대중교통';hlpGo('move',1)"],['🚌','버스','시내·공항버스 노선 및 요금',"HLP.mv.mode='대중교통';hlpGo('move',1)"],['🚕','택시 / 차량 호출','현지 택시 · Grab 등',"HLP.mv.mode='택시';hlpGo('move',1)"],['🚗','렌터카','현지 렌터카 비교 및 예약 연결',"HLP.mv.mode='렌터카';hlpGo('move',1)"],['🚄','지역 간 이동 (국내)','열차·고속버스·시외버스 실제 시간표',"hlpGo('move',8)"],['🚍','공항버스 (인천·제주)','노선·요금·첫차/막차',"hlpGo('move',9)"],['🏠','집 → 공항','출국 당일 길 안내',"hlpClose();switchTab('tripPlan')"]].map(([i,n,d,a])=>`<div class="hRes" onclick="${a}"><span>${i}</span><div><b>${n}</b><small>${d}</small></div><i>›</i></div>`).join('')}
    ${(TRIP.routes||[]).length?`<button class="btn wide" onclick="hlpGo('move',6)">⭐ 내 교통 (${TRIP.routes.length})</button>`:''}`}
 function mvPlaces(){const c=hlpCtx(),ap=AP[c.ap]||AP.MFM;const L=[];ST().filter(x=>x.pos).forEach(x=>L.push({name:x.name,pos:x.pos,ic:'🛏'}));if(ap&&ap[1])L.push({name:ap[0]||c.ap+' 공항',pos:ap[1],ic:'✈'});
   TRIP.plan.flat().map(x=>byId[x.id]).filter(p=>p&&p.pos).forEach(p=>{if(!L.some(y=>y.name===p.name))L.push({name:p.name,pos:p.pos,ic:p.emoji||'📍'})});return L.slice(0,12)}
@@ -4175,11 +4182,8 @@ function mv7(){const o=mvCur();if(!o)return `<div class="meta">경로를 먼저 
    <div class="navMap">${mvLine(o)}<span class="me">●</span></div><div class="hRes"><span>⏱</span><div><b>도착까지 약 ${o.min}분 · ${o.km||'-'}km</b></div></div>
    ${nx?`<div class="hRes"><span>${goVeh(nx.vehicle)}</span><div><b>다음 환승</b><small>${esc(nx.from)}에서 ${esc(nx.line)} 탑승 (예상 대기 2분 ${EX})</small></div></div>`:''}
    <a class="btn wide" href="https://www.google.com/maps/dir/?api=1&origin=${HLP.mv.from.pos[1]},${HLP.mv.from.pos[0]}&destination=${HLP.mv.to.pos[1]},${HLP.mv.to.pos[0]}&travelmode=transit" target="_blank" rel="noopener">구글 지도 앱으로 실제 길안내 ↗</a>`}
-const EX_INTER=[['🚄','KTX','서울 → 부산','05:12','07:49','2시간 37분',59800],['🚄','KTX','서울 → 부산','06:00','08:39','2시간 39분',59800],['🚌','고속버스 (우등)','서울경부 → 부산','07:00','11:20','4시간 20분',39400],['🚌','시외버스','동서울 → 강릉','06:30','09:20','2시간 50분',19700]];
-function mv8(){return `<div class="hHead"><b>🚄 지역 간 이동 (국내)</b><span class="meta">기차·고속버스·시외버스</span></div>${hlpWait('TAGO 열차·고속버스·시외버스 API 활용신청 대기','신청이 끝나면 실제 시간표·요금으로 바뀌어요. 아래는 예시 시간표예요.')}
-   ${EX_INTER.map(([i,t,r,d,a,dur,p])=>`<div class="mvOpt"><div class="mvL">${i} ${t} · ${r}</div><div class="mvB"><b>${d} → ${a}</b><span>${dur}</span><b class="fr">${hWon(p)}</b>${EX}</div></div>`).join('')}
-   <div class="hSec"><b>예매는 공식 사이트에서</b><div class="meta">코레일(KTX), 고속버스·시외버스 예매는 각 공식 앱에서 해요. 공식 주소가 열리는지 확인한 뒤 연결해요.</div></div>
-   <div class="meta">경로·소요시간은 지금도 Google 대중교통으로 실제 검색돼요(교통 → 경로 검색에서 국내 장소 입력).</div>`}
+function mv8(){return `<div class="hHead"><b>🚄 지역 간 이동 (국내)</b><span class="meta">국토교통부 TAGO 실제 시간표·요금</span></div>${govInterBox()}`}
+function mv9(){const ap=HLP.busAp||'ICN';return `<div class="hHead"><b>🚍 공항버스</b></div><div class="seg">${[['ICN','인천공항'],['CJU','제주공항']].map(([k,n])=>`<button class="${ap===k?'on':''}" onclick="HLP.busAp='${k}';hlpRe()">${n}</button>`).join('')}</div>${govBusBox(ap)}${ap==='CJU'?'<div class="meta">한국공항공사 버스노선 데이터는 지금 제주공항 노선만 확인돼요. 김포·김해 등은 확인 후 열어요.</div>':''}`}
 /* ===================== 9. 짐 검사 (사진/목록 → 준비 완료 → 3D 보안검색 → 결과) ===================== */
 const EX_RECOG=[['보조배터리','20000'],['향수','100'],['헤드폰',''],['스프레이(헤어스프레이)','200'],['생수','500'],['카메라','']];
 function hlpBagHTML(){return hlpNav('bag',['짐 넣기','검사 준비','보안검색','검사 결과'])+[bag0,bag1,bag2,bag3][hlpStep('bag')]()}
@@ -4235,14 +4239,11 @@ function secScene2d(){return `<svg viewBox="0 0 360 200" class="secSvg"><rect x=
 /* ===================== 10. 공항 시설 (예시: 인천공항 시설 API 신청 후 실제) ===================== */
 const EX_FAC=[['라운지','🥂','T2 라운지 (항공사 라운지)','4층','보안검색 후','이용조건 및 위치'],['라운지','🥂','마티나 라운지','4층','보안검색 후','유료·카드 혜택'],['휴식·충전','🔌','충전 스테이션','3층 탑승구 240~252 인근','보안검색 후','무료 충전, 콘센트'],['휴식·충전','🛋','휴식공간','4층','보안검색 후','리클라이너, 수면존'],
  ['휴식·충전','😴','수면실(냅존)','4층 편의시설 구역','보안검색 후','유료'],['편의시설','🍽','식당·카페','3층 면세구역','보안검색 후','터미널 내 맛집'],['편의시설','💱','환전소','1층·3층','보안검색 전/후','환율, 운영시간'],['편의시설','🏪','편의점','1층 지하','보안검색 전','24시간 운영'],['편의시설','🚻','화장실','각 층','전/후','가족 화장실 포함'],['편의시설','🧳','짐 보관소','1층 입국장','보안검색 전','유료'],['편의시설','🛍','면세점','3층','보안검색 후','인도장 위치']];
-function hlpFacHTML(){const F=HLP.fac,gate=(()=>{const f=FL().find(x=>!homeward(x));const A=f&&AIR[f.id]&&AIR[f.id].data;return A&&A.dep&&A.dep.flights&&A.dep.flights[0]&&A.dep.flights[0].gate})();
-  const L=EX_FAC.filter(x=>F.tab==='추천 시설'?true:x[0]===F.tab).filter(x=>!F.f||x[2].includes(F.f));
+function hlpFacHTML(){const F=HLP.fac;
   return `<div class="seg">${['추천 시설','라운지','휴식·충전','편의시설'].map(x=>`<button class="${F.tab===x?'on':''}" onclick="HLP.fac.tab='${x}';HLP.fac.f='';hlpRe()">${x}</button>`).join('')}</div><div class="seg">${['T1','T2'].map(x=>`<button class="${F.t===x?'on':''}" onclick="HLP.fac.t='${x}';hlpRe()">${x==='T1'?'제1터미널':'제2터미널'} (${x})</button>`).join('')}</div>
-   ${exNote('인천공항 편의시설·상업시설 API 활용신청 후 실제 이름·층·위치·운영시간으로 바뀌어요')}
    <div class="facHero"><b>인천공항 ${F.t==='T1'?'제1':'제2'}여객터미널</b><small>주요 편의시설 한눈에 보기</small></div>
-   <div class="hGrid">${[['🔌','충전시설'],['🛋','무료 휴식공간'],['😴','수면실'],['🍽','카페·식당'],['🥂','라운지'],['💱','환전소'],['🚻','화장실'],['🛍','면세점'],['🧳','짐 보관소']].map(([i,n])=>`<button onclick="HLP.fac.tab='추천 시설';HLP.fac.f='${n.split('·')[0].replace('무료 ','').replace('시설','')}';hlpRe()"><span>${i}</span>${n}</button>`).join('')}</div>
-   <div class="hSec"><b>📍 지금 이용하기 좋은 시설</b><div class="meta">${gate?`내 탑승구 ${esc(gate)} 기준`:'탑승구가 나오면 가까운 순으로 정렬해요'}</div>${L.slice(0,F.f?20:4).map(([g,i,n,fl,sec,d])=>`<div class="hRes"><span>${i}</span><div><b>${esc(n)}</b><small>${esc(fl)} · ${esc(sec)} · ${esc(d)}</small></div>${EX}</div>`).join('')||'<div class="meta">해당 시설 예시가 없어요</div>'}</div>
-   <a class="hLink" href="https://www.airport.kr/" target="_blank" rel="noopener">인천국제공항 공식 사이트 ↗</a>`}
+   <div class="hGrid">${[['🔌','충전','충전'],['🛋','휴식공간','휴식'],['😴','수면실','수면'],['🍽','카페·식당','카페'],['🥂','라운지','라운지'],['💱','환전소','환전'],['🚻','화장실','화장실'],['🛍','면세점','면세'],['🧳','짐 보관소','보관']].map(([i,n,q])=>`<button class="${F.f===q?'on':''}" onclick="HLP.fac.f=HLP.fac.f==='${q}'?'':'${q}';hlpRe()"><span>${i}</span>${n}</button>`).join('')}</div>
+   ${govFacBox()}<a class="hLink" href="https://www.airport.kr/" target="_blank" rel="noopener">인천국제공항 공식 사이트 ↗</a>`}
 /* ===================== 11. 가계부 (숙박비 + 예상 교통비 자동) ===================== */
 function hlpWalletHTML(){const R=TRIP.routes||[],stay=(TRIP.exp||[]).filter(e=>e.c==='숙소'),tx=R.reduce((s,r)=>s+(r.krw||0),0);
   return `<div class="hSec"><b>🚌 예상 교통비 (자동 계산)</b>${R.length?R.map(r=>`<div class="hNear"><span>${esc(r.from.name)} → ${esc(r.to.name)}</span><b>${r.fare} ${r.cur}</b></div>`).join('')+`<div class="hNear"><span><b>합계 (1인)</b></span><b>약 ${hWon(tx)}</b></div>${exNote('현지 요금 API 연결 전이라 예시 요금으로 계산해요. 국내 구간은 카카오 키를 넣으면 실제 요금이에요')}`:'<div class="meta">교통 → 경로를 저장하면 여기서 교통비를 자동으로 더해요.</div>'}
@@ -4268,6 +4269,47 @@ const _xcHTML=xcHTML;
 xcHTML=function(){let h=_xcHTML();if(!XC.length)return h;xcGroups().forEach(g=>g.items.forEach((x,i)=>{const y=g.items[i+1];if(!y)return;const k=x.k+'>'+y.k,R=XCRT[k]||{};
   const row=`<div class="xcGap">${R.busy?'길 찾는 중…':R.err?esc(R.err):R.txt?esc(R.txt):`<button class="btn" data-a="${esc(x.k)}" data-b="${esc(y.k)}" onclick="xcRoute(this.dataset.a,this.dataset.b)">🚌 다음 장소까지 이동경로</button>`}</div>`;
   const tag=`data-xc="${esc(y.k)}" onclick="xcMove(this.dataset.xc,-1)"`,i2=h.indexOf(tag);if(i2>0){const rs=h.lastIndexOf('<div class="xcRow">',i2);if(rs>0)h=h.slice(0,rs)+row+h.slice(rs)}}));return h};
+
+/* ===================== 공공데이터 실제 연결 (gov 함수): 외교부·인천공항 시설/버스·TAGO·한국공항공사 ===================== */
+const GOV_URL='https://vrhnfpoqukqtbzgqozvi.supabase.co/functions/v1/gov';const GOV={};
+function govGet(op,p,re){const k=op+JSON.stringify(p||{});if(GOV[k])return GOV[k].v;GOV[k]={v:{busy:1}};
+  fetch(GOV_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({op,...(p||{})})}).then(r=>r.json()).then(j=>{GOV[k].v=j}).catch(()=>{GOV[k].v={error:'서버에 닿지 않아요'}}).finally(()=>{(re||hlpRe)()});return GOV[k].v}
+const govAt=v=>v&&v.at?new Date(v.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+const govSrc=(v)=>`<div class="meta">출처: ${esc(v.source||'공공데이터포털')}${v.at?` · ${govAt(v)} 갱신`:''}</div>`;
+/* 입국 조건(외교부 입국허가요건) — 실제 */
+function govVisaBox(nm){const v=govGet('country',{name:nm});if(v.busy)return '<div class="meta">외교부 입국허가요건 불러오는 중…</div>';if(v.error||!v.visa)return '';
+  const V=v.visa;return `<div class="hRes"><span>🪪</span><div><b>비자 (외교부 실제 정보)</b><small>일반여권 ${V.free==='Y'?'무비자 입국 가능':'비자 필요'} · 최대 ${esc(V.days||'-')}${V.remark?' · '+esc(V.remark):''}</small><small>${esc((V.basis.split('\n').find(l=>l.includes('일반여권'))||'').trim())}</small></div><em class="${V.free==='Y'?'g':'y'}">${V.free==='Y'?'무비자':'비자 필요'}</em></div>${govSrc(v)}`}
+/* 안전정보(외교부 여행경보·특별여행주의보·특별여행경보·여행금지·조정) — 실제 */
+function govSafeBox(nm){const v=govGet('country',{name:nm});if(v.busy)return '<div class="meta">외교부 안전정보 불러오는 중…</div>';if(v.error)return `<div class="meta">외교부 정보를 못 불러왔어요 (${esc(v.error)})</div>`;
+  const A=v.alarms||[],sp=(v.sp||[])[0],spc=(v.special||[])[0],ban=(v.ban||[])[0];
+  return `<div class="hRes"><span>🚦</span><div><b>여행경보</b><small>${A.length?A.map(esc).join(' / '):'발령 없음'}</small>${A.length>1?'<small>지역마다 단계가 달라요. 일부 지역만 높은 단계일 수 있어요.</small>':''}</div><em class="${A.some(a=>/[34]단계/.test(a))?'y':'g'}">${A.length?esc(A[A.length-1].split(':')[0]):'없음'}</em></div>
+   <div class="hRes"><span>🚨</span><div><b>특별여행주의보</b><small>${spc&&(spc.limitPartial||spc.limit)?esc((spc.limitPartial||spc.limit)+' · '+(spc.limitNote||'')):sp&&sp.evac?esc('철수권고('+sp.evac+') · '+(sp.evacNote||'')):'발령 없음'}</small></div><em class="${spc||sp&&sp.evac?'y':'g'}">${spc||sp&&sp.evac?'발령':'없음'}</em></div>
+   <div class="hRes"><span>⛔</span><div><b>여행금지</b><small>${ban?esc((ban.partial||ban.ban||'')+' · '+(ban.note||'')):'해당 없음'}</small></div><em class="${ban?'y':'g'}">${ban?'지정':'없음'}</em></div>
+   ${(v.adj||[]).length?`<div class="hSec"><b>최근 여행경보 조정</b>${v.adj.map(a=>`<div class="meta">• ${esc(a.wrt_dt||'')} ${esc(a.title||'')}</div>`).join('')}</div>`:''}${govSrc(v)}`}
+/* 인천공항 시설(여객터미널 시설정보) — 실제 */
+const FAC_Q={'추천 시설':'','라운지':'라운지','휴식·충전':'휴식','편의시설':'편의'};
+function govFacBox(){const F=HLP.fac,q=F.f||FAC_Q[F.tab]||'',v=govGet('icnfac',{t:F.t==='T1'?'P01':'P03',q});if(v.busy)return '<div class="meta">인천공항 시설 불러오는 중…</div>';if(v.error)return `<div class="meta">시설 정보를 못 불러왔어요</div>`;
+  return `<div class="hSec"><b>📍 ${q?esc(q)+' ':''}시설 ${v.total}곳 (인천공항 실제 정보)</b>${v.list.slice(0,20).map(x=>`<div class="hRes"><span>${/라운지|휴식/.test(x.cat)?'🛋':/식|음료|카페/.test(x.big+x.cat)?'🍽':/환전|은행/.test(x.cat)?'💱':/쇼핑|면세/.test(x.big)?'🛍':'📍'}</span><div><b>${esc(x.n)}</b><small>${esc(x.loc||'')} · ${esc(x.floor||'')}</small><small>${x.duty==='Y'?'보안검색 후(면세구역)':'보안검색 전(일반구역)'} · ${x.ad==='A'?'도착층':'출발층'}${x.time&&x.time!=='00:00 ~ 00:00'?' · '+esc(x.time):x.time?' · 24시간':''}</small></div></div>`).join('')}${govSrc(v)}</div>`}
+/* 공항버스 — 실제 */
+function govBusBox(ap){const v=govGet('apbus',{ap});if(v.busy)return '<div class="meta">공항버스 불러오는 중…</div>';if(v.error)return '<div class="meta">공항버스 정보를 못 불러왔어요</div>';const q=(HLP.busQ||'').trim();
+  const L=v.list.filter(x=>!q||`${x.no} ${x.route||''} ${x.cls||''}`.includes(q));
+  return `<div class="hSrch"><input placeholder="버스 번호·지역 (예: 6009, 강남)" value="${esc(q)}" oninput="HLP.busQ=this.value" onkeydown="if(event.key==='Enter')hlpRe()"><button class="btn" onclick="hlpRe()">찾기</button></div>
+   ${L.slice(0,25).map(x=>`<div class="mvOpt"><div class="mvL">🚌 ${esc(x.no||'')} <small class="meta">${esc(x.cls||'')}</small></div><div class="mvB"><span>${ap==='ICN'?`공항 출발 ${esc((x.first||'').replace(/(\d\d)(\d\d)/,'$1:$2'))}~${esc((x.last||'').replace(/(\d\d)(\d\d)/,'$1:$2'))}`:`${esc(x.first||'')}~${esc(x.last||'')} · ${esc(x.stop||'')}`}${x.dur?' · '+esc(x.dur):''}</span><b class="fr">${esc(String(x.fare||'').replace(/\B(?=(\d{3})+(?!\d))/g,','))}원</b></div>${x.route?`<div class="meta">${esc(x.route)}</div>`:''}${x.co?`<div class="meta">${esc(x.co)}</div>`:''}</div>`).join('')||'<div class="meta">찾는 버스가 없어요</div>'}${govSrc(v)}`}
+/* 지역 간 이동 — TAGO 실제 시간표·요금 */
+const INTER_P={train:['서울','부산','동대구','대전','광주송정','강릉','여수EXPO','전주','목포','포항'],exp:['서울경부','센트럴시티(서울)','동서울','부산','동대구','대전복합','광주(유·스퀘어)','강릉','전주'],sub:['동서울','강릉','속초','춘천','원주','청주','천안','부산사상']};
+function govInterBox(){const I=HLP.inter=HLP.inter||{kind:'train',from:'서울',to:'부산',date:dIso(0)>new Date().toISOString().slice(0,10)?dIso(0):new Date(Date.now()+864e5).toISOString().slice(0,10),go:0};
+  let h=`<div class="seg">${[['train','🚄 열차'],['exp','🚌 고속버스'],['sub','🚍 시외버스']].map(([k,n])=>`<button class="${I.kind===k?'on':''}" onclick="HLP.inter.kind='${k}';HLP.inter.from=INTER_P['${k}'][0];HLP.inter.to=INTER_P['${k}'][1];HLP.inter.go=0;hlpRe()">${n}</button>`).join('')}</div>
+   <div class="hForm"><div class="hTwo"><label>출발<input list="intP" value="${esc(I.from)}" onchange="HLP.inter.from=this.value"></label><label>도착<input list="intP" value="${esc(I.to)}" onchange="HLP.inter.to=this.value"></label></div><datalist id="intP">${INTER_P[I.kind].map(x=>`<option value="${x}">`).join('')}</datalist>
+   <label>날짜<input type="date" value="${I.date}" onchange="HLP.inter.date=this.value"></label></div><button class="btn pri wide" onclick="HLP.inter.go=1;hlpRe()">시간표 검색</button>`;
+  if(!I.go)return h;const v=govGet('inter',{kind:I.kind,from:I.from,to:I.to,date:I.date});if(v.busy)return h+'<div class="meta">시간표 불러오는 중…</div>';
+  if(v.error)return h+`<div class="meta" style="color:#b4410e">${v.error==='station_not_found'||v.error==='terminal_not_found'?`역·터미널 이름을 찾지 못했어요${v.from?'':' (출발)'}${v.to?'':' (도착)'}. 목록에서 골라 주세요.`:esc(v.error)}</div>`;
+  const now=new Date(),today=I.date===now.toISOString().slice(0,10),hm0=now.toTimeString().slice(0,5);const L=(v.list||[]).filter(x=>!today||x.dep>=hm0).sort((a,b)=>a.dep.localeCompare(b.dep));
+  return h+`<div class="meta">${esc(v.from)} → ${esc(v.to)} · ${esc(I.date)} · ${L.length}편</div>${L.slice(0,30).map(x=>`<div class="mvOpt"><div class="mvL">${I.kind==='train'?'🚄':'🚌'} ${esc(x.grade||'')}${x.no?' '+esc(String(x.no).replace(/^0+/,'')):''}</div><div class="mvB"><b>${esc(x.dep)} → ${esc(x.arr)}</b><b class="fr">${x.fare?Number(x.fare).toLocaleString()+'원':''}</b></div></div>`).join('')||'<div class="meta">이날 운행편이 없어요</div>'}${govSrc(v)}<div class="meta">예매는 코레일·고속버스·시외버스 공식 앱에서 해요(동네픽은 예매하지 않아요).</div>`}
+/* 비행 시간(한국공항공사 노선별 소요시간) */
+function govFlyMin(a,b){if(!a||!b)return null;const v=govGet('froute',{from:a,to:b});return v&&v.min?v:null}
+/* 국내 공항 처리시간(한국공항공사 공항 소요시간) */
+function govProcBox(ap){if(!AIR_KAC.includes(ap))return '';const v=govGet('proc',{});if(v.busy||v.error||!v.list)return '';const x=v.list.find(y=>y.ap===ap);if(!x)return '';
+  return `<div class="hOk"><b>⏱ ${esc(apName(ap))} 지금 평균 소요시간 약 ${Math.max(1,Math.round(x.all/60))}분</b><small>신분확인~보안검색 평균 (${esc(x.hr)} 기준) · 출처: 한국공항공사 공항 소요시간</small></div>`}
 
 function gmWant(){return (MS.solo||S.level==='abroad'&&!!S.country)&&!GMFAIL&&!!window.fetch}
 function gmReady(){return !!(GM&&GMOV)}
