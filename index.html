@@ -3844,7 +3844,7 @@ const CUR={'마카오':['MOP','파타카'],'홍콩':['HKD','홍콩달러'],'태�
 const STAY_P=[['agoda','아고다',c=>'https://www.agoda.com/ko-kr/',1],['tripcom','트립닷컴',c=>`https://kr.trip.com/hotels/list?keyword=${encodeURIComponent(c.en)}&checkin=${c.in}&checkout=${c.out}&adult=${c.ad}`],
  ['booking','부킹닷컴',c=>`https://www.booking.com/searchresults.ko.html?ss=${encodeURIComponent(c.en)}&checkin=${c.in}&checkout=${c.out}&group_adults=${c.ad}&no_rooms=1`],
  ['expedia','익스피디아',c=>`https://www.expedia.co.kr/Hotel-Search?destination=${encodeURIComponent(c.en)}&startDate=${c.in}&endDate=${c.out}&adults=${c.ad}`]];
-const BAG_RULE_LINKS=[['대한항공','https://www.koreanair.com/contents/plan-your-travel/baggage/checked-baggage/free-baggage'],['아시아나항공','https://flyasiana.com/C/KR/KO/contents/free-baggage']];
+const BAG_RULE_LINKS=[['대한항공','https://www.koreanair.com/contents/plan-your-travel/baggage/checked-baggage/free-baggage']];
 function hlpCtx(){const ct=(typeof S!=='undefined'&&S.country)||'마카오',city=(S.city&&S.city!==ct?S.city:ct);const st=TRIP.start,d=Math.max(1,TRIP.days||1);
   const o=new Date(st+'T00:00:00');o.setDate(o.getDate()+d-1);const out=o.toISOString().slice(0,10);
   return {ct,city,en:CITY_EN[city]||CITY_EN[ct]||city,in:st,out:out>st?out:dIso(1),ad:Math.max(1,(TRIP.members||['나']).length),nights:Math.max(1,d-1),days:d,ap:AP_CODE[city]||AP_CODE[ct]||'MFM',cur:CUR[ct]||['USD','달러']}}
